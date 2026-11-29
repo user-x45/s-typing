@@ -436,6 +436,28 @@
     .is-touch .hud{margin-bottom:6px;}
     .is-touch body.game-active .panel{padding:8px 10px;}
   }
+
+  .setup.longtext-mode .start-btn.online-btn,.setup.longtext-mode .ranking-box,.setup.longtext-mode .setup-high-score{display:none !important;}
+  .setup.longtext-mode .start-row{grid-template-columns:1fr;}
+  .longtext-note{display:none;margin:0 0 16px;padding:12px 14px;background:var(--sheet-2);border-left:3px solid var(--accent);border-radius:4px;font-size:13px;line-height:1.7;color:var(--ink);}
+  .setup.longtext-mode .longtext-note{display:block;}
+  #word-display.longtext{white-space:normal;overflow:visible;text-align:left;font-size:clamp(17px,2.7vh,24px);font-weight:600;letter-spacing:0.04em;line-height:2.5;word-break:normal;overflow-wrap:anywhere;line-break:strict;}
+  #word-display.longtext ruby{ruby-position:over;}
+  #word-display.longtext rt{font-family:inherit;font-size:0.5em;font-weight:500;letter-spacing:0.02em;color:var(--ink-soft);}
+  #word-display.longtext.no-furigana rt{display:none;}
+  #word-display.longtext .char{display:inline;}
+  #word-display.longtext .char.current{box-shadow:inset 0 -3px 0 var(--accent);}
+  #word-display.longtext .char.wrong{color:var(--miss);text-decoration:underline;}
+  .game.longtext .word-frame{text-align:left;}
+  .game.longtext .timer-track{display:none;}
+  #longtext-input{flex:1;min-width:0;width:100%;height:clamp(104px,20vh,170px);padding:12px 16px;font-family:inherit;font-size:clamp(16px,2.6vh,20px);line-height:1.7;font-weight:500;letter-spacing:0.04em;text-align:left;border:1.5px solid var(--ink-soft);border-radius:4px;background:var(--sheet);color:var(--ink);resize:none;transition:border-color 0.15s ease;}
+  #longtext-input:focus{border-color:var(--accent);outline:none;}
+  #longtext-input.shake{animation:shake 0.3s ease;border-color:var(--miss);}
+  .result.longtext-result .result-rank-badge,.result.longtext-result .result-high-score,.result.longtext-result .new-record-badge,.result.longtext-result .ranking-submitting-indicator{display:none !important;}
+  .input-mode-note{margin:-6px 0 16px;font-size:12px;line-height:1.6;color:var(--ink-soft);}
+  .is-touch #word-display.longtext{white-space:normal;overflow:visible;font-size:clamp(16px,4.6vw,22px);letter-spacing:0.02em;}
+  .is-touch #longtext-input{height:96px;font-size:16px;padding:10px 12px;}
+  @media (max-height:600px){#longtext-input{height:84px;padding:8px 12px;}}
 </style>
 </head>
 <body>
@@ -481,6 +503,7 @@
         <button class="mode-btn active" data-mode="hiragana">ひらがな</button>
         <button class="mode-btn" data-mode="katakana">カタカナ</button>
         <button class="mode-btn" data-mode="sentence">文章</button>
+        <button class="mode-btn" data-mode="longtext">長文</button>
       </div>
 
       <div class="levels" data-row="hiragana">
@@ -500,6 +523,14 @@
         <button class="level-btn" data-level="intermediate">中級<span class="sub">12〜14文字</span></button>
         <button class="level-btn" data-level="advanced">上級<span class="sub">14文字以上</span></button>
       </div>
+
+      <div class="levels hidden" data-row="longtext">
+        <button class="level-btn active" data-level="beginner">初級<span class="sub">40〜60文字</span></button>
+        <button class="level-btn" data-level="intermediate">中級<span class="sub">80〜100文字</span></button>
+        <button class="level-btn" data-level="advanced">上級<span class="sub">120文字以上</span></button>
+      </div>
+
+      <div class="longtext-note">長文モードには対戦・ランキングはありません。速さよりも正確さを大切に、一文字ずつていねいに入力しましょう。</div>
 
       <div class="high-score-label setup-high-score" id="setup-high-score">ハイスコア 0</div>
 
@@ -538,6 +569,7 @@
           <li>制限時間内にできるだけ多く正解を重ねてスコアを競います。</li>
           <li>オンライン対戦では、同じモード・レベルを選んだ相手とマッチングし、リアルタイムでスコアを競います。</li>
           <li>フレンド対戦では、招待コードを使って特定の友達とだけ対戦できます。</li>
+          <li>長文モードでは、上に表示された文章（漢字にはふりがな付き）を下のテキストボックスに入力して、Enterキー（または「決定」ボタン）で回答します。対戦・ランキングはありません。</li>
         </ul>
 
         <div class="info-title"><i class="fas fa-triangle-exclamation"></i> 注意事項</div>
@@ -552,8 +584,8 @@
           <h2>シンプルタイピングについて</h2>
           <p>シンプルタイピングは、登録なしですぐに遊べる無料のタイピング練習ゲームです。表示された言葉をローマ字入力やかな入力で素早く正確に打ち込み、制限時間内のスコアを競います。パソコンでもスマートフォンでも遊べ、タイピングを始めたばかりの方から、さらに速度を伸ばしたい方まで楽しめます。</p>
 
-          <h3>ひらがな・カタカナ・文章の3つのモード</h3>
-          <p>ひらがなモードでは身近な言葉を、カタカナモードではカタカナ語を練習できます。文章モードでは短い一文を入力するため、実際の文章入力に近い感覚で練習できます。各モードは文字数に応じて初級・中級・上級に分かれているので、自分に合った難易度を選べます。</p>
+          <h3>ひらがな・カタカナ・文章・長文の4つのモード</h3>
+          <p>ひらがなモードでは身近な言葉を、カタカナモードではカタカナ語を練習できます。文章モードでは短い一文を入力するため、実際の文章入力に近い感覚で練習できます。長文モードでは、漢字にふりがなが付いた数十文字〜百数十文字の文章を、テキストボックスにじっくり入力して練習できます（対戦・ランキングはありません）。各モードは文字数に応じて初級・中級・上級に分かれているので、自分に合った難易度を選べます。</p>
 
           <h3>オンライン対戦とフレンド対戦</h3>
           <p>オンライン対戦では、同じモード・レベルを選んだ相手とリアルタイムでスコアを競えます。フレンド対戦では、招待コードを共有して友達とだけ対戦できます。ログインするとプレイ記録やランキングにも参加できます。</p>
@@ -651,6 +683,7 @@
 
       <div class="input-row">
         <input type="text" id="typing-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="ここに入力してください">
+        <textarea id="longtext-input" class="hidden" rows="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="上の文章をここに入力してください"></textarea>
         <button type="button" class="submit-btn" id="submit-btn">決定</button>
       </div>
       <div class="hint" id="hint-label">Enterで確定</div>
@@ -731,6 +764,7 @@
       <button class="input-mode-btn active" data-input-mode="realtime">リアルタイム</button>
       <button class="input-mode-btn" data-input-mode="textbox">テキストボックス</button>
     </div>
+    <div class="input-mode-note hidden" id="input-mode-longtext-note">長文モードはテキストボックス固定です。他のモードでは、ここで選んだ入力モードが使われます。</div>
     <div class="input-mode-settings">
       <label class="input-mode-setting-label" id="show-romaji-label">
         <input type="checkbox" id="show-romaji-check" class="input-mode-setting-check" checked>
@@ -869,6 +903,7 @@ const inputModeOverlayEl = document.getElementById("input-mode-overlay");
 const inputModeCloseBtnEl = document.getElementById("input-mode-close-btn");
 
 inputModeToggleBtnEl.addEventListener("click", () => {
+  document.getElementById("input-mode-longtext-note").classList.toggle("hidden", currentMode !== "longtext");
   inputModeOverlayEl.classList.add("visible");
 });
 
@@ -1676,7 +1711,101 @@ function getCurrentWordReading(){
 
 
 const levelLabels = { beginner:"初級", intermediate:"中級", advanced:"上級" };
-const modeLabels = { hiragana:"ひらがな", katakana:"カタカナ", sentence:"文章" };
+const modeLabels = { hiragana:"ひらがな", katakana:"カタカナ", sentence:"文章", longtext:"長文" };
+
+const RUBY_RE = /\{([^|{}]+)\|([^|{}]+)\}/g;
+let currentLongtextSegments = [];
+let longtextStartedAt = 0;
+let longtextLastDoneAt = 0;
+
+function parseRubyText(raw){
+  const segments = [];
+  let last = 0;
+  let m;
+  RUBY_RE.lastIndex = 0;
+  while((m = RUBY_RE.exec(raw)) !== null){
+    if(m.index > last) segments.push({ base: raw.slice(last, m.index), ruby: "" });
+    segments.push({ base: m[1], ruby: m[2] });
+    last = m.index + m[0].length;
+  }
+  if(last < raw.length) segments.push({ base: raw.slice(last), ruby: "" });
+  return segments;
+}
+
+function renderLongtextWord(){
+  wordDisplayEl.innerHTML = currentLongtextSegments.map(seg => {
+    const chars = [...seg.base].map(c => `<span class="char">${escapeHtml(c)}</span>`).join("");
+    return seg.ruby ? `<ruby>${chars}<rt>${escapeHtml(seg.ruby)}</rt></ruby>` : chars;
+  }).join("");
+}
+
+function describeLongtextMismatch(typed){
+  const n = Math.min(typed.length, currentWord.length);
+  for(let i = 0; i < n; i++){
+    if(typed[i] !== currentWord[i]) return `${i + 1}文字目が違います`;
+  }
+  if(typed.length < currentWord.length) return "まだ最後まで入力できていません";
+  return "文字が多すぎます";
+}
+
+function updateLongtextSetupUI(){
+  setupEl.classList.toggle("longtext-mode", currentMode === "longtext");
+}
+
+function prefetchLongtext(level){
+  fetchWordList("longtext", level).catch(() => {});
+}
+
+function onModeOrLevelChanged(){
+  updateLongtextSetupUI();
+  if(inputUiReady) applyInputMode(preferredInputMode);
+  if(currentMode === "longtext") prefetchLongtext(currentLevel);
+}
+
+function enterLongtextGame(){
+  inputEl = longtextInputEl;
+  standardInputEl.classList.add("hidden");
+  longtextInputEl.classList.remove("hidden");
+  longtextInputEl.value = "";
+  gameEl.classList.add("longtext");
+}
+
+function leaveLongtextGame(){
+  longtextInputEl.value = "";
+  longtextInputEl.classList.remove("shake");
+  inputEl = standardInputEl;
+  standardInputEl.classList.remove("hidden");
+  longtextInputEl.classList.add("hidden");
+  gameEl.classList.remove("longtext");
+  wordDisplayEl.classList.remove("longtext");
+}
+
+function startLongtextTimer(){
+  longtextStartedAt = Date.now();
+  longtextLastDoneAt = longtextStartedAt;
+  const render = () => {
+    const sec = Math.floor((Date.now() - longtextStartedAt) / 1000);
+    timeLabelEl.textContent = `経過 ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+  };
+  render();
+  timeLabelEl.classList.remove("time-warning");
+  clearInterval(timerId);
+  timerId = setInterval(render, 500);
+}
+
+function renderLongtextResult(){
+  const elapsedSec = Math.max(1, (longtextLastDoneAt - longtextStartedAt) / 1000);
+  const attempts = score + missCount;
+  const accuracy = attempts === 0 ? 0 : Math.round((score / attempts) * 100);
+  const speed = Math.round((totalCharsTyped / elapsedSec) * 60);
+  resultScoreEl.textContent = totalCharsTyped;
+  resultSubEl.textContent = `長文・${levelLabels[currentLevel]} / 入力した文字数（${score}もん せいかい）`;
+  updateResultShareLinks(`シンプルタイピングで長文・${levelLabels[currentLevel]}をプレイして${totalCharsTyped}文字を入力しました！`);
+  statAccuracyEl.textContent = `${accuracy}%`;
+  statSpeedEl.textContent = speed;
+  statMissEl.textContent = missCount;
+}
+
 
 let currentMode = "hiragana";
 let currentLevel = "beginner";
@@ -1698,7 +1827,9 @@ const wordDisplayEl = document.getElementById("word-display");
 const sentenceReadingDisplayEl = document.getElementById("sentence-reading-display");
 const romajiDisplayEl = document.getElementById("romaji-display");
 const inputRowEl = document.querySelector(".input-row");
-const inputEl = document.getElementById("typing-input");
+const standardInputEl = document.getElementById("typing-input");
+const longtextInputEl = document.getElementById("longtext-input");
+let inputEl = standardInputEl;
 const scoreLabelEl = document.getElementById("score-label");
 const timeLabelEl = document.getElementById("time-label");
 const timerFillEl = document.getElementById("timer-fill");
@@ -1813,8 +1944,10 @@ document.addEventListener("click", (e) => {
   }
 });
 
-inputEl.addEventListener("keydown", () => {
-  playSound(keySoundEl);
+[standardInputEl, longtextInputEl].forEach(el => {
+  el.addEventListener("keydown", () => {
+    playSound(keySoundEl);
+  });
 });
 
 const muteBtn = document.getElementById("mute-btn");
@@ -1920,6 +2053,11 @@ function renderRanking(scores){
 
 async function loadRanking(keepBox){
   const requestId = ++rankingRequestId;
+  if(currentMode === "longtext"){
+    rankingBoxEl.classList.add("hidden");
+    rankingListEl.innerHTML = "";
+    return;
+  }
   const mode = currentMode;
   const level = currentLevel;
   const period = currentRankingPeriod;
@@ -2211,6 +2349,7 @@ document.querySelectorAll(".mode-btn").forEach(btn => {
     btn.classList.add("active");
     currentMode = btn.dataset.mode;
     currentLevel = "beginner";
+    onModeOrLevelChanged();
     document.querySelectorAll(".levels").forEach(row => {
       row.classList.toggle("hidden", row.dataset.row !== currentMode);
       row.querySelectorAll(".level-btn").forEach((lb, i) => {
@@ -2229,6 +2368,7 @@ document.querySelectorAll(".levels").forEach(row => {
       row.querySelectorAll(".level-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       currentLevel = btn.dataset.level;
+      onModeOrLevelChanged();
       loadRanking();
       updateUrlHash();
       updateSetupHighScore();
@@ -2246,7 +2386,7 @@ function updateUrlHash(){
 
 function applyStateFromHash(){
   const hash = window.location.hash.replace("#", "");
-  const validModes = ["hiragana", "katakana", "sentence"];
+  const validModes = ["hiragana", "katakana", "sentence", "longtext"];
   const validLevels = ["beginner", "intermediate", "advanced"];
   const [mode, level] = hash.split("-");
 
@@ -2271,6 +2411,7 @@ function syncModeLevelUI(){
       lb.classList.toggle("active", lb.dataset.level === currentLevel);
     });
   });
+  onModeOrLevelChanged();
   loadRanking();
   updateSetupHighScore();
 }
@@ -2415,6 +2556,7 @@ function takeOverForMatch(msg){
   soloRunId++;
   abortSoloCountdown();
   clearInterval(timerId);
+  leaveLongtextGame();
   clearTimeout(searchNoticeTimer);
   searchNotice = "";
   isOnlineMode = false;
@@ -2441,6 +2583,7 @@ function takeOverForMatch(msg){
 
 function startOnlineSearch(){
   if(lobbySearch) return;
+  if(currentMode === "longtext") return;
   primeKeyboard();
   friendRole = null;
   const now = Date.now();
@@ -2511,6 +2654,7 @@ function isInGameFlow(){
 function quitToTop(){
   releaseKeyboard();
   clearInterval(timerId);
+  leaveLongtextGame();
   clearInterval(onlineTimerId);
   clearInterval(countdownTimerId);
   stopLobbySearch();
@@ -2566,6 +2710,7 @@ function connectFriendRoom(code, role){
 }
 
 function startFriendCreate(){
+  if(currentMode === "longtext") return;
   const code = generateFriendCode();
   friendCodeLabelEl.textContent = code;
   friendMenuEl.classList.remove("visible");
@@ -2574,6 +2719,7 @@ function startFriendCreate(){
 }
 
 function startFriendJoin(){
+  if(currentMode === "longtext") return;
   const code = friendCodeInputEl.value.trim();
   if(!code){
     showCustomAlert("招待コードを入力してください");
@@ -2772,6 +2918,7 @@ function finishOnlineGame(msg){
   document.body.classList.remove("game-active");
   opponentScoreLabelEl.classList.add("hidden");
   endGameBtn.classList.remove("hidden");
+  resultEl.classList.remove("longtext-result");
   resultEl.classList.add("visible");
   const you = msg.you;
   const opponent = msg.opponent;
@@ -2808,6 +2955,7 @@ function pickWord(){
 
 function renderSentenceReading(){
   if(!sentenceReadingDisplayEl) return;
+  wordDisplayEl.classList.toggle("no-furigana", !showHiragana);
   if(currentMode !== "sentence" || !showHiragana){
     sentenceReadingDisplayEl.classList.remove("visible");
     sentenceReadingDisplayEl.innerHTML = "";
@@ -2819,7 +2967,13 @@ function renderSentenceReading(){
 }
 
 function renderWord(){
-  wordDisplayEl.innerHTML = currentWord.split("").map(c => `<span class="char">${c}</span>`).join("");
+  const isLongtext = currentMode === "longtext";
+  wordDisplayEl.classList.toggle("longtext", isLongtext);
+  if(isLongtext){
+    renderLongtextWord();
+  }else{
+    wordDisplayEl.innerHTML = currentWord.split("").map(c => `<span class="char">${c}</span>`).join("");
+  }
   renderSentenceReading();
   fitWordDisplayFontSize();
   if(inputMode === "realtime"){
@@ -2979,8 +3133,12 @@ const showRomajiLabelEl = document.getElementById("show-romaji-label");
 const romajiUppercaseLabelEl = document.getElementById("romaji-uppercase-label");
 const showKeyboardLabelEl = document.getElementById("show-keyboard-label");
 
+let preferredInputMode = "realtime";
+var inputUiReady = false;
+
 function applyInputMode(mode){
-  inputMode = mode === "textbox" ? "textbox" : "realtime";
+  preferredInputMode = mode === "textbox" ? "textbox" : "realtime";
+  inputMode = currentMode === "longtext" ? "textbox" : preferredInputMode;
   document.querySelectorAll(".input-mode-btn").forEach(b => {
     b.classList.toggle("active", b.dataset.inputMode === inputMode);
   });
@@ -2997,6 +3155,7 @@ function applyInputMode(mode){
 
 document.querySelectorAll(".input-mode-btn").forEach(btn => {
   btn.addEventListener("click", () => {
+    if(currentMode === "longtext") return;
     const selectedMode = btn.dataset.inputMode;
     applyInputMode(selectedMode);
     const isLoggedIn = !logoutBtnEl.classList.contains("hidden");
@@ -3014,6 +3173,7 @@ document.querySelectorAll(".input-mode-btn").forEach(btn => {
 });
 
 applyInputMode(localStorage.getItem(GUEST_INPUT_MODE_KEY) || "realtime");
+inputUiReady = true;
 
 function buildTypingText(reading){
   try{
@@ -3171,6 +3331,10 @@ document.addEventListener("keyup", (e) => {
 });
 
 function fitWordDisplayFontSize(){
+  if(currentMode === "longtext"){
+    wordDisplayEl.style.fontSize = "";
+    return;
+  }
   if(IS_TOUCH_DEVICE){
     wordDisplayEl.style.fontSize = "";
     return;
@@ -3187,22 +3351,33 @@ function fitWordDisplayFontSize(){
 
 function updateProgressHighlight(typed){
   const chars = wordDisplayEl.querySelectorAll(".char");
-  chars.forEach(el => el.classList.remove("done"));
+  chars.forEach(el => el.classList.remove("done", "wrong", "current"));
 
   if(inputMode !== "textbox") return;
 
+  const isLongtext = currentMode === "longtext";
   let stillCorrect = true;
   chars.forEach((el, i) => {
     if(stillCorrect && i < typed.length && typed[i] === currentWord[i]){
       el.classList.add("done");
     }else{
+      if(isLongtext && stillCorrect){
+        if(i < typed.length) el.classList.add("wrong");
+        else if(i === typed.length) el.classList.add("current");
+      }
       stillCorrect = false;
     }
   });
 }
 
 function nextWord(){
-  currentWord = pickWord();
+  const picked = pickWord();
+  if(currentMode === "longtext"){
+    currentLongtextSegments = parseRubyText(picked);
+    currentWord = currentLongtextSegments.map(seg => seg.base).join("");
+  }else{
+    currentWord = picked;
+  }
   renderWord();
   inputEl.value = "";
   inputEl.classList.remove("shake");
@@ -3213,15 +3388,29 @@ function nextWord(){
 async function startGame(){
   const runId = ++soloRunId;
   primeKeyboard();
-  logPlay(currentMode, currentLevel, "solo", "");
+  const isLongtext = currentMode === "longtext";
+  if(!isLongtext) logPlay(currentMode, currentLevel, "solo", "");
   showAppLoadingOverlay();
-  await ensureWordList(currentMode, currentLevel);
+  if(isLongtext){
+    try{
+      const list = await fetchWordList(currentMode, currentLevel);
+      if(!Array.isArray(list) || list.length === 0) throw new Error("empty list");
+    }catch(e){
+      hideAppLoadingOverlay();
+      releaseKeyboard();
+      if(runId === soloRunId) showCustomAlert("長文データを読み込めませんでした。時間をおいて、もう一度お試しください。");
+      return;
+    }
+  }else{
+    await ensureWordList(currentMode, currentLevel);
+  }
   hideAppLoadingOverlay();
   if(runId !== soloRunId) return;
   setupEl.classList.add("hidden");
   resultEl.classList.remove("visible");
   const countdownCompleted = await runSoloCountdown();
   if(!countdownCompleted || runId !== soloRunId) return;
+  if(isLongtext) enterLongtextGame();
   gameEl.classList.add("visible");
   headerEl.classList.add("hidden");
   document.body.classList.add("game-active");
@@ -3234,7 +3423,7 @@ async function startGame(){
   totalCharsTyped = 0;
   timeLeft = 100;
   usedWords = [];
-  requestPlayToken(currentMode, currentLevel);
+  if(!isLongtext) requestPlayToken(currentMode, currentLevel);
   if(romajiDisplayEl){
     romajiDisplayEl.classList.remove("shake");
     romajiDisplayEl.scrollLeft = 0;
@@ -3249,6 +3438,10 @@ async function startGame(){
   resetTimerFill();
   nextWord();
   focusTypingTarget();
+  if(isLongtext){
+    startLongtextTimer();
+    return;
+  }
   clearInterval(timerId);
   timerId = setInterval(() => {
     timeLeft--;
@@ -3283,13 +3476,20 @@ function runSoloCountdown(){
 }
 
 function endGame(isNormalEnd){
+  const wasLongtext = currentMode === "longtext";
   releaseKeyboard();
   clearInterval(timerId);
+  leaveLongtextGame();
   gameEl.classList.remove("visible");
   headerEl.classList.remove("hidden");
   document.body.classList.remove("game-active");
   if(isNormalEnd){
     resultEl.classList.add("visible");
+    resultEl.classList.toggle("longtext-result", wasLongtext);
+    if(wasLongtext){
+      renderLongtextResult();
+      return;
+    }
 
     const attempts = score + missCount;
     const accuracy = attempts === 0 ? 0 : Math.round((score / attempts) * 100);
@@ -3334,13 +3534,14 @@ function endGame(isNormalEnd){
 const endGameBtn = document.getElementById("end-game-btn");
 endGameBtn.addEventListener("click", () => {
   if(isOnlineMode) return;
-  endGame(false);
+  endGame(currentMode === "longtext" && score > 0);
 });
 
 document.addEventListener("keydown", (e) => {
   if(e.key === "Escape" && gameEl.classList.contains("visible")){
     if(isOnlineMode) return;
-    endGame(false);
+    if(currentMode === "longtext" && (isComposing || e.isComposing)) return;
+    endGame(currentMode === "longtext" && score > 0);
   }
 });
 
@@ -3351,28 +3552,34 @@ function shakeInput(){
 }
 
 
-inputEl.addEventListener("compositionstart", () => { isComposing = true; });
-inputEl.addEventListener("compositionend", () => {
-  setTimeout(() => { isComposing = false; }, 0);
-});
+[standardInputEl, longtextInputEl].forEach(el => {
+  el.addEventListener("compositionstart", () => { isComposing = true; });
+  el.addEventListener("compositionend", () => {
+    setTimeout(() => {
+      isComposing = false;
+      if(currentMode === "longtext" && inputMode === "textbox") updateProgressHighlight(el.value);
+    }, 0);
+  });
 
-inputEl.addEventListener("beforeinput", (e) => {
-  if(e.inputType === "insertFromPaste" || e.inputType === "insertFromDrop" || e.inputType === "insertFromYank"){
+  el.addEventListener("beforeinput", (e) => {
+    if(e.inputType === "insertFromPaste" || e.inputType === "insertFromDrop" || e.inputType === "insertFromYank"){
+      e.preventDefault();
+    }
+  });
+
+  el.addEventListener("input", (e) => {
+    const composingLongtext = currentMode === "longtext" && (e.isComposing || isComposing);
+    if(inputMode === "textbox" && !composingLongtext) updateProgressHighlight(el.value);
+    el.classList.remove("shake");
+    resetHintLabel();
+  });
+
+  el.addEventListener("keydown", (e) => {
+    if(e.key !== "Enter") return;
+    if(isComposing || e.isComposing || e.keyCode === 229) return;
     e.preventDefault();
-  }
-});
-
-inputEl.addEventListener("input", (e) => {
-  if(inputMode === "textbox") updateProgressHighlight(inputEl.value);
-  inputEl.classList.remove("shake");
-  resetHintLabel();
-});
-
-inputEl.addEventListener("keydown", (e) => {
-  if(e.key !== "Enter") return;
-  if(isComposing || e.isComposing || e.keyCode === 229) return;
-  e.preventDefault();
-  submitTextboxAnswer();
+    submitTextboxAnswer();
+  });
 });
 
 function submitTextboxAnswer(){
@@ -3385,7 +3592,7 @@ function submitTextboxAnswer(){
 
   if(typed !== currentWord){
     missCount++;
-    hintLabelEl.textContent = "まだ違います";
+    hintLabelEl.textContent = currentMode === "longtext" ? describeLongtextMismatch(typed) : "まだ違います";
     shakeInput();
     playSound(incorrectSoundEl);
     return;
@@ -3393,6 +3600,7 @@ function submitTextboxAnswer(){
 
   score++;
   totalCharsTyped += currentWord.length;
+  if(currentMode === "longtext") longtextLastDoneAt = Date.now();
   scoreLabelEl.textContent = `せいかい ${score} もん`;
   playSound(correctSoundEl);
   nextWord();
