@@ -439,6 +439,13 @@
 
   .setup.longtext-mode .start-btn.online-btn,.setup.longtext-mode .ranking-box,.setup.longtext-mode .setup-high-score{display:none !important;}
   .setup.longtext-mode .start-row{grid-template-columns:1fr;}
+  .news-banner{position:relative;margin-bottom:18px;padding:14px 40px 14px 16px;background:var(--sheet-2);border-left:3px solid var(--accent);border-radius:4px;}
+  .news-title{font-size:13px;font-weight:700;color:var(--accent);margin-bottom:6px;}
+  .news-text{font-size:13px;line-height:1.7;color:var(--ink);}
+  .news-close{position:absolute;top:6px;right:8px;width:28px;height:28px;background:none;border:none;font-size:20px;line-height:1;color:var(--ink-soft);cursor:pointer;}
+  .news-close:hover{color:var(--ink);}
+  .news-try-btn{margin-top:10px;padding:8px 16px;background:transparent;border:1px solid var(--accent);border-radius:4px;font-size:13px;font-weight:700;color:var(--accent);cursor:pointer;}
+  .news-try-btn:hover{background:var(--accent);color:var(--accent-ink);}
   .longtext-note{display:none;margin:0 0 16px;padding:12px 14px;background:var(--sheet-2);border-left:3px solid var(--accent);border-radius:4px;font-size:13px;line-height:1.7;color:var(--ink);}
   .setup.longtext-mode .longtext-note{display:block;}
   #word-display.longtext{white-space:normal;overflow:visible;text-align:left;font-size:clamp(17px,2.7vh,24px);font-weight:600;letter-spacing:0.04em;line-height:2.5;word-break:normal;overflow-wrap:anywhere;line-break:strict;}
@@ -498,6 +505,12 @@
         <p class="match-wait-text">対戦相手が見つかりしだい、オンライン対戦に移行します。それまでの間にプレイするモードと難易度を選んで、ひとりで練習できます。</p>
         <div class="search-status hidden" role="status"><span class="search-status-spinner"></span><span class="search-status-text"></span><span class="search-status-time"></span></div>
         <button class="retry-btn match-wait-cancel" id="cancel-background-search-btn">さがすのをやめる</button>
+      </div>
+      <div class="news-banner hidden" id="news-banner">
+        <button type="button" class="news-close" id="news-close-btn" aria-label="閉じる">×</button>
+        <div class="news-title"><i class="fas fa-bullhorn"></i> お知らせ</div>
+        <p class="news-text">新モード「長文」を追加しました。漢字にふりがな付きの文章を、テキストボックスにじっくり入力して練習できます（対戦・ランキングはありません）。</p>
+        <button type="button" class="news-try-btn" id="news-try-btn">長文モードを試す</button>
       </div>
       <div class="mode-tabs">
         <button class="mode-btn active" data-mode="hiragana">ひらがな</button>
@@ -734,6 +747,7 @@
         <a class="share-btn facebook" id="result-share-facebook-btn" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f"></i> Facebookでシェア</a>
         <button class="share-btn copy" id="result-share-copy-btn"><i class="fas fa-link"></i> コピー</button>
       </div>
+      <button class="retry-btn hidden" id="friend-rematch-btn">同じ相手と再戦</button>
       <button class="retry-btn" id="retry-btn">もう一度</button>
     </div>
 
@@ -2222,6 +2236,27 @@ let onlineMiss = 0;
 let onlineChars = 0;
 let friendWs = null;
 let friendRole = null;
+let friendCode = "";
+let friendMatched = false;
+
+function leaveFriendRoom(){
+  const code = friendCode;
+  const role = friendRole;
+  const matched = friendMatched;
+  friendCode = "";
+  friendMatched = false;
+  if(!code || !role || !matched) return;
+  try{
+    fetch(`${RANKING_API_URL}/friend/${code}?role=${role}&leave=1`, { mode: "no-cors", keepalive: true }).catch(() => {});
+  }catch(e){}
+}
+
+function setFriendRematchUi(show){
+  document.getElementById("friend-rematch-btn").classList.toggle("hidden", !show);
+  document.getElementById("retry-btn").textContent = show ? "退出して戻る" : "もう一度";
+}
+
+window.addEventListener("pagehide", leaveFriendRoom);
 let opponentScore = 0;
 let lobbyWs = null;
 let lobbySearch = null;
@@ -2423,6 +2458,25 @@ function syncUrlHashSilently(){
 
 document.getElementById("footer-year").textContent = new Date().getFullYear();
 
+(function initNewsBanner(){
+  const NEWS_KEY = "newsLongtextDismissed";
+  const NEWS_END_JST = "2026-12-07";
+  const bannerEl = document.getElementById("news-banner");
+  const jstToday = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  let dismissed = false;
+  try{ dismissed = localStorage.getItem(NEWS_KEY) === "1"; }catch(e){}
+  if(jstToday > NEWS_END_JST || dismissed) return;
+  bannerEl.classList.remove("hidden");
+  document.getElementById("news-close-btn").addEventListener("click", () => {
+    bannerEl.classList.add("hidden");
+    try{ localStorage.setItem(NEWS_KEY, "1"); }catch(e){}
+  });
+  document.getElementById("news-try-btn").addEventListener("click", () => {
+    document.querySelector('.mode-btn[data-mode="longtext"]').click();
+    bannerEl.scrollIntoView({ block: "nearest" });
+  });
+})();
+
 applyStateFromHash();
 preloadAllWordLists();
 window.addEventListener("hashchange", () => {
@@ -2436,7 +2490,17 @@ document.getElementById("start-btn").addEventListener("click", startGame);
 document.getElementById("start-online-btn").addEventListener("click", startOnlineSearch);
 cancelSearchBtn.addEventListener("click", cancelSearch);
 document.getElementById("cancel-background-search-btn").addEventListener("click", () => endLobbySearch("cancel"));
+document.getElementById("friend-rematch-btn").addEventListener("click", () => {
+  if(!friendCode || !friendRole) return;
+  resultEl.classList.remove("visible");
+  friendWaitingEl.classList.add("visible");
+  primeKeyboard();
+  connectFriendRoom(friendCode, friendRole);
+});
+
 document.getElementById("retry-btn").addEventListener("click", () => {
+  leaveFriendRoom();
+  friendRole = null;
   resultEl.classList.remove("visible");
   setupEl.classList.remove("hidden");
 });
@@ -2663,6 +2727,7 @@ function quitToTop(){
   renderSearchStatus();
   if(ws){ ws.close(); ws = null; }
   if(friendWs){ friendWs.close(); friendWs = null; }
+  leaveFriendRoom();
   friendRole = null;
   isOnlineMode = false;
   countdownEl.classList.remove("visible");
@@ -2690,6 +2755,7 @@ function connectFriendRoom(code, role){
     const msg = JSON.parse(event.data);
     if(msg.type === "matched"){
       friendWs = null;
+      friendMatched = true;
       matchId = msg.matchId;
       myRole = msg.role;
       opponentName = msg.opponentName || "GUEST";
@@ -2701,11 +2767,19 @@ function connectFriendRoom(code, role){
     } else if(msg.type === "timeout"){
       cancelFriend();
       showCustomAlert("相手が見つかりませんでした");
+    } else if(msg.type === "left"){
+      cancelFriend();
+      showCustomAlert("相手が退出しました");
     }
   };
   friendWs.onerror = () => {
+    const rematch = friendMatched;
     cancelFriend();
-    showCustomAlert(role === "guest" ? "招待コードが見つかりませんでした" : "サーバーに接続できませんでした");
+    if(rematch){
+      showCustomAlert("相手が退出したか、部屋の有効期限が切れました");
+    }else{
+      showCustomAlert(role === "guest" ? "招待コードが見つかりませんでした" : "サーバーに接続できませんでした");
+    }
   };
 }
 
@@ -2713,6 +2787,8 @@ function startFriendCreate(){
   if(currentMode === "longtext") return;
   const code = generateFriendCode();
   friendCodeLabelEl.textContent = code;
+  friendCode = code;
+  friendMatched = false;
   friendMenuEl.classList.remove("visible");
   friendCreateEl.classList.add("visible");
   connectFriendRoom(code, "host");
@@ -2730,6 +2806,8 @@ function startFriendJoin(){
     return;
   }
   primeKeyboard();
+  friendCode = code;
+  friendMatched = false;
   friendJoinEl.classList.remove("visible");
   friendWaitingEl.classList.add("visible");
   connectFriendRoom(code, "guest");
@@ -2744,6 +2822,7 @@ function copyFriendCode(){
 }
 
 function cancelFriend(){
+  leaveFriendRoom();
   releaseKeyboard();
   if(friendWs){ friendWs.close(); friendWs = null; }
   friendRole = null;
@@ -2920,6 +2999,7 @@ function finishOnlineGame(msg){
   endGameBtn.classList.remove("hidden");
   resultEl.classList.remove("longtext-result");
   resultEl.classList.add("visible");
+  setFriendRematchUi(!!(friendRole && friendCode));
   const you = msg.you;
   const opponent = msg.opponent;
   const attempts = you.score + you.miss;
@@ -3485,6 +3565,7 @@ function endGame(isNormalEnd){
   document.body.classList.remove("game-active");
   if(isNormalEnd){
     resultEl.classList.add("visible");
+    setFriendRematchUi(false);
     resultEl.classList.toggle("longtext-result", wasLongtext);
     if(wasLongtext){
       renderLongtextResult();
