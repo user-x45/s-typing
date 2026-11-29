@@ -462,8 +462,21 @@
   #longtext-input.shake{animation:shake 0.3s ease;border-color:var(--miss);}
   .result.longtext-result .result-rank-badge,.result.longtext-result .result-high-score,.result.longtext-result .new-record-badge,.result.longtext-result .ranking-submitting-indicator{display:none !important;}
   .input-mode-note{margin:-6px 0 16px;font-size:12px;line-height:1.6;color:var(--ink-soft);}
-  .is-touch #word-display.longtext{white-space:normal;overflow:visible;font-size:clamp(16px,4.6vw,22px);letter-spacing:0.02em;}
-  .is-touch #longtext-input{height:96px;font-size:16px;padding:10px 12px;}
+  .is-touch #word-display.longtext{white-space:normal;overflow-y:auto;font-size:clamp(15px,4.2vw,19px);line-height:2.1;letter-spacing:0.02em;max-height:calc(var(--vvh,100dvh) * 0.4);-webkit-overflow-scrolling:touch;}
+  .is-touch #longtext-input{height:clamp(68px,14vh,96px);font-size:16px;padding:8px 12px;line-height:1.5;}
+  .is-touch .game.longtext .word-frame{margin-bottom:6px;}
+  .is-touch .game.longtext .hud{margin-bottom:4px;}
+  html,body{max-width:100%;overflow-x:hidden;}
+  .mode-btn{min-width:0;white-space:nowrap;}
+  .game.longtext,.game.longtext .word-frame,#word-display.longtext,.input-row{min-width:0;max-width:100%;}
+  #word-display.longtext{overflow-wrap:anywhere;}
+  .news-banner,.longtext-note{overflow-wrap:anywhere;}
+  @media (max-width:420px){
+    .mode-btn{font-size:13px;padding:12px 2px;}
+    .level-btn{padding:10px 2px;}
+    .level-btn .sub{font-size:9px;white-space:nowrap;}
+    .news-banner{padding:12px 36px 12px 12px;}
+  }
   @media (max-height:600px){#longtext-input{height:84px;padding:8px 12px;}}
 </style>
 </head>
