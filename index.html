@@ -1764,6 +1764,20 @@ function renderLongtextWord(){
     const chars = [...seg.base].map(c => `<span class="char">${escapeHtml(c)}</span>`).join("");
     return seg.ruby ? `<ruby>${chars}<rt>${escapeHtml(seg.ruby)}</rt></ruby>` : chars;
   }).join("");
+  wordDisplayEl.scrollTop = 0;
+}
+
+function scrollLongtextToCursor(){
+  if(wordDisplayEl.scrollHeight <= wordDisplayEl.clientHeight + 1) return;
+  const target = wordDisplayEl.querySelector(".char.current, .char.wrong") || [...wordDisplayEl.querySelectorAll(".char.done")].pop();
+  if(!target){
+    wordDisplayEl.scrollTop = 0;
+    return;
+  }
+  const box = wordDisplayEl.getBoundingClientRect();
+  const rect = target.getBoundingClientRect();
+  const delta = rect.top - box.top - (box.height - rect.height) / 2;
+  wordDisplayEl.scrollTo({ top: wordDisplayEl.scrollTop + delta, behavior: "smooth" });
 }
 
 function describeLongtextMismatch(typed){
@@ -3461,6 +3475,7 @@ function updateProgressHighlight(typed){
       stillCorrect = false;
     }
   });
+  if(isLongtext) scrollLongtextToCursor();
 }
 
 function nextWord(){
