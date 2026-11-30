@@ -461,7 +461,20 @@
   #longtext-input{flex:1;min-width:0;width:100%;height:clamp(104px,20vh,170px);padding:12px 16px;font-family:inherit;font-size:clamp(16px,2.6vh,20px);line-height:1.7;font-weight:500;letter-spacing:0.04em;text-align:left;border:1.5px solid var(--ink-soft);border-radius:4px;background:var(--sheet);color:var(--ink);resize:none;transition:border-color 0.15s ease;}
   #longtext-input:focus{border-color:var(--accent);outline:none;}
   #longtext-input.shake{animation:shake 0.3s ease;border-color:var(--miss);}
-  .result.longtext-result .result-rank-badge,.result.longtext-result .result-high-score,.result.longtext-result .new-record-badge,.result.longtext-result .ranking-submitting-indicator{display:none !important;}
+  .result.longtext-result .result-rank-badge,.result.longtext-result .result-high-score,.result.longtext-result .new-record-badge,.result.longtext-result .ranking-submitting-indicator,.result.longtext-result .result-score,.result.longtext-result .stat-grid.std{display:none !important;}
+  .setup.longtext-mode .setup-high-score{display:none;}
+  .time-limits{display:none;margin-bottom:20px;}
+  .setup.longtext-mode .time-limits{display:block;}
+  .time-limits-label{font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;}
+  .time-limit-btns{display:flex;}
+  .game.longtext #score-label{display:none;}
+  .lt-stats{display:none;grid-template-columns:repeat(3,1fr);margin-bottom:12px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);}
+  .result.longtext-result .lt-stats{display:grid;}
+  .lt-stats .stat-box{border-left:1px solid var(--rule);}
+  .lt-stats .stat-box:nth-child(3n+1){border-left:none;}
+  .lt-stats .stat-box:nth-child(n+4){border-top:1px solid var(--rule);}
+  .lt-note{display:none;margin:0 0 22px;font-size:11px;line-height:1.7;color:var(--ink-soft);}
+  .result.longtext-result .lt-note{display:block;}
   .input-mode-note{margin:-6px 0 16px;font-size:12px;line-height:1.6;color:var(--ink-soft);}
   .is-touch #word-display.longtext{white-space:normal;overflow-y:hidden;touch-action:none;overscroll-behavior:contain;font-size:clamp(15px,4.2vw,19px);line-height:2.1;letter-spacing:0.02em;max-height:calc(var(--vvh,100dvh) * 0.4);}
   .is-touch #longtext-input{height:clamp(68px,14vh,96px);font-size:16px;padding:8px 12px;line-height:1.5;}
@@ -557,7 +570,17 @@
         <button class="level-btn" data-level="advanced">上級<span class="sub">120文字以上</span></button>
       </div>
 
-      <div class="longtext-note">長文モードには対戦・ランキングはありません。制限時間もないので、速さよりも正確さを大切に、一文字ずつていねいに入力しましょう。終わるときは、プレイ中の右上の「終了」ボタンを押してください（1問以上せいかいしていると結果が表示されます）。</div>
+      <div class="time-limits">
+        <div class="time-limits-label">制限時間</div>
+        <div class="time-limit-btns" id="time-limit-btns">
+          <button class="level-btn active" data-limit="0">なし</button>
+          <button class="level-btn" data-limit="180">3分</button>
+          <button class="level-btn" data-limit="300">5分</button>
+          <button class="level-btn" data-limit="600">10分</button>
+        </div>
+      </div>
+
+      <div class="longtext-note">長文モードには対戦・ランキングはありません。制限時間は「なし・3分・5分・10分」から選べます。Enterで入力した文章を確定すると次の文章に進み、間違いは誤字・脱字・余字として記録されます。制限時間なしのときや途中でやめるときは、プレイ中の右上の「終了」ボタンを押してください。終了すると、経過時間・誤字・脱字・余字・正解率・1分あたりの速度が表示されます。</div>
 
       <div class="high-score-label setup-high-score" id="setup-high-score">ハイスコア 0</div>
 
@@ -596,7 +619,7 @@
           <li>制限時間内にできるだけ多く正解を重ねてスコアを競います。</li>
           <li>オンライン対戦では、同じモード・レベルを選んだ相手とマッチングし、リアルタイムでスコアを競います。</li>
           <li>フレンド対戦では、招待コードを使って特定の友達とだけ対戦できます。</li>
-          <li>長文モードでは、上に表示された文章（漢字にはふりがな付き）を下のテキストボックスに入力して、Enterキー（または「決定」ボタン）で回答します。制限時間はなく、右上の「終了」ボタンを押すまで続けられます。対戦・ランキングはありません。</li>
+          <li>長文モードでは、上に表示された文章（漢字にはふりがな付き）を下のテキストボックスに入力して、Enterキー（または「決定」ボタン）で確定して次の文章に進みます。制限時間は「なし・3分・5分・10分」から選べ、「なし」の場合は右上の「終了」ボタンを押すまで続けられます。結果には経過時間・誤字・脱字・余字・正解率・1分あたりの速度が表示されます。対戦・ランキングはありません。</li>
         </ul>
 
         <div class="info-title"><i class="fas fa-triangle-exclamation"></i> 注意事項</div>
@@ -742,7 +765,7 @@
       <div class="high-score-label result-high-score" id="result-high-score">ハイスコア 0</div>
       <div class="new-record-badge" id="new-record-badge">ハイスコア更新！</div>
       <div class="ranking-submitting-indicator" id="ranking-submitting-indicator"><i class="fa-solid fa-spinner fa-spin"></i>ランキング登録中...</div>
-      <div class="stat-grid">
+      <div class="stat-grid std">
         <div class="stat-box">
           <div class="stat-value" id="stat-accuracy">0%</div>
           <div class="stat-label">正誤率</div>
@@ -756,6 +779,15 @@
           <div class="stat-label">ミス数</div>
         </div>
       </div>
+      <div class="lt-stats">
+        <div class="stat-box"><div class="stat-value" id="lt-elapsed">0:00</div><div class="stat-label">経過時間</div></div>
+        <div class="stat-box"><div class="stat-value" id="lt-accuracy">0%</div><div class="stat-label">正解率</div></div>
+        <div class="stat-box"><div class="stat-value" id="lt-speed">0</div><div class="stat-label">文字/分</div></div>
+        <div class="stat-box"><div class="stat-value" id="lt-wrong">0</div><div class="stat-label">誤字</div></div>
+        <div class="stat-box"><div class="stat-value" id="lt-missing">0</div><div class="stat-label">脱字</div></div>
+        <div class="stat-box"><div class="stat-value" id="lt-extra">0</div><div class="stat-label">余字</div></div>
+      </div>
+      <div class="lt-note">正解率＝一致した文字数 ÷（一致＋誤字＋脱字＋余字）／速度＝一致した文字数 ÷ 経過時間</div>
       <div class="result-share">
         <a class="share-btn x" id="result-share-x-btn" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i> Xでシェア</a>
         <a class="share-btn facebook" id="result-share-facebook-btn" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f"></i> Facebookでシェア</a>
@@ -1744,7 +1776,9 @@ const modeLabels = { hiragana:"ひらがな", katakana:"カタカナ", sentence:
 const RUBY_RE = /\{([^|{}]+)\|([^|{}]+)\}/g;
 let currentLongtextSegments = [];
 let longtextStartedAt = 0;
-let longtextLastDoneAt = 0;
+let longtextEndedAt = 0;
+let longtextTimeLimit = 0;
+let longtextStats = { match: 0, wrong: 0, missing: 0, extra: 0 };
 
 function parseRubyText(raw){
   const segments = [];
@@ -1781,15 +1815,6 @@ function scrollLongtextToCursor(){
   wordDisplayEl.scrollTo({ top: wordDisplayEl.scrollTop + delta, behavior: "smooth" });
 }
 
-function describeLongtextMismatch(typed){
-  const n = Math.min(typed.length, currentWord.length);
-  for(let i = 0; i < n; i++){
-    if(typed[i] !== currentWord[i]) return `${i + 1}文字目が違います`;
-  }
-  if(typed.length < currentWord.length) return "まだ最後まで入力できていません";
-  return "文字が多すぎます";
-}
-
 function updateLongtextSetupUI(){
   setupEl.classList.toggle("longtext-mode", currentMode === "longtext");
 }
@@ -1822,31 +1847,133 @@ function leaveLongtextGame(){
   wordDisplayEl.classList.remove("longtext");
 }
 
+function formatClock(totalSec){
+  return `${Math.floor(totalSec / 60)}:${String(totalSec % 60).padStart(2, "0")}`;
+}
+
+function diffLongtext(target, typed, partial){
+  const a = [...target];
+  const b = [...typed];
+  const m = a.length;
+  const n = b.length;
+  const d = [];
+  for(let i = 0; i <= n; i++){
+    d.push(new Array(m + 1).fill(0));
+    d[i][0] = i;
+  }
+  for(let j = 0; j <= m; j++) d[0][j] = j;
+  for(let i = 1; i <= n; i++){
+    for(let j = 1; j <= m; j++){
+      d[i][j] = Math.min(
+        d[i - 1][j - 1] + (b[i - 1] === a[j - 1] ? 0 : 1),
+        d[i][j - 1] + 1,
+        d[i - 1][j] + 1
+      );
+    }
+  }
+  let j = m;
+  if(partial){
+    let best = Infinity;
+    for(let k = 0; k <= m; k++){
+      if(d[n][k] <= best){
+        best = d[n][k];
+        j = k;
+      }
+    }
+  }
+  let i = n;
+  const result = { match: 0, wrong: 0, missing: 0, extra: 0 };
+  while(i > 0 || j > 0){
+    if(i > 0 && j > 0 && d[i][j] === d[i - 1][j - 1] + (b[i - 1] === a[j - 1] ? 0 : 1)){
+      if(b[i - 1] === a[j - 1]) result.match++;
+      else result.wrong++;
+      i--;
+      j--;
+    }else if(j > 0 && d[i][j] === d[i][j - 1] + 1){
+      result.missing++;
+      j--;
+    }else{
+      result.extra++;
+      i--;
+    }
+  }
+  return result;
+}
+
+function addLongtextStats(target, typed, partial){
+  const r = diffLongtext(target, typed, partial);
+  longtextStats.match += r.match;
+  longtextStats.wrong += r.wrong;
+  longtextStats.missing += r.missing;
+  longtextStats.extra += r.extra;
+}
+
+function finalizeLongtextRun(){
+  let end = Date.now();
+  if(longtextTimeLimit > 0) end = Math.min(end, longtextStartedAt + longtextTimeLimit * 1000);
+  longtextEndedAt = end;
+  const typed = longtextInputEl.value.trim();
+  if(typed) addLongtextStats(currentWord, typed, true);
+  const st = longtextStats;
+  return st.match + st.wrong + st.missing + st.extra > 0;
+}
+
 function startLongtextTimer(){
   longtextStartedAt = Date.now();
-  longtextLastDoneAt = longtextStartedAt;
+  longtextEndedAt = longtextStartedAt;
+  longtextStats = { match: 0, wrong: 0, missing: 0, extra: 0 };
+  const limitMs = longtextTimeLimit * 1000;
   const render = () => {
-    const sec = Math.floor((Date.now() - longtextStartedAt) / 1000);
-    timeLabelEl.textContent = `経過 ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+    const elapsed = Date.now() - longtextStartedAt;
+    if(limitMs > 0){
+      const left = Math.max(0, Math.ceil((limitMs - elapsed) / 1000));
+      timeLabelEl.textContent = `残り ${formatClock(left)}`;
+      timeLabelEl.classList.toggle("time-warning", left <= 10);
+      if(elapsed >= limitMs) endGame(finalizeLongtextRun());
+    }else{
+      timeLabelEl.textContent = `経過 ${formatClock(Math.floor(elapsed / 1000))}`;
+      timeLabelEl.classList.remove("time-warning");
+    }
   };
   render();
-  timeLabelEl.classList.remove("time-warning");
   clearInterval(timerId);
-  timerId = setInterval(render, 500);
+  timerId = setInterval(render, 250);
 }
 
 function renderLongtextResult(){
-  const elapsedSec = Math.max(1, (longtextLastDoneAt - longtextStartedAt) / 1000);
-  const attempts = score + missCount;
-  const accuracy = attempts === 0 ? 0 : Math.round((score / attempts) * 100);
-  const speed = Math.round((totalCharsTyped / elapsedSec) * 60);
-  resultScoreEl.textContent = totalCharsTyped;
-  resultSubEl.textContent = `長文・${levelLabels[currentLevel]} / 入力した文字数（${score}もん せいかい）`;
-  updateResultShareLinks(`シンプルタイピングで長文・${levelLabels[currentLevel]}をプレイして${totalCharsTyped}文字を入力しました！`);
-  statAccuracyEl.textContent = `${accuracy}%`;
-  statSpeedEl.textContent = speed;
-  statMissEl.textContent = missCount;
+  const st = longtextStats;
+  const elapsedSec = Math.max(1, Math.round((longtextEndedAt - longtextStartedAt) / 1000));
+  const total = st.match + st.wrong + st.missing + st.extra;
+  const accuracy = total === 0 ? 0 : Math.round((st.match / total) * 100);
+  const speed = Math.round((st.match / elapsedSec) * 60);
+  const limitLabel = longtextTimeLimit > 0 ? `${longtextTimeLimit / 60}分` : "なし";
+  document.getElementById("lt-elapsed").textContent = formatClock(elapsedSec);
+  document.getElementById("lt-accuracy").textContent = `${accuracy}%`;
+  document.getElementById("lt-speed").textContent = speed;
+  document.getElementById("lt-wrong").textContent = st.wrong;
+  document.getElementById("lt-missing").textContent = st.missing;
+  document.getElementById("lt-extra").textContent = st.extra;
+  resultSubEl.textContent = `長文・${levelLabels[currentLevel]} ／ 制限時間 ${limitLabel}`;
+  updateResultShareLinks(`シンプルタイピングで長文・${levelLabels[currentLevel]}をプレイして、正解率${accuracy}%、1分あたり${speed}文字でした！`);
 }
+
+(function initLongtextTimeLimit(){
+  const wrap = document.getElementById("time-limit-btns");
+  const btns = [...wrap.querySelectorAll(".level-btn")];
+  const apply = (value) => {
+    longtextTimeLimit = value;
+    btns.forEach(b => b.classList.toggle("active", Number(b.dataset.limit) === value));
+  };
+  let saved = 0;
+  try{ saved = parseInt(localStorage.getItem("longtextTimeLimit") || "0", 10); }catch(e){}
+  apply([0, 180, 300, 600].includes(saved) ? saved : 0);
+  btns.forEach(b => {
+    b.addEventListener("click", () => {
+      apply(Number(b.dataset.limit));
+      try{ localStorage.setItem("longtextTimeLimit", String(longtextTimeLimit)); }catch(e){}
+    });
+  });
+})();
 
 
 let currentMode = "hiragana";
@@ -3099,7 +3226,11 @@ function resetHintLabel(){
   if(inputMode === "realtime"){
     hintLabelEl.textContent = IS_TOUCH_DEVICE ? "英字キーボードでローマ字入力" : "ローマ字でタイピングしよう";
   } else {
-    hintLabelEl.textContent = IS_TOUCH_DEVICE ? "「決定」ボタンで確定" : "Enterで確定";
+    if(currentMode === "longtext"){
+      hintLabelEl.textContent = IS_TOUCH_DEVICE ? "「決定」ボタンで次の文章へ" : "Enterで次の文章へ";
+    }else{
+      hintLabelEl.textContent = IS_TOUCH_DEVICE ? "「決定」ボタンで確定" : "Enterで確定";
+    }
   }
 }
 
@@ -3649,14 +3780,14 @@ function endGame(isNormalEnd){
 const endGameBtn = document.getElementById("end-game-btn");
 endGameBtn.addEventListener("click", () => {
   if(isOnlineMode) return;
-  endGame(currentMode === "longtext" && score > 0);
+  endGame(currentMode === "longtext" ? finalizeLongtextRun() : false);
 });
 
 document.addEventListener("keydown", (e) => {
   if(e.key === "Escape" && gameEl.classList.contains("visible")){
     if(isOnlineMode) return;
     if(currentMode === "longtext" && (isComposing || e.isComposing)) return;
-    endGame(currentMode === "longtext" && score > 0);
+    endGame(currentMode === "longtext" ? finalizeLongtextRun() : false);
   }
 });
 
@@ -3705,9 +3836,20 @@ function submitTextboxAnswer(){
     return;
   }
 
+  if(currentMode === "longtext"){
+    if(typed === ""){
+      shakeInput();
+      return;
+    }
+    addLongtextStats(currentWord, typed, false);
+    playSound(typed === currentWord ? correctSoundEl : incorrectSoundEl);
+    nextWord();
+    return;
+  }
+
   if(typed !== currentWord){
     missCount++;
-    hintLabelEl.textContent = currentMode === "longtext" ? describeLongtextMismatch(typed) : "まだ違います";
+    hintLabelEl.textContent = "まだ違います";
     shakeInput();
     playSound(incorrectSoundEl);
     return;
@@ -3715,7 +3857,6 @@ function submitTextboxAnswer(){
 
   score++;
   totalCharsTyped += currentWord.length;
-  if(currentMode === "longtext") longtextLastDoneAt = Date.now();
   scoreLabelEl.textContent = `せいかい ${score} もん`;
   playSound(correctSoundEl);
   nextWord();
