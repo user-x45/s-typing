@@ -557,7 +557,7 @@
         <button class="level-btn" data-level="advanced">上級<span class="sub">120文字以上</span></button>
       </div>
 
-      <div class="longtext-note">長文モードには対戦・ランキングはありません。速さよりも正確さを大切に、一文字ずつていねいに入力しましょう。</div>
+      <div class="longtext-note">長文モードには対戦・ランキングはありません。制限時間もないので、速さよりも正確さを大切に、一文字ずつていねいに入力しましょう。終わるときは、プレイ中の右上の「終了」ボタンを押してください（1問以上せいかいしていると結果が表示されます）。</div>
 
       <div class="high-score-label setup-high-score" id="setup-high-score">ハイスコア 0</div>
 
@@ -596,7 +596,7 @@
           <li>制限時間内にできるだけ多く正解を重ねてスコアを競います。</li>
           <li>オンライン対戦では、同じモード・レベルを選んだ相手とマッチングし、リアルタイムでスコアを競います。</li>
           <li>フレンド対戦では、招待コードを使って特定の友達とだけ対戦できます。</li>
-          <li>長文モードでは、上に表示された文章（漢字にはふりがな付き）を下のテキストボックスに入力して、Enterキー（または「決定」ボタン）で回答します。対戦・ランキングはありません。</li>
+          <li>長文モードでは、上に表示された文章（漢字にはふりがな付き）を下のテキストボックスに入力して、Enterキー（または「決定」ボタン）で回答します。制限時間はなく、右上の「終了」ボタンを押すまで続けられます。対戦・ランキングはありません。</li>
         </ul>
 
         <div class="info-title"><i class="fas fa-triangle-exclamation"></i> 注意事項</div>
@@ -3687,6 +3687,9 @@ function shakeInput(){
     if(inputMode === "textbox" && !composingLongtext) updateProgressHighlight(el.value);
     el.classList.remove("shake");
     resetHintLabel();
+    if(currentMode === "longtext" && inputMode === "textbox" && !composingLongtext && el.value.length > currentWord.length){
+      hintLabelEl.textContent = describeLongtextMismatch(el.value);
+    }
   });
 
   el.addEventListener("keydown", (e) => {
@@ -3698,7 +3701,7 @@ function shakeInput(){
 });
 
 function submitTextboxAnswer(){
-  const typed = inputEl.value.trim();
+  const typed = currentMode === "longtext" ? inputEl.value : inputEl.value.trim();
 
   if(isOnlineMode){
     handleOnlineSubmit(typed);
