@@ -448,7 +448,7 @@
   .news-try-btn:hover{background:var(--accent);color:var(--accent-ink);}
   .longtext-note{display:none;margin:0 0 16px;padding:12px 14px;background:var(--sheet-2);border-left:3px solid var(--accent);border-radius:4px;font-size:13px;line-height:1.7;color:var(--ink);}
   .setup.longtext-mode .longtext-note{display:block;}
-  #word-display.longtext{white-space:normal;overflow-y:hidden;touch-action:none;max-height:20vh;max-height:20dvh;text-align:left;font-size:clamp(19px,3vh,27px);font-weight:600;letter-spacing:0.04em;line-height:2.5;word-break:normal;overflow-wrap:anywhere;line-break:strict;}
+  #word-display.longtext{white-space:normal;overflow-y:hidden;touch-action:none;max-height:5em;text-align:left;font-size:clamp(19px,3vh,27px);font-weight:600;letter-spacing:0.04em;line-height:2.5;word-break:normal;overflow-wrap:anywhere;line-break:strict;}
   #word-display.longtext{overscroll-behavior:contain;}
   #word-display.longtext ruby{ruby-position:over;}
   #word-display.longtext rt{font-family:inherit;font-size:0.5em;font-weight:500;letter-spacing:0.02em;color:var(--ink-soft);}
@@ -475,7 +475,7 @@
   .lt-note{display:none;margin:0 0 22px;font-size:11px;line-height:1.7;color:var(--ink-soft);}
   .result.longtext-result .lt-note{display:block;}
   .input-mode-note{margin:-6px 0 16px;font-size:12px;line-height:1.6;color:var(--ink-soft);}
-  .is-touch #word-display.longtext{white-space:normal;overflow-y:hidden;touch-action:none;overscroll-behavior:contain;font-size:clamp(17px,4.7vw,21px);line-height:2.1;letter-spacing:0.02em;max-height:calc(var(--vvh,100dvh) * 0.4);}
+  .is-touch #word-display.longtext{white-space:normal;overflow-y:hidden;touch-action:none;overscroll-behavior:contain;font-size:clamp(17px,4.7vw,21px);line-height:2.1;letter-spacing:0.02em;max-height:4.2em;}
   .is-touch #longtext-input{height:clamp(68px,14vh,96px);font-size:16px;padding:8px 12px;line-height:1.5;}
   .is-touch .game.longtext .word-frame{margin-bottom:6px;}
   .is-touch .game.longtext .hud{margin-bottom:4px;}
@@ -618,7 +618,7 @@
           <li>制限時間内にできるだけ多く正解を重ねてスコアを競います。</li>
           <li>オンライン対戦では、同じモード・レベルを選んだ相手とマッチングし、リアルタイムでスコアを競います。</li>
           <li>フレンド対戦では、招待コードを使って特定の友達とだけ対戦できます。</li>
-          <li>長文モードでは、表示された文章（漢字にはふりがな付き）をテキストボックスに入力し、Enterキー（または「決定」ボタン）で確定します。制限時間は「なし・3分・5分・10分」から選べます。対戦・ランキングはありません。</li>
+          <li>長文モードでは、表示された文章をテキストボックスに入力し、Enterキー（または「決定」ボタン）で確定します。制限時間は「なし・3分・5分・10分」から選べます。対戦・ランキングはありません。</li>
         </ul>
 
         <div class="info-title"><i class="fas fa-triangle-exclamation"></i> 注意事項</div>
@@ -1800,15 +1800,13 @@ function renderLongtextWord(){
 
 function scrollLongtextToCursor(){
   if(wordDisplayEl.scrollHeight <= wordDisplayEl.clientHeight + 1) return;
-  const target = wordDisplayEl.querySelector(".char.current, .char.wrong") || [...wordDisplayEl.querySelectorAll(".char.done")].pop();
-  if(!target){
-    wordDisplayEl.scrollTop = 0;
-    return;
-  }
-  const box = wordDisplayEl.getBoundingClientRect();
-  const rect = target.getBoundingClientRect();
-  const delta = rect.top - box.top - (box.height - rect.height) / 2;
-  wordDisplayEl.scrollTo({ top: wordDisplayEl.scrollTop + delta, behavior: "smooth" });
+  const chars = wordDisplayEl.querySelectorAll(".char");
+  if(chars.length === 0) return;
+  const style = getComputedStyle(wordDisplayEl);
+  const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 2.5;
+  const target = wordDisplayEl.querySelector(".char.current, .char.wrong") || [...wordDisplayEl.querySelectorAll(".char.done")].pop() || chars[0];
+  const lineIndex = Math.max(0, Math.round((target.offsetTop - chars[0].offsetTop) / lineHeight));
+  wordDisplayEl.scrollTop = Math.max(0, lineIndex - 1) * lineHeight;
 }
 
 function updateLongtextSetupUI(){
@@ -1945,6 +1943,9 @@ const inputRowEl = document.querySelector(".input-row");
 const standardInputEl = document.getElementById("typing-input");
 const longtextInputEl = document.getElementById("longtext-input");
 let inputEl = standardInputEl;
+window.addEventListener("resize", () => {
+  if(currentMode === "longtext" && gameEl.classList.contains("visible")) scrollLongtextToCursor();
+});
 ["wheel", "touchmove"].forEach(type => {
   wordDisplayEl.addEventListener(type, (e) => {
     if(currentMode === "longtext") e.preventDefault();
