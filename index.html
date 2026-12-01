@@ -454,7 +454,7 @@
   #word-display.longtext rt{font-family:inherit;font-size:0.5em;font-weight:500;letter-spacing:0.02em;color:var(--ink-soft);}
   #word-display.longtext.no-furigana rt{display:none;}
   #word-display.longtext .char{display:inline;}
-  #word-display.longtext .nl-mark{display:inline-block;margin-left:0.25em;font-size:0.7em;font-weight:500;letter-spacing:0;color:var(--ink-soft);opacity:0.7;user-select:none;-webkit-user-select:none;pointer-events:none;}
+  #word-display.longtext .nl-mark{display:inline-block;margin-left:0.25em;font-size:0.7em;font-weight:500;letter-spacing:0;opacity:0.7;user-select:none;-webkit-user-select:none;pointer-events:none;}
   #word-display.longtext .char.current{box-shadow:inset 0 -3px 0 var(--accent);}
   #word-display.longtext .char.wrong{color:var(--ink);text-decoration:underline wavy var(--ink);text-decoration-thickness:2px;text-underline-offset:4px;}
   .game.longtext .word-frame{text-align:left;}
@@ -580,7 +580,7 @@
         </div>
       </div>
 
-      <div class="longtext-note">長文モードには対戦・ランキングはありません。制限時間は「なし・3分・5分・10分」から選べます。制限時間なしのときや途中でやめるときは、プレイ中の右上の「終了」ボタンを押してください。</div>
+      <div class="longtext-note">長文モードには対戦・ランキングはありません。制限時間は「なし・3分・5分・10分」から選べます。制限時間なしのときや途中でやめるときは、プレイ中の右上の「終了」ボタンを押してください。「。」のあとの「↵」マークのところでは、改行を入力してください。</div>
 
       <div class="high-score-label setup-high-score" id="setup-high-score">ハイスコア 0</div>
 
@@ -619,7 +619,7 @@
           <li>制限時間内にできるだけ多く正解を重ねてスコアを競います。</li>
           <li>オンライン対戦では、同じモード・レベルを選んだ相手とマッチングし、リアルタイムでスコアを競います。</li>
           <li>フレンド対戦では、招待コードを使って特定の友達とだけ対戦できます。</li>
-          <li>長文モードでは、表示された文章をテキストボックスに入力し、Enterキー（または「決定」ボタン）で確定します。制限時間は「なし・3分・5分・10分」から選べます。対戦・ランキングはありません。</li>
+          <li>長文モードでは、表示された文章をテキストボックスに入力し、Enterキー（または「決定」ボタン）で確定します。「。」のあとの「↵」マークのところでは、Enterキー（スマホでは改行キー）で改行を入力します。制限時間は「なし・3分・5分・10分」から選べます。対戦・ランキングはありません。</li>
         </ul>
 
         <div class="info-title"><i class="fas fa-triangle-exclamation"></i> 注意事項</div>
@@ -1791,19 +1791,31 @@ function parseRubyText(raw){
   return segments;
 }
 
+function insertLongtextBreaks(segments){
+  const out = [];
+  segments.forEach(seg => {
+    if(seg.ruby){
+      out.push(seg);
+      return;
+    }
+    (seg.base.match(/[^。]*。|[^。]+/g) || []).forEach(part => {
+      out.push({ base: part, ruby: "" });
+      if(part.endsWith("。")) out.push({ base: "\n", ruby: "", nl: true });
+    });
+  });
+  const last = out[out.length - 1];
+  if(last && last.nl) out.pop();
+  return out;
+}
+
+function isLongtextNewlineExpected(value){
+  return currentWord[value.length] === "\n" && currentWord.startsWith(value);
+}
+
 function renderLongtextWord(){
-  const totalChars = currentLongtextSegments.reduce((n, seg) => n + [...seg.base].length, 0);
-  let seen = 0;
   wordDisplayEl.innerHTML = currentLongtextSegments.map(seg => {
-    const chars = [...seg.base].map(c => {
-      seen++;
-      const span = `<span class="char">${escapeHtml(c)}</span>`;
-      // 「。」の後ろで改行し、改行位置に↵マークを表示（表示のみ・入力は不要）
-      if(!seg.ruby && c === "。" && seen < totalChars){
-        return span + `<span class="nl-mark" aria-hidden="true">↵</span><br>`;
-      }
-      return span;
-    }).join("");
+    if(seg.nl) return `<span class="char nl-mark" aria-hidden="true">↵</span><br>`;
+    const chars = [...seg.base].map(c => `<span class="char">${escapeHtml(c)}</span>`).join("");
     return seg.ruby ? `<ruby>${chars}<rt>${escapeHtml(seg.ruby)}</rt></ruby>` : chars;
   }).join("");
   wordDisplayEl.scrollTop = 0;
@@ -3606,13 +3618,16 @@ function updateProgressHighlight(typed){
       stillCorrect = false;
     }
   });
-  if(isLongtext) scrollLongtextToCursor();
+  if(isLongtext){
+    longtextInputEl.setAttribute("enterkeyhint", isLongtextNewlineExpected(typed) ? "enter" : "done");
+    scrollLongtextToCursor();
+  }
 }
 
 function nextWord(){
   const picked = pickWord();
   if(currentMode === "longtext"){
-    currentLongtextSegments = parseRubyText(picked);
+    currentLongtextSegments = insertLongtextBreaks(parseRubyText(picked));
     currentWord = currentLongtextSegments.map(seg => seg.base).join("");
   }else{
     currentWord = picked;
@@ -3817,6 +3832,7 @@ function shakeInput(){
   el.addEventListener("keydown", (e) => {
     if(e.key !== "Enter") return;
     if(isComposing || e.isComposing || e.keyCode === 229) return;
+    if(currentMode === "longtext" && !isOnlineMode && isLongtextNewlineExpected(el.value)) return;
     e.preventDefault();
     submitTextboxAnswer();
   });
