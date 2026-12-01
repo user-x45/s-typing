@@ -1796,17 +1796,55 @@ function renderLongtextWord(){
     return seg.ruby ? `<ruby>${chars}<rt>${escapeHtml(seg.ruby)}</rt></ruby>` : chars;
   }).join("");
   wordDisplayEl.scrollTop = 0;
+  scrollLongtextToCursor();
+}
+
+function measureLongtextLines(){
+  const chars = [...wordDisplayEl.querySelectorAll(".char")];
+  if(chars.length === 0) return [];
+  const baseTop = wordDisplayEl.getBoundingClientRect().top - wordDisplayEl.scrollTop;
+  const threshold = (parseFloat(getComputedStyle(wordDisplayEl).fontSize) || 16) * 0.5;
+  const lines = [];
+  chars.forEach((el, i) => {
+    const r = el.getBoundingClientRect();
+    const top = r.top - baseTop;
+    const bottom = r.bottom - baseTop;
+    const last = lines[lines.length - 1];
+    if(!last || top - last.top > threshold){
+      lines.push({ top, bottom, first: i });
+    }else{
+      last.bottom = Math.max(last.bottom, bottom);
+    }
+  });
+  return lines;
 }
 
 function scrollLongtextToCursor(){
-  if(wordDisplayEl.scrollHeight <= wordDisplayEl.clientHeight + 1) return;
+  if(!wordDisplayEl.classList.contains("longtext")) return;
+  wordDisplayEl.style.maxHeight = "none";
+  wordDisplayEl.style.height = "auto";
+  const lines = measureLongtextLines();
+  if(lines.length <= 2){
+    wordDisplayEl.scrollTop = 0;
+    return;
+  }
+  const pad = 4;
+  const startOf = (k) => k > 0 ? lines[k - 1].bottom : 0;
+  let maxHeight = 0;
+  for(let k = 0; k + 1 < lines.length; k++){
+    maxHeight = Math.max(maxHeight, lines[k + 1].bottom + pad - startOf(k));
+  }
+  wordDisplayEl.style.height = `${Math.ceil(maxHeight)}px`;
   const chars = wordDisplayEl.querySelectorAll(".char");
-  if(chars.length === 0) return;
-  const style = getComputedStyle(wordDisplayEl);
-  const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 2.5;
   const target = wordDisplayEl.querySelector(".char.current, .char.wrong") || [...wordDisplayEl.querySelectorAll(".char.done")].pop() || chars[0];
-  const lineIndex = Math.max(0, Math.round((target.offsetTop - chars[0].offsetTop) / lineHeight));
-  wordDisplayEl.scrollTop = Math.max(0, lineIndex - 1) * lineHeight;
+  let idx = [...chars].indexOf(target);
+  if(idx < 0) idx = 0;
+  let cur = 0;
+  for(let k = 0; k < lines.length; k++){
+    if(lines[k].first <= idx) cur = k;
+  }
+  const first = Math.min(Math.max(0, cur - 1), lines.length - 2);
+  wordDisplayEl.scrollTop = startOf(first);
 }
 
 function updateLongtextSetupUI(){
@@ -1839,6 +1877,8 @@ function leaveLongtextGame(){
   longtextInputEl.classList.add("hidden");
   gameEl.classList.remove("longtext");
   wordDisplayEl.classList.remove("longtext");
+  wordDisplayEl.style.height = "";
+  wordDisplayEl.style.maxHeight = "";
 }
 
 function formatClock(totalSec){
