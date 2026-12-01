@@ -454,6 +454,7 @@
   #word-display.longtext rt{font-family:inherit;font-size:0.5em;font-weight:500;letter-spacing:0.02em;color:var(--ink-soft);}
   #word-display.longtext.no-furigana rt{display:none;}
   #word-display.longtext .char{display:inline;}
+  #word-display.longtext .nl-mark{display:inline-block;margin-left:0.25em;font-size:0.7em;font-weight:500;letter-spacing:0;color:var(--ink-soft);opacity:0.7;user-select:none;-webkit-user-select:none;pointer-events:none;}
   #word-display.longtext .char.current{box-shadow:inset 0 -3px 0 var(--accent);}
   #word-display.longtext .char.wrong{color:var(--ink);text-decoration:underline wavy var(--ink);text-decoration-thickness:2px;text-underline-offset:4px;}
   .game.longtext .word-frame{text-align:left;}
@@ -1791,8 +1792,18 @@ function parseRubyText(raw){
 }
 
 function renderLongtextWord(){
+  const totalChars = currentLongtextSegments.reduce((n, seg) => n + [...seg.base].length, 0);
+  let seen = 0;
   wordDisplayEl.innerHTML = currentLongtextSegments.map(seg => {
-    const chars = [...seg.base].map(c => `<span class="char">${escapeHtml(c)}</span>`).join("");
+    const chars = [...seg.base].map(c => {
+      seen++;
+      const span = `<span class="char">${escapeHtml(c)}</span>`;
+      // 「。」の後ろで改行し、改行位置に↵マークを表示（表示のみ・入力は不要）
+      if(!seg.ruby && c === "。" && seen < totalChars){
+        return span + `<span class="nl-mark" aria-hidden="true">↵</span><br>`;
+      }
+      return span;
+    }).join("");
     return seg.ruby ? `<ruby>${chars}<rt>${escapeHtml(seg.ruby)}</rt></ruby>` : chars;
   }).join("");
   wordDisplayEl.scrollTop = 0;
