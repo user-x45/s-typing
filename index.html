@@ -473,8 +473,6 @@
   .result.longtext-result .lt-stats{display:grid;}
   .lt-stats .stat-box{border-left:1px solid var(--rule);}
   .lt-stats .stat-box:first-child{border-left:none;}
-  .lt-note{display:none;margin:0 0 22px;font-size:11px;line-height:1.7;color:var(--ink-soft);}
-  .result.longtext-result .lt-note{display:block;}
   .input-mode-note{margin:-6px 0 16px;font-size:12px;line-height:1.6;color:var(--ink-soft);}
   .is-touch #word-display.longtext{white-space:normal;overflow-y:hidden;touch-action:none;overscroll-behavior:contain;font-size:clamp(17px,4.7vw,21px);line-height:2.1;letter-spacing:0.02em;max-height:4.2em;}
   .is-touch #longtext-input{height:clamp(68px,14vh,96px);font-size:16px;padding:8px 12px;line-height:1.5;}
@@ -532,6 +530,63 @@
   .match-intro-name{max-width:100%;font-size:19px;font-weight:900;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .match-intro-vs{flex-shrink:0;font-family:var(--mincho);font-size:30px;font-weight:700;color:var(--accent);}
   .match-intro-timer{margin-top:24px;font-size:14px;font-weight:700;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+
+  .player-name-block{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;}
+  .title-chip{display:block;max-width:150px;padding:0;background:none;border:none;font-family:inherit;font-size:11px;font-weight:700;color:var(--ink-soft);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;}
+  .title-chip:hover{text-decoration:underline;}
+  .title-r1{color:var(--ink-soft);}
+  .title-r2{color:#2f9e6b;}
+  .title-r3{color:#3b7dd8;}
+  .title-r4{color:#d9822b;}
+  .player-title-tag{max-width:100%;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:1em;}
+  .title-box,.keystats-box{max-width:420px;}
+  .title-summary{margin:-6px 0 12px;font-size:13px;color:var(--ink-soft);}
+  .title-summary b{color:var(--ink);}
+  .title-list{overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:14px;text-align:left;-webkit-overflow-scrolling:touch;}
+  .title-group-head{margin-top:8px;font-size:12px;font-weight:700;color:var(--ink-soft);}
+  .title-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 12px;background:var(--sheet-2);border:1.5px solid transparent;border-radius:6px;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);text-align:left;}
+  .title-item.owned{cursor:pointer;}
+  .title-item.owned:hover{border-color:var(--rule);}
+  .title-item.selected{border-color:var(--accent);}
+  .title-item.locked{opacity:0.65;cursor:default;}
+  .title-item-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .title-item-state{flex-shrink:0;font-size:11px;font-weight:700;color:var(--ink-soft);}
+  .title-item.selected .title-item-state{color:var(--accent);}
+  .title-item-hint{flex-shrink:0;max-width:55%;font-size:11px;font-weight:500;color:var(--ink-soft);text-align:right;white-space:normal;}
+  .title-note{margin-bottom:14px;font-size:11px;line-height:1.7;color:var(--ink-soft);}
+  .title-drop{display:none;margin:0 0 18px;padding:14px 16px;background:var(--sheet-2);border:1.5px solid var(--accent);border-radius:8px;text-align:center;animation:popup-in 0.3s ease both;}
+  .title-drop.visible{display:block;}
+  .title-drop-label{font-size:12px;font-weight:700;color:var(--ink-soft);}
+  .title-drop-name{margin:4px 0 10px;font-family:var(--mincho);font-size:22px;font-weight:700;}
+  .title-drop-btn{padding:7px 22px;background:var(--accent);color:var(--accent-ink);border:none;border-radius:4px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+  .title-drop-btn:disabled{background:transparent;color:var(--ink-soft);border:1px solid var(--rule);cursor:default;}
+  .result-keymiss{margin:-8px 0 18px;font-size:12px;color:var(--ink-soft);text-align:center;line-height:1.9;}
+  .result-keymiss .km-chip{display:inline-block;margin:0 3px;padding:1px 9px;background:var(--sheet-2);border:1px solid var(--rule);border-radius:10px;font-weight:700;color:var(--ink);}
+  .result-keymiss .km-link{display:inline;padding:0;background:none;border:none;font-family:inherit;font-size:12px;font-weight:700;color:var(--accent);text-decoration:underline;cursor:pointer;}
+  .result.longtext-result .result-keymiss{display:none;}
+  .keystats-body{overflow-y:auto;text-align:left;margin-bottom:14px;-webkit-overflow-scrolling:touch;}
+  .keystats-body .stat-grid{margin-bottom:16px;}
+  .ks-section{margin:0 0 6px;font-size:12px;font-weight:700;color:var(--ink-soft);}
+  .ks-kb{--ks-key:clamp(22px,7.4vw,30px);display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:8px;}
+  .ks-row{display:flex;gap:4px;}
+  .ks-row.r1{margin-left:calc(var(--ks-key) * 0.5);}
+  .ks-row.r2{margin-left:calc(var(--ks-key) * 1);}
+  .ks-key{width:var(--ks-key);height:calc(var(--ks-key) * 1.25);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--sheet-2);border:1.5px solid var(--rule);border-radius:4px;font-family:var(--mono);font-size:12px;font-weight:700;line-height:1.1;color:var(--ink);cursor:pointer;}
+  .ks-key small{font-family:inherit;font-size:8px;font-weight:500;}
+  .ks-key.nodata{opacity:0.45;}
+  .ks-key.selected{border-color:var(--ink);}
+  .ks-detail{min-height:1.6em;margin-bottom:14px;font-size:12px;color:var(--ink-soft);text-align:center;}
+  .ks-legend{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:6px;font-size:10px;color:var(--ink-soft);}
+  .ks-legend i{display:block;width:90px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--sheet-2),var(--miss));}
+  .ks-rank{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:6px;}
+  .ks-rank li{display:flex;align-items:center;gap:10px;font-size:12px;}
+  .ks-rank-key{flex-shrink:0;width:26px;font-family:var(--mono);font-size:14px;font-weight:700;text-align:center;color:var(--ink);}
+  .ks-rank-label{flex-shrink:0;min-width:64px;font-weight:700;color:var(--ink);}
+  .ks-bar{flex:1;min-width:0;height:8px;background:var(--sheet-2);border-radius:4px;overflow:hidden;}
+  .ks-bar span{display:block;height:100%;background:var(--miss);border-radius:4px;}
+  .ks-rank-val{flex-shrink:0;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+  .ks-insight{margin:0 0 6px;padding:10px 12px;background:var(--sheet-2);border-left:3px solid var(--accent);border-radius:4px;font-size:12px;line-height:1.8;color:var(--ink);}
+  .ks-empty{margin:20px 0;font-size:13px;line-height:1.8;color:var(--ink-soft);text-align:center;}
 </style>
 </head>
 <body>
@@ -557,7 +612,7 @@
     <div class="menu-auth hidden" id="menu-auth-panel">
       <div class="menu-auth-row">
         <button class="avatar-edit-btn" id="edit-avatar-btn" aria-label="アバターを変更"><span id="current-avatar-holder"></span><span class="avatar-edit-badge"><i class="fas fa-pen"></i></span></button>
-        <span class="player-name-label" id="current-player-label"></span>
+        <span class="player-name-block"><span class="player-name-label" id="current-player-label"></span><button class="title-chip" id="current-title-btn" aria-label="称号を変更"></button></span>
         <button class="edit-name-btn" id="edit-name-btn" aria-label="名前を変更"><i class="fas fa-pen"></i></button>
       </div>
       <button class="switch-player-btn" id="login-open-btn"><i class="fas fa-right-to-bracket"></i> ログイン</button>
@@ -634,6 +689,8 @@
       <div class="mode-and-mute-row">
         <button class="input-mode-toggle-btn" id="input-mode-toggle-btn"><i class="fa-solid fa-keyboard"></i> 入力モード</button>
         <button class="input-mode-toggle-btn" id="play-records-toggle-btn"><i class="fa-solid fa-clock-rotate-left"></i> 今までの記録</button>
+        <button class="input-mode-toggle-btn" id="title-toggle-btn"><i class="fa-solid fa-award"></i> 称号</button>
+        <button class="input-mode-toggle-btn" id="keystats-toggle-btn"><i class="fa-solid fa-chart-simple"></i> ミスキー分析</button>
         <label class="mute-check-label">
           <input type="checkbox" id="mute-btn" class="mute-check">
           ミュート
@@ -716,9 +773,9 @@
 <div class="online-status" id="match-intro">
       <div class="match-intro-title">対戦相手が見つかりました</div>
       <div class="match-intro-row">
-        <div class="match-intro-side me"><div id="match-intro-me-avatar"></div><div class="match-intro-name" id="match-intro-me-name"></div></div>
+        <div class="match-intro-side me"><div id="match-intro-me-avatar"></div><div class="match-intro-name" id="match-intro-me-name"></div><div class="player-title-tag" id="match-intro-me-title"></div></div>
         <div class="match-intro-vs">VS</div>
-        <div class="match-intro-side"><div id="match-intro-opp-avatar"></div><div class="match-intro-name" id="match-intro-opp-name"></div></div>
+        <div class="match-intro-side"><div id="match-intro-opp-avatar"></div><div class="match-intro-name" id="match-intro-opp-name"></div><div class="player-title-tag" id="match-intro-opp-title"></div></div>
       </div>
       <div class="match-intro-timer" id="match-intro-timer"></div>
     </div>
@@ -830,12 +887,13 @@
           <div class="stat-label">ミス数</div>
         </div>
       </div>
+      <div class="result-keymiss" id="result-keymiss"></div>
+      <div class="title-drop" id="title-drop"></div>
       <div class="lt-stats">
         <div class="stat-box"><div class="stat-value" id="lt-elapsed">0:00</div><div class="stat-label">経過時間</div></div>
         <div class="stat-box"><div class="stat-value" id="lt-accuracy">0%</div><div class="stat-label">正解率</div></div>
         <div class="stat-box"><div class="stat-value" id="lt-speed">0</div><div class="stat-label">文字/分</div></div>
       </div>
-      <div class="lt-note">正解率＝正しく確定できた回数 ÷ 確定した回数／速度＝正しく入力できた文字数 ÷ 経過時間</div>
       <div class="result-share">
         <a class="share-btn x" id="result-share-x-btn" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i> Xでシェア</a>
         <a class="share-btn facebook" id="result-share-facebook-btn" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f"></i> Facebookでシェア</a>
@@ -935,6 +993,24 @@
     <div class="input-mode-modal-title">今までの記録</div>
     <ul class="play-records-list" id="play-records-list"></ul>
     <button class="input-mode-close-btn" id="play-records-close-btn">閉じる</button>
+  </div>
+</div>
+
+<div class="input-mode-overlay" id="title-overlay">
+  <div class="play-records-box title-box">
+    <div class="input-mode-modal-title">称号</div>
+    <div class="title-summary" id="title-summary"></div>
+    <div class="title-list" id="title-list"></div>
+    <div class="title-note">称号はプレイが終わったときに、ときどき手に入ります。獲得した称号は、タップで「つける」ものを選べます。称号は必ずどれか1つがついています。</div>
+    <button class="input-mode-close-btn" id="title-close-btn">閉じる</button>
+  </div>
+</div>
+
+<div class="input-mode-overlay" id="keystats-overlay">
+  <div class="play-records-box keystats-box">
+    <div class="input-mode-modal-title">ミスキー分析</div>
+    <div class="keystats-body" id="keystats-body"></div>
+    <button class="input-mode-close-btn" id="keystats-close-btn">閉じる</button>
   </div>
 </div>
 
@@ -1316,6 +1392,581 @@ playRecordsCloseBtnEl.addEventListener("click", () => {
   playRecordsOverlayEl.classList.remove("visible");
 });
 
+const GUEST_TITLES_KEY = "guestTitles";
+const TITLE_PITY_KEY = "titlePity";
+const GUEST_KEY_STATS_KEY = "guestKeyStats";
+const TITLE_DROP_RATE = 0.3;
+const TITLE_PITY_LIMIT = 6;
+const TITLE_MIN_CHARS = 30;
+
+const TITLE_RARITY = {
+  1: { label: "コモン", stars: "★", weight: 50 },
+  2: { label: "アンコモン", stars: "★★", weight: 30 },
+  3: { label: "レア", stars: "★★★", weight: 15 },
+  4: { label: "レジェンド", stars: "★★★★", weight: 5 }
+};
+
+const TITLES = [
+  ["かけだしタイパー", 1],
+  ["キーボード初心者", 1],
+  ["指ならし中", 1],
+  ["ゆっくり派", 1, { maxSpeed: 150 }],
+  ["コツコツ練習生", 1],
+  ["今日もタイピング", 1],
+  ["ホームポジション探検家", 1],
+  ["お茶のおとも", 1],
+  ["まずは一歩", 1],
+  ["もぐもぐタイパー", 1],
+  ["ひらがな見習い", 1, { mode: "hiragana" }],
+  ["カタカナ見習い", 1, { mode: "katakana" }],
+  ["文章読みの卵", 1, { mode: "sentence" }],
+  ["長文ことはじめ", 1, { mode: "longtext" }],
+  ["キー探検隊", 1],
+  ["のんびりタイパー", 1, { maxSpeed: 200 }],
+  ["好奇心旺盛", 1],
+  ["練習は裏切らない", 1],
+  ["指先ウォーミングアップ", 1],
+  ["今日の一本", 1],
+  ["ひらがなマスター候補", 2, { mode: "hiragana", minAcc: 90 }],
+  ["カタカナ職人", 2, { mode: "katakana", minAcc: 90 }],
+  ["文章スイスイ", 2, { mode: "sentence", minAcc: 90 }],
+  ["長文ランナー", 2, { mode: "longtext", minAcc: 90 }],
+  ["ミスなんて気にしない", 2, { minMiss: 10 }],
+  ["夜ふかしタイパー", 2, { hours: [22, 23, 0, 1, 2, 3] }],
+  ["早起きタイパー", 2, { hours: [4, 5, 6, 7] }],
+  ["休日のタイパー", 2, { weekend: true }],
+  ["ランチタイムの指さばき", 2, { hours: [11, 12, 13] }],
+  ["安定のリズム", 2, { minAcc: 85 }],
+  ["打鍵のリズマー", 2, { minSpeed: 200 }],
+  ["ミス少なめ", 2, { maxMiss: 3 }],
+  ["三日坊主卒業", 2, { minPlays: 10 }],
+  ["初級の達人", 2, { level: "beginner", minAcc: 95 }],
+  ["春のそよ風タイパー", 2, { months: [3, 4, 5] }],
+  ["夏のスピードスター", 2, { months: [6, 7, 8] }],
+  ["秋の実りタイパー", 2, { months: [9, 10, 11] }],
+  ["こたつタイパー", 2, { months: [12, 1, 2] }],
+  ["ミスの先に光あり", 2, { minMiss: 5, minAcc: 80 }],
+  ["正確無比", 3, { minAcc: 98 }],
+  ["ノーミスの使い手", 3, { maxMiss: 0 }],
+  ["疾風の指先", 3, { minSpeed: 300 }],
+  ["音速タイパー", 3, { minSpeed: 400 }],
+  ["上級者の風格", 3, { level: "advanced", minAcc: 90 }],
+  ["中級突破", 3, { level: "intermediate", minAcc: 92 }],
+  ["長文の旅人", 3, { mode: "longtext", minSpeed: 150 }],
+  ["言の葉の使い手", 3, { mode: "longtext", minAcc: 100 }],
+  ["百戦錬磨", 3, { minPlays: 50 }],
+  ["ひらがなの覇者", 3, { mode: "hiragana", level: "advanced", minAcc: 95 }],
+  ["カタカナの覇者", 3, { mode: "katakana", level: "advanced", minAcc: 95 }],
+  ["文章の覇者", 3, { mode: "sentence", level: "advanced", minAcc: 95 }],
+  ["真夜中の達人", 3, { hours: [0, 1, 2, 3], minAcc: 95 }],
+  ["朝活タイパー", 3, { hours: [5, 6, 7, 8], minAcc: 95 }],
+  ["打鍵音の芸術家", 3, { minSpeed: 250, minAcc: 95 }],
+  ["年越しタイパー", 3, { dates: ["12-31", "01-01"] }],
+  ["一文字入魂", 3, { maxMiss: 1, minSpeed: 200 }],
+  ["神速のキーボードウォーカー", 4, { minSpeed: 500 }],
+  ["完全無欠", 4, { minAcc: 100, minSpeed: 250 }],
+  ["千本ノック", 4, { minPlays: 100 }],
+  ["タイピングの求道者", 4, { minPlays: 200 }],
+  ["文豪の指", 4, { mode: "longtext", level: "advanced", minAcc: 98, minSpeed: 200 }],
+  ["キーボードの申し子", 4, { minSpeed: 350, minAcc: 97 }],
+  ["伝説のタイパー", 4, { minPlays: 100, minSpeed: 300, minAcc: 99 }],
+  ["指が勝手に動く", 4, { minAcc: 99, minSpeed: 300, maxMiss: 1 }]
+].map((t, id) => ({ id, name: t[0], r: t[1], cond: t[2] || null }));
+
+let titleState = { owned: [0], selected: 0, plays: 0 };
+
+function isLoggedInNow(){
+  return !logoutBtnEl.classList.contains("hidden");
+}
+
+function normalizeTitleState(raw){
+  const out = { owned: [0], selected: 0, plays: 0 };
+  if(!raw || typeof raw !== "object") return out;
+  const set = new Set([0]);
+  if(Array.isArray(raw.owned)){
+    raw.owned.forEach(v => {
+      const n = Number(v);
+      if(Number.isInteger(n) && n >= 0 && n < TITLES.length) set.add(n);
+    });
+  }
+  out.owned = [...set].sort((a, b) => a - b);
+  const sel = Number(raw.selected);
+  out.selected = Number.isInteger(sel) && set.has(sel) ? sel : 0;
+  out.plays = Math.max(0, Math.round(Number(raw.plays)) || 0);
+  return out;
+}
+
+function loadGuestTitles(){
+  try{
+    return normalizeTitleState(JSON.parse(localStorage.getItem(GUEST_TITLES_KEY) || "null"));
+  }catch(e){
+    return normalizeTitleState(null);
+  }
+}
+
+async function persistTitleState(){
+  if(isLoggedInNow()){
+    try{
+      await fetch(`${RANKING_API_URL}/auth`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "syncTitles", token: getSessionToken(), ids: titleState.owned, selected: titleState.selected, plays: titleState.plays })
+      });
+    }catch(e){}
+  }else{
+    try{ localStorage.setItem(GUEST_TITLES_KEY, JSON.stringify(titleState)); }catch(e){}
+  }
+}
+
+async function initAccountTitles(serverTitles){
+  if(serverTitles){
+    titleState = normalizeTitleState(serverTitles);
+  }else{
+    titleState = loadGuestTitles();
+    await persistTitleState();
+  }
+}
+
+function getEquippedTitle(){
+  return TITLES[titleState.selected] || TITLES[0];
+}
+
+function titleLabelHtml(t){
+  return `<span class="title-r${t.r}">${escapeHtml(t.name)}</span>`;
+}
+
+function updateTitleLabels(){
+  const btn = document.getElementById("current-title-btn");
+  if(btn){
+    const t = getEquippedTitle();
+    btn.textContent = t.name;
+    btn.className = `title-chip title-r${t.r}`;
+  }
+}
+
+function setTitleTag(el, id){
+  if(!el) return;
+  const t = TITLES[Number(id)];
+  if(id === "" || id === null || id === undefined || !t){
+    el.textContent = "";
+    el.className = "player-title-tag";
+    return;
+  }
+  el.textContent = t.name;
+  el.className = `player-title-tag title-r${t.r}`;
+}
+
+function describeTitleCond(c){
+  if(!c) return "どんなプレイでも出ることがあります";
+  const parts = [];
+  const where = [];
+  if(c.mode) where.push(modeLabels[c.mode]);
+  if(c.level) where.push(levelLabels[c.level]);
+  if(where.length) parts.push(where.join("・"));
+  if(c.minAcc !== undefined) parts.push(`正解率${c.minAcc}%以上`);
+  if(c.minSpeed !== undefined) parts.push(`${c.minSpeed}文字/分以上`);
+  if(c.maxSpeed !== undefined) parts.push(`${c.maxSpeed}文字/分以下`);
+  if(c.maxMiss !== undefined) parts.push(c.maxMiss === 0 ? "ノーミス" : `ミス${c.maxMiss}回以内`);
+  if(c.minMiss !== undefined) parts.push(`ミス${c.minMiss}回以上`);
+  if(c.minPlays !== undefined) parts.push(`${c.minPlays}回プレイ後`);
+  if(c.hours) parts.push(`${c.hours[0]}時〜${(c.hours[c.hours.length - 1] + 1) % 24}時`);
+  if(c.months) parts.push(`${c.months.join("・")}月`);
+  if(c.weekend) parts.push("土日");
+  if(c.dates) parts.push(c.dates.map(d => d.replace(/^0/, "").replace("-0", "/").replace("-", "/")).join("・"));
+  return parts.join(" / ");
+}
+
+function titleEligible(t, ctx){
+  const c = t.cond;
+  if(!c) return true;
+  if(c.mode && c.mode !== ctx.mode) return false;
+  if(c.level && c.level !== ctx.level) return false;
+  if(c.minAcc !== undefined && !(ctx.accuracy !== null && ctx.accuracy >= c.minAcc)) return false;
+  if(c.minSpeed !== undefined && !(ctx.speed >= c.minSpeed)) return false;
+  if(c.maxSpeed !== undefined && !(ctx.speed <= c.maxSpeed)) return false;
+  if(c.maxMiss !== undefined && !(ctx.miss !== null && ctx.miss <= c.maxMiss)) return false;
+  if(c.minMiss !== undefined && !(ctx.miss !== null && ctx.miss >= c.minMiss)) return false;
+  if(c.minPlays !== undefined && ctx.plays < c.minPlays) return false;
+  if(c.hours && !c.hours.includes(ctx.hour)) return false;
+  if(c.months && !c.months.includes(ctx.month)) return false;
+  if(c.weekend && !ctx.weekend) return false;
+  if(c.dates && !c.dates.includes(ctx.date)) return false;
+  return true;
+}
+
+const titleDropEl = document.getElementById("title-drop");
+
+function hideTitleDrop(){
+  titleDropEl.classList.remove("visible");
+  titleDropEl.innerHTML = "";
+}
+
+function showTitleDrop(t){
+  const rarity = TITLE_RARITY[t.r];
+  titleDropEl.innerHTML = `<div class="title-drop-label">称号を獲得！ <span class="title-r${t.r}">${rarity.stars} ${rarity.label}</span></div><div class="title-drop-name title-r${t.r}">${escapeHtml(t.name)}</div><button class="title-drop-btn" data-equip="${t.id}">つける</button>`;
+  titleDropEl.classList.add("visible");
+}
+
+titleDropEl.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-equip]");
+  if(!btn || btn.disabled) return;
+  equipTitle(Number(btn.dataset.equip));
+  btn.disabled = true;
+  btn.textContent = "つけました";
+});
+
+function rollTitleDrop(ctx){
+  hideTitleDrop();
+  if(!ctx || ctx.chars < TITLE_MIN_CHARS) return;
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  titleState.plays++;
+  ctx.plays = titleState.plays;
+  ctx.hour = now.getHours();
+  ctx.month = now.getMonth() + 1;
+  ctx.weekend = now.getDay() === 0 || now.getDay() === 6;
+  ctx.date = `${pad(ctx.month)}-${pad(now.getDate())}`;
+  const owned = new Set(titleState.owned);
+  const pool = TITLES.filter(t => !owned.has(t.id) && titleEligible(t, ctx));
+  let pity = 0;
+  try{ pity = parseInt(localStorage.getItem(TITLE_PITY_KEY) || "0", 10) || 0; }catch(e){}
+  let dropped = null;
+  if(pool.length > 0){
+    pity++;
+    if(pity >= TITLE_PITY_LIMIT || Math.random() < TITLE_DROP_RATE){
+      const total = pool.reduce((sum, t) => sum + TITLE_RARITY[t.r].weight, 0);
+      let roll = Math.random() * total;
+      dropped = pool[pool.length - 1];
+      for(const t of pool){
+        roll -= TITLE_RARITY[t.r].weight;
+        if(roll < 0){ dropped = t; break; }
+      }
+      pity = 0;
+    }
+  }
+  try{ localStorage.setItem(TITLE_PITY_KEY, String(pity)); }catch(e){}
+  if(dropped) titleState.owned.push(dropped.id);
+  persistTitleState();
+  if(dropped) showTitleDrop(dropped);
+}
+
+function equipTitle(id){
+  if(!titleState.owned.includes(id) || !TITLES[id]) return;
+  titleState.selected = id;
+  persistTitleState();
+  updateTitleLabels();
+  renderTitleList();
+}
+
+const titleOverlayEl = document.getElementById("title-overlay");
+const titleListEl = document.getElementById("title-list");
+const titleSummaryEl = document.getElementById("title-summary");
+
+function renderTitleList(){
+  const owned = new Set(titleState.owned);
+  const current = getEquippedTitle();
+  titleSummaryEl.innerHTML = `獲得 <b>${owned.size}</b> / ${TITLES.length}　つけている称号：<span class="title-r${current.r}"><b>${escapeHtml(current.name)}</b></span>`;
+  let html = "";
+  [4, 3, 2, 1].forEach(r => {
+    const group = TITLES.filter(t => t.r === r);
+    const have = group.filter(t => owned.has(t.id)).length;
+    html += `<div class="title-group-head">${TITLE_RARITY[r].stars} ${TITLE_RARITY[r].label}（${have}/${group.length}）</div>`;
+    group.forEach(t => {
+      if(owned.has(t.id)){
+        const selected = t.id === titleState.selected;
+        html += `<button class="title-item owned${selected ? " selected" : ""}" data-title-id="${t.id}"><span class="title-item-name title-r${t.r}">${escapeHtml(t.name)}</span><span class="title-item-state">${selected ? "つけている" : "つける"}</span></button>`;
+      }else{
+        html += `<div class="title-item locked"><span class="title-item-name">？？？？？</span><span class="title-item-hint">${escapeHtml(describeTitleCond(t.cond))}</span></div>`;
+      }
+    });
+  });
+  titleListEl.innerHTML = html;
+}
+
+function openTitlePicker(){
+  renderTitleList();
+  titleOverlayEl.classList.add("visible");
+}
+
+titleListEl.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-title-id]");
+  if(btn) equipTitle(Number(btn.dataset.titleId));
+});
+document.getElementById("title-toggle-btn").addEventListener("click", openTitlePicker);
+document.getElementById("current-title-btn").addEventListener("click", openTitlePicker);
+document.getElementById("title-close-btn").addEventListener("click", () => {
+  titleOverlayEl.classList.remove("visible");
+});
+
+const KS_ROWS = ["qwertyuiop-", "asdfghjkl", "zxcvbnm"];
+const KS_OFFSET = [0, 0.5, 1];
+const KS_POS = {};
+KS_ROWS.forEach((row, r) => [...row].forEach((ch, c) => { KS_POS[ch] = { x: c + KS_OFFSET[r], y: r }; }));
+const KS_FINGER = {};
+[
+  ["左小指", "qaz"], ["左薬指", "wsx"], ["左中指", "edc"], ["左人差し指", "rfvtgb"],
+  ["右人差し指", "yhnujm"], ["右中指", "ik"], ["右薬指", "ol"], ["右小指", "p-"]
+].forEach(([finger, keys]) => [...keys].forEach(k => { KS_FINGER[k] = finger; }));
+const KS_MIN_ATTEMPTS = 8;
+const KEY_RE = /^[a-z-]$/;
+
+function keysAdjacent(a, b){
+  const pa = KS_POS[a];
+  const pb = KS_POS[b];
+  if(!pa || !pb || a === b) return false;
+  return Math.hypot(pa.x - pb.x, pa.y - pb.y) <= 1.2;
+}
+
+function emptyKeyStats(){
+  return { k: {}, p: {} };
+}
+
+function normalizeKeyStats(raw){
+  const out = emptyKeyStats();
+  if(!raw || typeof raw !== "object") return out;
+  if(raw.k && typeof raw.k === "object"){
+    Object.keys(raw.k).forEach(key => {
+      const v = raw.k[key];
+      if(KEY_RE.test(key) && v && typeof v === "object"){
+        const n = Math.max(0, Math.round(Number(v.n)) || 0);
+        const m = Math.min(n, Math.max(0, Math.round(Number(v.m)) || 0));
+        if(n > 0) out.k[key] = { n, m };
+      }
+    });
+  }
+  if(raw.p && typeof raw.p === "object"){
+    Object.keys(raw.p).forEach(key => {
+      const c = Math.max(0, Math.round(Number(raw.p[key])) || 0);
+      if(/^[a-z-]>[a-z-]$/.test(key) && c > 0) out.p[key] = c;
+    });
+  }
+  return out;
+}
+
+function mergeKeyStats(base, delta){
+  Object.keys(delta.k).forEach(key => {
+    const cur = base.k[key] || { n: 0, m: 0 };
+    base.k[key] = { n: cur.n + delta.k[key].n, m: cur.m + delta.k[key].m };
+  });
+  Object.keys(delta.p).forEach(key => {
+    base.p[key] = (base.p[key] || 0) + delta.p[key];
+  });
+  const pairKeys = Object.keys(base.p);
+  if(pairKeys.length > 150){
+    pairKeys.sort((a, b) => base.p[b] - base.p[a]);
+    const kept = {};
+    pairKeys.slice(0, 150).forEach(key => { kept[key] = base.p[key]; });
+    base.p = kept;
+  }
+  return base;
+}
+
+let playKeyDelta = emptyKeyStats();
+
+function recordKeyPress(expected, typed, missed){
+  const key = missed ? expected : typed;
+  if(!KEY_RE.test(key)) return;
+  const entry = playKeyDelta.k[key] || (playKeyDelta.k[key] = { n: 0, m: 0 });
+  entry.n++;
+  if(missed){
+    entry.m++;
+    if(KEY_RE.test(typed)){
+      const pair = `${expected}>${typed}`;
+      playKeyDelta.p[pair] = (playKeyDelta.p[pair] || 0) + 1;
+    }
+  }
+}
+
+function takePlayKeyDelta(){
+  const delta = playKeyDelta;
+  playKeyDelta = emptyKeyStats();
+  return delta;
+}
+
+function commitKeyStats(delta){
+  if(!delta || Object.keys(delta.k).length === 0) return;
+  if(isLoggedInNow()){
+    try{
+      fetch(`${RANKING_API_URL}/auth`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "keyStats", token: getSessionToken(), delta }),
+        keepalive: true
+      }).catch(() => {});
+    }catch(e){}
+  }else{
+    try{
+      const stats = normalizeKeyStats(JSON.parse(localStorage.getItem(GUEST_KEY_STATS_KEY) || "null"));
+      localStorage.setItem(GUEST_KEY_STATS_KEY, JSON.stringify(mergeKeyStats(stats, delta)));
+    }catch(e){}
+  }
+}
+
+function startPlayTracking(){
+  commitKeyStats(takePlayKeyDelta());
+  hideTitleDrop();
+  const el = document.getElementById("result-keymiss");
+  if(el) el.innerHTML = "";
+}
+
+window.addEventListener("pagehide", () => {
+  commitKeyStats(takePlayKeyDelta());
+});
+
+function renderResultKeyMiss(delta){
+  const el = document.getElementById("result-keymiss");
+  if(!el) return;
+  const misses = Object.keys(delta.k).filter(k => delta.k[k].m > 0).sort((a, b) => delta.k[b].m - delta.k[a].m).slice(0, 3);
+  if(Object.keys(delta.k).length === 0){
+    el.innerHTML = "";
+    return;
+  }
+  if(misses.length === 0){
+    el.innerHTML = "ミスしたキーはありませんでした！";
+    return;
+  }
+  const chips = misses.map(k => `<span class="km-chip">${escapeHtml(k.toUpperCase())} ×${delta.k[k].m}</span>`).join("");
+  el.innerHTML = `ミスが多かったキー ${chips}<br><button class="km-link" id="result-keystats-link">ミスキー分析を見る</button>`;
+}
+
+document.getElementById("result-keymiss").addEventListener("click", (e) => {
+  if(e.target.closest("#result-keystats-link")) openKeyStats();
+});
+
+const keystatsOverlayEl = document.getElementById("keystats-overlay");
+const keystatsBodyEl = document.getElementById("keystats-body");
+let keystatsCurrent = emptyKeyStats();
+
+function rankWeakKeys(stats){
+  return Object.keys(stats.k)
+    .map(key => ({ key, n: stats.k[key].n, m: stats.k[key].m, rate: stats.k[key].m / stats.k[key].n }))
+    .filter(e => e.n >= KS_MIN_ATTEMPTS && e.m > 0)
+    .sort((a, b) => b.rate - a.rate || b.m - a.m);
+}
+
+function topConfusionFor(stats, key){
+  let best = null;
+  Object.keys(stats.p).forEach(pair => {
+    if(pair[0] !== key) return;
+    if(!best || stats.p[pair] > best.count) best = { typed: pair[2], count: stats.p[pair] };
+  });
+  return best;
+}
+
+function buildKeyInsights(stats, weak, total){
+  const lines = [];
+  if(weak.length === 0){
+    lines.push(total >= 100 ? "ミスの目立つキーはありません。この調子で続けましょう！" : "もう少し打つと、苦手なキーが見えてきます。");
+    return lines;
+  }
+  const top = weak[0];
+  let line = `いちばん苦手なのは「${top.key.toUpperCase()}」です（ミス率 ${Math.round(top.rate * 100)}%）。`;
+  const conf = topConfusionFor(stats, top.key);
+  if(conf){
+    line += `「${conf.typed.toUpperCase()}」と打ち間違えることが多く、${keysAdjacent(top.key, conf.typed) ? "隣のキーに指がずれているようです。" : "指の割り当てを見直してみましょう。"}`;
+  }
+  lines.push(line);
+  const fingers = {};
+  Object.keys(stats.k).forEach(key => {
+    const f = KS_FINGER[key];
+    if(!f) return;
+    const e = fingers[f] || (fingers[f] = { n: 0, m: 0 });
+    e.n += stats.k[key].n;
+    e.m += stats.k[key].m;
+  });
+  const fingerList = Object.keys(fingers).filter(f => fingers[f].n >= 30 && fingers[f].m > 0).sort((a, b) => fingers[b].m / fingers[b].n - fingers[a].m / fingers[a].n);
+  if(fingerList.length > 0){
+    const f = fingerList[0];
+    lines.push(`指別では${f}のミス率が最も高めです（${Math.round(fingers[f].m / fingers[f].n * 100)}%）。`);
+  }
+  return lines;
+}
+
+function renderKeyStats(stats){
+  keystatsCurrent = stats;
+  const keys = Object.keys(stats.k);
+  const total = keys.reduce((sum, k) => sum + stats.k[k].n, 0);
+  const miss = keys.reduce((sum, k) => sum + stats.k[k].m, 0);
+  if(total === 0){
+    keystatsBodyEl.innerHTML = `<div class="ks-empty">まだデータがありません。<br>ひらがな・カタカナ・文章モードでキーボード入力をすると、ミスしたキーが集計されます。</div>`;
+    return;
+  }
+  const weak = rankWeakKeys(stats);
+  const rows = KS_ROWS.map((row, r) => {
+    const cells = [...row].map(ch => {
+      const e = stats.k[ch];
+      if(!e || e.n < 5) return `<button class="ks-key nodata" data-ks="${ch}">${ch.toUpperCase()}</button>`;
+      const rate = e.m / e.n;
+      const pct = Math.round(Math.min(1, rate / 0.25) * 100);
+      return `<button class="ks-key" data-ks="${ch}" style="background:color-mix(in srgb, var(--miss) ${pct}%, var(--sheet-2))">${ch.toUpperCase()}<small>${Math.round(rate * 100)}%</small></button>`;
+    }).join("");
+    return `<div class="ks-row r${r}">${cells}</div>`;
+  }).join("");
+  const maxRate = weak.length ? weak[0].rate : 1;
+  const rankHtml = weak.slice(0, 5).map(e => `<li><span class="ks-rank-key">${escapeHtml(e.key.toUpperCase())}</span><div class="ks-bar"><span style="width:${Math.max(4, Math.round(e.rate / maxRate * 100))}%"></span></div><span class="ks-rank-val">${Math.round(e.rate * 100)}%（${e.m}/${e.n}）</span></li>`).join("");
+  const pairs = Object.keys(stats.p).sort((a, b) => stats.p[b] - stats.p[a]).slice(0, 5);
+  const pairHtml = pairs.map(pair => `<li><span class="ks-rank-label">${escapeHtml(pair[0].toUpperCase())} → ${escapeHtml(pair[2].toUpperCase())}</span><div class="ks-bar"><span style="width:${Math.max(4, Math.round(stats.p[pair] / stats.p[pairs[0]] * 100))}%"></span></div><span class="ks-rank-val">${stats.p[pair]}回${keysAdjacent(pair[0], pair[2]) ? "・隣" : ""}</span></li>`).join("");
+  const insights = buildKeyInsights(stats, weak, total).map(t => `<p class="ks-insight">${escapeHtml(t)}</p>`).join("");
+  keystatsBodyEl.innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-value">${total}</div><div class="stat-label">打鍵数</div></div>
+      <div class="stat-box"><div class="stat-value">${miss}</div><div class="stat-label">ミス数</div></div>
+      <div class="stat-box"><div class="stat-value">${Math.round(miss / total * 1000) / 10}%</div><div class="stat-label">ミス率</div></div>
+    </div>
+    ${insights}
+    <div class="ks-section" style="margin-top:14px">キーごとのミス率</div>
+    <div class="ks-legend">少ない<i></i>多い</div>
+    <div class="ks-kb">${rows}</div>
+    <div class="ks-detail" id="ks-detail">キーをタップすると詳しい数が見られます</div>
+    ${weak.length ? `<div class="ks-section">苦手キー TOP${Math.min(5, weak.length)}</div><ul class="ks-rank">${rankHtml}</ul>` : ""}
+    ${pairs.length ? `<div class="ks-section">よくある打ち間違い（正しいキー → 押したキー）</div><ul class="ks-rank">${pairHtml}</ul>` : ""}`;
+}
+
+keystatsBodyEl.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-ks]");
+  if(!btn) return;
+  const key = btn.dataset.ks;
+  keystatsBodyEl.querySelectorAll(".ks-key").forEach(el => el.classList.toggle("selected", el === btn));
+  const detail = document.getElementById("ks-detail");
+  const entry = keystatsCurrent.k[key];
+  if(!detail) return;
+  if(!entry){
+    detail.textContent = `${key.toUpperCase()}：まだデータがありません`;
+    return;
+  }
+  const conf = topConfusionFor(keystatsCurrent, key);
+  detail.textContent = `${key.toUpperCase()}：${entry.n}回中 ${entry.m}回ミス（${Math.round(entry.m / entry.n * 100)}%）${conf ? `・「${conf.typed.toUpperCase()}」と間違えがち` : ""}`;
+});
+
+async function openKeyStats(){
+  keystatsOverlayEl.classList.add("visible");
+  keystatsBodyEl.innerHTML = `<div class="ks-empty">読み込み中...</div>`;
+  let stats = emptyKeyStats();
+  if(isLoggedInNow()){
+    try{
+      const res = await fetch(`${RANKING_API_URL}/auth`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "keyStats", token: getSessionToken() })
+      });
+      const data = await res.json();
+      stats = normalizeKeyStats(data.keyStats);
+    }catch(e){}
+  }else{
+    try{
+      stats = normalizeKeyStats(JSON.parse(localStorage.getItem(GUEST_KEY_STATS_KEY) || "null"));
+    }catch(e){}
+  }
+  const pending = playKeyDelta;
+  if(Object.keys(pending.k).length > 0) stats = mergeKeyStats(stats, JSON.parse(JSON.stringify(pending)));
+  renderKeyStats(stats);
+}
+
+document.getElementById("keystats-toggle-btn").addEventListener("click", openKeyStats);
+document.getElementById("keystats-close-btn").addEventListener("click", () => {
+  keystatsOverlayEl.classList.remove("visible");
+});
+
 const GOOGLE_CLIENT_ID = "7365893755-eqm3coij6otohorig4bgq4mtoen1q7sf.apps.googleusercontent.com";
 const X_CLIENT_ID = "UjYwZ1NXM0JBamtyVjhwWno4Ujk6MTpjaQ";
 const DISCORD_CLIENT_ID = "1562590068269391973";
@@ -1570,6 +2221,7 @@ function clearSessionToken(){
 function updatePlayerNameLabel(){
   currentPlayerLabelEl.textContent = currentPlayerName ? currentPlayerName : "";
   currentAvatarHolderEl.innerHTML = avatarHtml(currentPlayerAvatar, 38);
+  updateTitleLabels();
 }
 
 function getPlayerAvatar(){
@@ -1605,7 +2257,7 @@ async function loadServerHighScores(token){
   }
 }
 
-async function showLoggedInUi(name, token, inputModeFromAccount, displaySettingsFromAccount, avatarFromAccount){
+async function showLoggedInUi(name, token, inputModeFromAccount, displaySettingsFromAccount, avatarFromAccount, titlesFromAccount){
   currentPlayerName = name;
   if(parseAvatar(avatarFromAccount)){
     currentPlayerAvatar = avatarFromAccount;
@@ -1615,6 +2267,8 @@ async function showLoggedInUi(name, token, inputModeFromAccount, displaySettings
     if(guestAvatar) postAvatarToServer(token, guestAvatar).catch(() => {});
   }
   await loadServerHighScores(token);
+  logoutBtnEl.classList.remove("hidden");
+  await initAccountTitles(titlesFromAccount);
   updatePlayerNameLabel();
   updateSetupHighScore();
   loginOpenBtnEl.classList.add("hidden");
@@ -1627,6 +2281,7 @@ function showLoggedOutUi(){
   currentPlayerName = localStorage.getItem(GUEST_NAME_KEY) || "GUEST";
   currentPlayerAvatar = loadGuestAvatar() || avatarToString(DEFAULT_AVATARS[0]);
   serverHighScores = null;
+  titleState = loadGuestTitles();
   updatePlayerNameLabel();
   updateSetupHighScore();
   loginOpenBtnEl.classList.remove("hidden");
@@ -1649,7 +2304,7 @@ async function verifySession(){
     });
     const data = await res.json();
     if(data.valid){
-      await showLoggedInUi(data.name, token, data.inputMode, data.displaySettings, data.avatar);
+      await showLoggedInUi(data.name, token, data.inputMode, data.displaySettings, data.avatar, data.titles);
     } else {
       clearSessionToken();
       showLoggedOutUi();
@@ -1697,13 +2352,13 @@ async function handleLoginResponse(loginBody){
         ok: true,
         after: async () => {
           setSessionToken(regData.token);
-          await showLoggedInUi(regData.name, regData.token, regData.inputMode, regData.displaySettings, regData.avatar);
+          await showLoggedInUi(regData.name, regData.token, regData.inputMode, regData.displaySettings, regData.avatar, regData.titles);
         }
       };
     }, "");
   } else {
     setSessionToken(data.token);
-    await showLoggedInUi(data.name, data.token, data.inputMode, data.displaySettings, data.avatar);
+    await showLoggedInUi(data.name, data.token, data.inputMode, data.displaySettings, data.avatar, data.titles);
   }
 }
 
@@ -2368,6 +3023,7 @@ function renderLongtextResult(){
   document.getElementById("lt-speed").textContent = speed;
   resultSubEl.textContent = `長文・${levelLabels[currentLevel]} ／ 制限時間 ${limitLabel}`;
   updateResultShareLinks(`シンプルタイピングで長文・${levelLabels[currentLevel]}をプレイして、正解率${accuracyText}、1分あたり${speed}文字でした！`);
+  rollTitleDrop({ mode: "longtext", level: currentLevel, accuracy: attempts === 0 ? null : Math.round((st.ok / attempts) * 100), speed, miss: st.ng, chars: st.chars });
 }
 
 (function initLongtextTimeLimit(){
@@ -2805,6 +3461,7 @@ let matchId = null;
 let myRole = null;
 let opponentName = "";
 let opponentAvatar = "";
+let opponentTitle = "";
 let isOnlineMode = false;
 let onlineWordDeck = [];
 let onlineIndex = 0;
@@ -3220,6 +3877,7 @@ function takeOverForMatch(msg){
   myRole = msg.role;
   opponentName = msg.opponentName || "GUEST";
   opponentAvatar = msg.opponentAvatar || "";
+  opponentTitle = msg.opponentTitle || "";
   showMatchIntro();
 }
 
@@ -3247,7 +3905,7 @@ function startOnlineSearch(){
   renderSearchStatus();
   const myName = encodeURIComponent(normalizePlayerName(getPlayerName()));
   const myAvatar = encodeURIComponent(getPlayerAvatar());
-  const socket = new WebSocket(`${ONLINE_SERVER_URL}/lobby?mode=${search.mode}&level=${search.level}&name=${myName}&avatar=${myAvatar}`);
+  const socket = new WebSocket(`${ONLINE_SERVER_URL}/lobby?mode=${search.mode}&level=${search.level}&name=${myName}&avatar=${myAvatar}&title=${titleState.selected}`);
   lobbyWs = socket;
   socket.onmessage = (event) => {
     if(lobbyWs !== socket) return;
@@ -3296,6 +3954,7 @@ function isInGameFlow(){
 }
 
 function quitToTop(){
+  commitKeyStats(takePlayKeyDelta());
   releaseKeyboard();
   clearInterval(timerId);
   leaveLongtextGame();
@@ -3332,7 +3991,7 @@ function connectFriendRoom(code, role){
   const myName = encodeURIComponent(normalizePlayerName(getPlayerName()));
   const myAvatar = encodeURIComponent(getPlayerAvatar());
   friendRole = role;
-  friendWs = new WebSocket(`${ONLINE_SERVER_URL}/friend/${code}?role=${role}&mode=${currentMode}&level=${currentLevel}&name=${myName}&avatar=${myAvatar}`);
+  friendWs = new WebSocket(`${ONLINE_SERVER_URL}/friend/${code}?role=${role}&mode=${currentMode}&level=${currentLevel}&name=${myName}&avatar=${myAvatar}&title=${titleState.selected}`);
   friendWs.onmessage = (event) => {
     const msg = JSON.parse(event.data);
     if(msg.type === "matched"){
@@ -3342,6 +4001,7 @@ function connectFriendRoom(code, role){
       myRole = msg.role;
       opponentName = msg.opponentName || "GUEST";
       opponentAvatar = msg.opponentAvatar || "";
+      opponentTitle = msg.opponentTitle || "";
       if(msg.mode) currentMode = msg.mode;
       if(msg.level) currentLevel = msg.level;
       showMatchIntro();
@@ -3460,6 +4120,8 @@ function showMatchIntro(){
   matchIntroMeNameEl.textContent = normalizePlayerName(getPlayerName()) || "GUEST";
   matchIntroOppAvatarEl.innerHTML = avatarHtml(opponentAvatar, 104);
   matchIntroOppNameEl.textContent = opponentName || "GUEST";
+  setTitleTag(document.getElementById("match-intro-me-title"), titleState.selected);
+  setTitleTag(document.getElementById("match-intro-opp-title"), opponentTitle);
   let left = MATCH_INTRO_SECONDS;
   matchIntroTimerEl.textContent = `${left}秒後に開始`;
   matchIntroEl.classList.add("visible");
@@ -3518,6 +4180,7 @@ function startOnlineCountdown(){
 }
 
 async function beginOnlineMatch(){
+  startPlayTracking();
   logPlay(currentMode, currentLevel, friendRole ? "friend" : "online", opponentName);
   isOnlineMode = true;
   onlineIndex = 0;
@@ -3610,6 +4273,9 @@ function handleOnlineSubmit(typed){
 }
 
 function finishOnlineGame(msg){
+  const playKeys = takePlayKeyDelta();
+  commitKeyStats(playKeys);
+  hideTitleDrop();
   releaseKeyboard();
   clearInterval(onlineTimerId);
   clearInterval(countdownTimerId);
@@ -3640,9 +4306,12 @@ function finishOnlineGame(msg){
   statAccuracyEl.textContent = `${accuracy}%`;
   statSpeedEl.textContent = speed;
   statMissEl.textContent = you.miss;
+  renderResultKeyMiss(playKeys);
+  rollTitleDrop({ mode: currentMode, level: currentLevel, accuracy, speed, miss: you.miss, chars: onlineChars });
   if(ws){ ws.close(); ws = null; }
   opponentName = "";
   opponentAvatar = "";
+  opponentTitle = "";
 }
 
 function pickWord(){
@@ -3992,11 +4661,14 @@ function handleRealtimeKey(key){
     if(!typingText) return "unmatch";
   }
   let result;
+  let expectedKey = "";
   try{
+    expectedKey = typingText.remainingRoman ? typingText.remainingRoman[0] : "";
     result = typingText.inputKey(key);
   }catch(e){
     return "unmatch";
   }
+  recordKeyPress(expectedKey, key, result === "unmatch");
 
   if(result === "unmatch"){
     missCount++;
@@ -4094,6 +4766,7 @@ function nextWord(){
 }
 
 async function startGame(){
+  startPlayTracking();
   const runId = ++soloRunId;
   primeKeyboard();
   const isLongtext = currentMode === "longtext";
@@ -4185,6 +4858,9 @@ function runSoloCountdown(){
 
 function endGame(isNormalEnd){
   const wasLongtext = currentMode === "longtext";
+  const playKeys = takePlayKeyDelta();
+  commitKeyStats(playKeys);
+  hideTitleDrop();
   releaseKeyboard();
   clearInterval(timerId);
   leaveLongtextGame();
@@ -4214,6 +4890,7 @@ function endGame(isNormalEnd){
     statAccuracyEl.textContent = `${accuracy}%`;
     statSpeedEl.textContent = speed;
     statMissEl.textContent = missCount;
+    renderResultKeyMiss(playKeys);
 
     const previousHighScore = getHighScore(currentMode, currentLevel);
     if(finalScore > previousHighScore){
@@ -4235,6 +4912,7 @@ function endGame(isNormalEnd){
       });
     }
     recordPlayResult(currentMode, currentLevel, accuracy, speed, missCount, finalScore);
+    rollTitleDrop({ mode: currentMode, level: currentLevel, accuracy, speed, miss: missCount, chars: totalCharsTyped });
   } else {
     setupEl.classList.remove("hidden");
   }
