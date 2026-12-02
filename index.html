@@ -520,6 +520,9 @@
   .avatar-opt{padding:6px 10px;border:1px solid var(--rule);border-radius:4px;background:transparent;color:var(--ink-soft);font-size:12px;font-weight:700;cursor:pointer;}
   .avatar-opt.active{border-color:var(--accent);background:var(--sheet-2);color:var(--accent);}
   .avatar-swatch{width:28px;height:28px;padding:0;border:2px solid var(--rule);border-radius:50%;cursor:pointer;}
+  .avatar-opt.locked{opacity:.55;}
+  .avatar-swatch.locked{position:relative;opacity:.55;}
+  .avatar-swatch.locked::after{content:"🔒";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;}
   .avatar-swatch.active{border-color:var(--ink);box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--accent);}
   .avatar-status{padding:0 18px;}
   .avatar-status.name-input-status{margin:6px 0 0;text-align:center;}
@@ -1013,7 +1016,7 @@
     <div class="input-mode-modal-title">称号</div>
     <div class="title-summary" id="title-summary"></div>
     <div class="title-list" id="title-list"></div>
-    <div class="title-note">称号は、プレイを重ねて条件を満たすと自然に手に入ります。どの称号も、続けていれば誰でも獲得できます。獲得した称号は、タップで「つける」ものを選べます。称号は必ずどれか1つがついています。</div>
+    <div class="title-note">称号は、プレイを重ねて条件を満たすと自然に手に入ります。どの称号も、続けていれば誰でも獲得できます。獲得した称号は、タップで「つける」ものを選べます。</div>
     <button class="input-mode-close-btn" id="title-close-btn">閉じる</button>
   </div>
 </div>
@@ -1056,22 +1059,22 @@ function normalizePlayerName(raw){
   return trimmed.length === 0 ? "GUEST" : trimmed;
 }
 
-const AVATAR_LIMITS = [3, 6, 8, 8, 6, 4, 6, 3, 10, 4, 6];
+const AVATAR_LIMITS = [3, 6, 10, 11, 8, 4, 7, 5, 13, 8, 10];
 const AVATAR_SKINS = ["#fde3d2", "#f8d0b0", "#ebb78f", "#d39a6c", "#a96d43", "#7a4b2d"];
-const AVATAR_HAIR_COLORS = ["#2a2022", "#5a3a28", "#8a5a32", "#c58b3a", "#e8c76a", "#c8483a", "#4c6fb5", "#b8b8c4"];
-const AVATAR_OUTFIT_COLORS = ["#e0563f", "#f2a33a", "#4caf6a", "#2fa5c4", "#4468d0", "#8a5cd0", "#e06a9a", "#3a3f4a", "#f4f1ea", "#8a8f98"];
-const AVATAR_BG_COLORS = ["#dfe9f5", "#f7e1de", "#e1f0e3", "#f6efd8", "#ebe1f5", "#e3e6ea"];
+const AVATAR_HAIR_COLORS = ["#2a2022", "#5a3a28", "#8a5a32", "#c58b3a", "#e8c76a", "#c8483a", "#4c6fb5", "#b8b8c4", "#ff8fb3", "#47c7b0", "#8d6bff"];
+const AVATAR_OUTFIT_COLORS = ["#e0563f", "#f2a33a", "#4caf6a", "#2fa5c4", "#4468d0", "#8a5cd0", "#e06a9a", "#3a3f4a", "#f4f1ea", "#8a8f98", "#f2c230", "#ff4f9a", "#3ecf9a"];
+const AVATAR_BG_COLORS = ["#dfe9f5", "#f7e1de", "#e1f0e3", "#f6efd8", "#ebe1f5", "#e3e6ea", "#2d3250", "#ffe08a", "#b8f0e0", "#ffc6dd"];
 const AVATAR_PARTS = [
   { label: "性別", options: ["女性", "男性", "指定なし"] },
   { label: "肌の色", colors: AVATAR_SKINS },
-  { label: "髪型", options: ["ショート", "ボブ", "ロング", "ツインテール", "ポニーテール", "つんつん", "七三分け", "ぼうず"] },
+  { label: "髪型", options: ["ショート", "ボブ", "ロング", "ツインテール", "ポニーテール", "つんつん", "七三分け", "ぼうず", "おだんご", "ふわふわ"] },
   { label: "髪の色", colors: AVATAR_HAIR_COLORS },
-  { label: "目", options: ["まる", "ほそめ", "つりめ", "たれめ", "にっこり", "きらきら"] },
+  { label: "目", options: ["まる", "ほそめ", "つりめ", "たれめ", "にっこり", "きらきら", "ほしめ", "ハートめ"] },
   { label: "まゆ", options: ["ふつう", "ふとめ", "あがり", "さがり"] },
-  { label: "口", options: ["にっこり", "えがお", "まじめ", "ちいさめ", "おどろき", "ぺろり"] },
-  { label: "服", options: ["Tシャツ", "えり付き", "パーカー"] },
+  { label: "口", options: ["にっこり", "えがお", "まじめ", "ちいさめ", "おどろき", "ぺろり", "ねこぐち"] },
+  { label: "服", options: ["Tシャツ", "えり付き", "パーカー", "ジャージ", "スーツ"] },
   { label: "服の色", colors: AVATAR_OUTFIT_COLORS },
-  { label: "小物", options: ["なし", "めがね", "ヘッドホン", "ほっぺ"] },
+  { label: "小物", options: ["なし", "めがね", "ヘッドホン", "ほっぺ", "サングラス", "ねこみみ", "ハチマキ", "おうかん"] },
   { label: "背景", colors: AVATAR_BG_COLORS }
 ];
 const DEFAULT_AVATARS = [
@@ -1106,7 +1109,13 @@ function avatarToString(list){
 }
 
 function randomAvatarList(){
-  return AVATAR_LIMITS.map(limit => Math.floor(Math.random() * limit));
+  return AVATAR_LIMITS.map((limit, part) => {
+    const ok = [];
+    for(let i = 0; i < limit; i++){
+      if(isAvatarOptionUnlocked(part, i)) ok.push(i);
+    }
+    return ok[Math.floor(Math.random() * ok.length)];
+  });
 }
 
 function shadeColor(hex, amount){
@@ -1116,6 +1125,16 @@ function shadeColor(hex, amount){
   const g = adjust((n >> 8) & 255);
   const b = adjust(n & 255);
   return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
+}
+
+function starPath(cx, cy, outer, inner){
+  const pts = [];
+  for(let i = 0; i < 10; i++){
+    const r = i % 2 === 0 ? outer : inner;
+    const a = -Math.PI / 2 + i * Math.PI / 5;
+    pts.push(`${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`);
+  }
+  return `M${pts.join("L")}z`;
 }
 
 function avatarSvg(value){
@@ -1150,6 +1169,10 @@ function avatarSvg(value){
     s += `<ellipse cx="11.5" cy="41" rx="5.5" ry="11" transform="rotate(10 11.5 41)" fill="${hair}"/><ellipse cx="52.5" cy="41" rx="5.5" ry="11" transform="rotate(-10 52.5 41)" fill="${hair}"/>`;
   } else if(hairStyle === 4){
     s += `<path d="M44 20c15-3 17 15 11 28-1-8-4-14-11-17z" fill="${hair}"/>`;
+  } else if(hairStyle === 8){
+    s += `<circle cx="32" cy="7.5" r="6.3" fill="${hair}"/>`;
+  } else if(hairStyle === 9){
+    s += `<g fill="${hair}"><circle cx="16" cy="23" r="7"/><circle cx="23.5" cy="13.5" r="8"/><circle cx="32" cy="10.5" r="8"/><circle cx="40.5" cy="13.5" r="8"/><circle cx="48" cy="23" r="7"/><circle cx="14.5" cy="31" r="4.5"/><circle cx="49.5" cy="31" r="4.5"/></g>`;
   }
 
   s += `<rect x="27.5" y="40" width="9" height="12" fill="${skinShade}"/>`;
@@ -1159,8 +1182,12 @@ function avatarSvg(value){
     s += `<path d="M25.5 48.7Q32 56 38.5 48.7z" fill="${skinShade}"/>`;
   } else if(outfitStyle === 1){
     s += `<path d="M27 48.7L32 56l5-7.3z" fill="${skinShade}"/><path d="M23.5 48L31 57.5l-3.5-9.5zM40.5 48L33 57.5l3.5-9.5z" fill="#fff" stroke="${shadeColor(outfit, -0.25)}" stroke-width=".6" stroke-linejoin="round"/>`;
-  } else {
+  } else if(outfitStyle === 2){
     s += `<path d="M26 48.7Q32 54 38 48.7z" fill="${skinShade}"/><path d="M21.5 49Q32 61 42.5 49" fill="none" stroke="${shadeColor(outfit, -0.22)}" stroke-width="3.6" stroke-linecap="round"/><path d="M29 55.5v5M35 55.5v5" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>`;
+  } else if(outfitStyle === 3){
+    s += `<path d="M27.5 48.7Q32 54.5 36.5 48.7z" fill="${skinShade}"/><path d="M24 48.4L30.5 52l1.5-3.4zM40 48.4L33.5 52 32 48.6z" fill="${shadeColor(outfit, -0.22)}"/><path d="M32 52V64" stroke="#fff" stroke-width="1.2"/><path d="M${32 - halfBody + 6} 57V64M${32 + halfBody - 6} 57V64" stroke="#fff" stroke-width="1.8"/>`;
+  } else {
+    s += `<path d="M27 48.7L32 57l5-8.3z" fill="#fff"/><path d="M20.5 55L28 48.8l3.8 8.7zM43.5 55L36 48.8l-3.8 8.7z" fill="${shadeColor(outfit, -0.3)}"/><path d="M30.6 53.8h2.8l-.5 2h-1.8z" fill="#b8323f"/><path d="M31.1 55.8h1.8l1 8h-3.8z" fill="#b8323f"/>`;
   }
 
   s += `<circle cx="18.8" cy="33.5" r="2.7" fill="${skin}"/><circle cx="45.2" cy="33.5" r="2.7" fill="${skin}"/>`;
@@ -1180,6 +1207,9 @@ function avatarSvg(value){
     if(hairStyle === 4){
       s += `<circle cx="45" cy="23.5" r="2.2" fill="${outfit}"/>`;
     }
+    if(hairStyle === 8){
+      s += `<ellipse cx="32" cy="11.6" rx="5.2" ry="1.7" fill="${outfit}"/>`;
+    }
   }
 
   const lash = gender === 0 ? `<path d="M23.8 31.8l-1.6-1.3M40.2 31.8l1.6-1.3" stroke="${ink}" stroke-width="1.1" stroke-linecap="round"/>` : "";
@@ -1193,8 +1223,12 @@ function avatarSvg(value){
     s += `<ellipse cx="${lx}" cy="${ey}" rx="2.3" ry="1.6" transform="rotate(14 ${lx} ${ey})" fill="${ink}"/><ellipse cx="${rx}" cy="${ey}" rx="2.3" ry="1.6" transform="rotate(-14 ${rx} ${ey})" fill="${ink}"/>${lash}`;
   } else if(eyes === 4){
     s += `<path d="M24.3 34.3Q26.5 31 28.7 34.3M35.3 34.3Q37.5 31 39.7 34.3" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round"/>`;
-  } else {
+  } else if(eyes === 5){
     s += `<circle cx="${lx}" cy="${ey}" r="2.7" fill="${ink}"/><circle cx="${rx}" cy="${ey}" r="2.7" fill="${ink}"/><circle cx="${lx + .9}" cy="${ey - 1}" r="1" fill="#fff"/><circle cx="${rx + .9}" cy="${ey - 1}" r="1" fill="#fff"/><circle cx="${lx - .8}" cy="${ey + 1}" r=".5" fill="#fff"/><circle cx="${rx - .8}" cy="${ey + 1}" r=".5" fill="#fff"/>${lash}`;
+  } else if(eyes === 6){
+    s += `<path d="${starPath(lx, ey, 3.3, 1.4)}" fill="#ffc933" stroke="${ink}" stroke-width=".7" stroke-linejoin="round"/><path d="${starPath(rx, ey, 3.3, 1.4)}" fill="#ffc933" stroke="${ink}" stroke-width=".7" stroke-linejoin="round"/>`;
+  } else {
+    s += `<path d="M${lx} ${ey + 2.6}C${lx - 4.4} ${ey - 0.2} ${lx - 2.6} ${ey - 3.3} ${lx} ${ey - 1.2}C${lx + 2.6} ${ey - 3.3} ${lx + 4.4} ${ey - 0.2} ${lx} ${ey + 2.6}z" fill="#e8446d"/><path d="M${rx} ${ey + 2.6}C${rx - 4.4} ${ey - 0.2} ${rx - 2.6} ${ey - 3.3} ${rx} ${ey - 1.2}C${rx + 2.6} ${ey - 3.3} ${rx + 4.4} ${ey - 0.2} ${rx} ${ey + 2.6}z" fill="#e8446d"/>`;
   }
 
   let browPath = "M23.5 28.8Q26.5 27 29.5 28.8M34.5 28.8Q37.5 27 40.5 28.8";
@@ -1214,8 +1248,10 @@ function avatarSvg(value){
     s += `<path d="M30 40.5Q32 42.4 34 40.5" fill="none" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/>`;
   } else if(mouth === 4){
     s += `<ellipse cx="32" cy="41.5" rx="2" ry="2.6" fill="#8a2b2b"/>`;
-  } else {
+  } else if(mouth === 5){
     s += `<path d="M28.5 39.5Q32 43 35.5 39.5" fill="none" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/><path d="M31 42Q31 45.8 33.6 44.9Q34.2 43.2 33.8 41.8z" fill="#e8737d"/>`;
+  } else {
+    s += `<path d="M27.3 39.6Q29.6 42.6 32 40.4Q34.4 42.6 36.7 39.6" fill="none" stroke="${ink}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`;
   }
 
   if(accessory === 1){
@@ -1224,6 +1260,14 @@ function avatarSvg(value){
     s += `<path d="M16.5 32C15 7.5 49 7.5 47.5 32" fill="none" stroke="#3a3f4a" stroke-width="2.4" stroke-linecap="round"/><rect x="13" y="29.5" width="5.5" height="10" rx="2.6" fill="#3a3f4a"/><rect x="45.5" y="29.5" width="5.5" height="10" rx="2.6" fill="#3a3f4a"/><rect x="14.3" y="31" width="2" height="7" rx="1" fill="${outfit}"/><rect x="47.7" y="31" width="2" height="7" rx="1" fill="${outfit}"/>`;
   } else if(accessory === 3){
     s += `<ellipse cx="22.2" cy="38.2" rx="2.8" ry="1.7" fill="#ff7a8a" opacity=".5"/><ellipse cx="41.8" cy="38.2" rx="2.8" ry="1.7" fill="#ff7a8a" opacity=".5"/>`;
+  } else if(accessory === 4){
+    s += `<g fill="${ink}"><rect x="21" y="29.3" width="10" height="6.8" rx="2.8"/><rect x="33" y="29.3" width="10" height="6.8" rx="2.8"/></g><path d="M31 31.4h2M21 30.8l-3-1M43 30.8l3-1" stroke="${ink}" stroke-width="1.2" stroke-linecap="round"/><path d="M23 31l2.4-.1M35 31l2.4-.1" stroke="rgba(255,255,255,.5)" stroke-width="1" stroke-linecap="round"/>`;
+  } else if(accessory === 5){
+    s += `<path d="M18.5 19L17 5l12 6.2z" fill="${hair}"/><path d="M45.5 19L47 5l-12 6.2z" fill="${hair}"/><path d="M19.8 15.5L19.2 9l5 2.7zM44.2 15.5L44.8 9l-5 2.7z" fill="#ff9fb0"/>`;
+  } else if(accessory === 6){
+    s += `<path d="M17.2 24.5Q32 19.5 46.8 24.5L47 28.2Q32 23.5 17 28.2z" fill="#e8402f"/><circle cx="32" cy="23.7" r="2.4" fill="#fff"/><circle cx="32" cy="23.7" r="1.2" fill="#e8402f"/><path d="M46.6 26l6.4 2.6-1.4 3zM46.6 26l5.2-3.4 1.2 3z" fill="#e8402f"/>`;
+  } else if(accessory === 7){
+    s += `<path d="M20.5 18.5L19.5 7l6.5 5.2L32 5l6 7.2L44.5 7l-1 11.5z" fill="#f2c230" stroke="#c99a12" stroke-width=".8" stroke-linejoin="round"/><circle cx="32" cy="14.2" r="1.6" fill="#e8446d"/><circle cx="25.5" cy="15.2" r="1" fill="#4468d0"/><circle cx="38.5" cy="15.2" r="1" fill="#4caf6a"/>`;
   }
 
   return s + "</svg>";
@@ -1585,6 +1629,7 @@ const TITLE_SEASONS = { spring: [3, 4, 5], summer: [6, 7, 8], autumn: [9, 10, 11
 const TITLE_SEASON_LABELS = { spring: "春(3〜5月)", summer: "夏(6〜8月)", autumn: "秋(9〜11月)", winter: "冬(12〜2月)" };
 
 function describeNeed(key, n){
+  if(key === "titles") return `称号を${n}個獲得`;
   if(key === "plays") return `${n}回プレイ`;
   if(key === "chars") return `合計${n}文字入力`;
   if(key === "days") return `${n}日プレイ`;
@@ -1614,6 +1659,58 @@ function describeTitleNeed(need){
 function describeTitleCondition(t){
   if(!t.need) return "はじめからもっている称号";
   return t.need.map(([key, n]) => describeNeed(key, n)).join(" / ");
+}
+
+const AVATAR_UNLOCKS = {
+  "2:8": ["おだんご", [["plays", 10]]],
+  "2:9": ["ふわふわ", [["plays", 30]]],
+  "3:8": ["ピンク", [["days", 3]]],
+  "3:9": ["ミント", [["days", 7]]],
+  "3:10": ["むらさき", [["days", 14]]],
+  "4:6": ["ほしめ", [["perfects", 3]]],
+  "4:7": ["ハートめ", [["chars", 5000]]],
+  "6:6": ["ねこぐち", [["plays", 20]]],
+  "7:3": ["ジャージ", [["plays", 5]]],
+  "7:4": ["スーツ", [["titles", 15]]],
+  "8:10": ["きんいろ", [["titles", 30]]],
+  "8:11": ["ネオンピンク", [["bestups", 3]]],
+  "8:12": ["ミントグリーン", [["chars", 2000]]],
+  "9:4": ["サングラス", [["good", 5]]],
+  "9:5": ["ねこみみ", [["plays", 15]]],
+  "9:6": ["ハチマキ", [["bestups", 5]]],
+  "9:7": ["おうかん", [["titles", 40]]],
+  "10:6": ["よぞら", [["night", 5]]],
+  "10:7": ["ひだまり", [["morning", 5]]],
+  "10:8": ["ミントソーダ", [["weekend", 5]]],
+  "10:9": ["さくら", [["titles", 20]]]
+};
+
+function getNeedCount(key){
+  return key === "titles" ? titleState.owned.length : (titleState.counts[key] || 0);
+}
+
+function isAvatarOptionUnlocked(part, val){
+  const entry = AVATAR_UNLOCKS[`${part}:${val}`];
+  if(!entry) return true;
+  return entry[1].every(([key, n]) => getNeedCount(key) >= n);
+}
+
+function describeAvatarNeed(part, val){
+  const entry = AVATAR_UNLOCKS[`${part}:${val}`];
+  if(!entry) return "";
+  return entry[1].map(([key, n]) => `${describeNeed(key, n)}（${Math.min(n, getNeedCount(key))}/${n}）`).join(" / ");
+}
+
+function avatarUnlockedKeys(){
+  return Object.keys(AVATAR_UNLOCKS).filter(key => {
+    const [part, val] = key.split(":").map(Number);
+    return isAvatarOptionUnlocked(part, val);
+  });
+}
+
+function avatarUnlockSummary(){
+  const keys = Object.keys(AVATAR_UNLOCKS);
+  return `着せ替え解放 ${avatarUnlockedKeys().length} / ${keys.length}`;
 }
 
 function titleEarned(t){
@@ -1663,13 +1760,25 @@ function hideTitleDrop(){
   titleDropEl.innerHTML = "";
 }
 
-function showTitleDrop(list){
+function showTitleDrop(list, items){
   const rows = list.map(t => `<div class="title-drop-row"><span class="title-drop-name title-r${t.r}">${escapeHtml(t.name)}</span><button class="title-drop-btn" data-equip="${t.id}">つける</button></div>`).join("");
-  titleDropEl.innerHTML = `<div class="title-drop-label">称号を獲得しました！</div>${rows}`;
+  let html = list.length > 0 ? `<div class="title-drop-label">称号を獲得しました！</div>${rows}` : "";
+  if(items.length > 0){
+    const itemRows = items.map(key => {
+      const [part, val] = key.split(":").map(Number);
+      return `<div class="title-drop-row"><span class="title-drop-name">${escapeHtml(AVATAR_PARTS[part].label)}「${escapeHtml(AVATAR_UNLOCKS[key][0])}」</span></div>`;
+    }).join("");
+    html += `<div class="title-drop-label">着せ替えが解放されました！</div>${itemRows}<div class="title-drop-row"><button class="title-drop-btn" data-open-avatar="1">着せ替えを見る</button></div>`;
+  }
+  titleDropEl.innerHTML = html;
   titleDropEl.classList.add("visible");
 }
 
 titleDropEl.addEventListener("click", (e) => {
+  if(e.target.closest("[data-open-avatar]")){
+    openAvatarEditor();
+    return;
+  }
   const btn = e.target.closest("[data-equip]");
   if(!btn || btn.disabled) return;
   equipTitle(Number(btn.dataset.equip));
@@ -1682,12 +1791,14 @@ titleDropEl.addEventListener("click", (e) => {
 function rollTitleDrop(ctx){
   hideTitleDrop();
   if(!ctx || ctx.chars < TITLE_MIN_CHARS) return;
+  const unlockedBefore = new Set(avatarUnlockedKeys());
   bumpTitleCounts(ctx);
   const owned = new Set(titleState.owned);
   const earned = TITLES.filter(t => !owned.has(t.id) && titleEarned(t));
   earned.forEach(t => titleState.owned.push(t.id));
   persistTitleState();
-  if(earned.length > 0) showTitleDrop(earned);
+  const newItems = avatarUnlockedKeys().filter(key => !unlockedBefore.has(key));
+  if(earned.length > 0 || newItems.length > 0) showTitleDrop(earned, newItems);
 }
 
 function equipTitle(id){
@@ -2148,8 +2259,8 @@ function buildAvatarEditor(){
   avatarPresetsEl.innerHTML = DEFAULT_AVATARS.map((preset, i) => `<button type="button" class="avatar-preset-btn" data-preset="${i}" aria-label="デフォルト${i + 1}">${avatarHtml(preset, 34)}</button>`).join("");
   avatarOptionsEl.innerHTML = AVATAR_PARTS.map((part, partIndex) => {
     const items = part.colors
-      ? part.colors.map((color, i) => `<button type="button" class="avatar-swatch" data-part="${partIndex}" data-val="${i}" style="background:${color}" aria-label="${part.label}${i + 1}"></button>`).join("")
-      : part.options.map((label, i) => `<button type="button" class="avatar-opt" data-part="${partIndex}" data-val="${i}">${label}</button>`).join("");
+      ? part.colors.map((color, i) => `<button type="button" class="avatar-swatch${isAvatarOptionUnlocked(partIndex, i) ? "" : " locked"}" data-part="${partIndex}" data-val="${i}" style="background:${color}" aria-label="${part.label}${i + 1}"></button>`).join("")
+      : part.options.map((label, i) => `<button type="button" class="avatar-opt${isAvatarOptionUnlocked(partIndex, i) ? "" : " locked"}" data-part="${partIndex}" data-val="${i}">${isAvatarOptionUnlocked(partIndex, i) ? "" : "🔒 "}${label}</button>`).join("");
     return `<div class="avatar-group"><div class="avatar-group-label">${part.label}</div><div class="avatar-opts">${items}</div></div>`;
   }).join("");
 }
@@ -2166,7 +2277,7 @@ function syncAvatarEditor(){
 }
 
 function setAvatarStatus(text, isError){
-  avatarStatusEl.textContent = text || "";
+  avatarStatusEl.textContent = text || avatarUnlockSummary();
   avatarStatusEl.classList.toggle("error", !!isError);
 }
 
@@ -2178,7 +2289,7 @@ function setAvatarBusy(busy){
 }
 
 function openAvatarEditor(){
-  if(!avatarOptionsEl.firstChild) buildAvatarEditor();
+  buildAvatarEditor();
   avatarDraft = parseAvatar(currentPlayerAvatar) || DEFAULT_AVATARS[0].slice();
   setAvatarStatus("", false);
   setAvatarBusy(false);
@@ -2238,7 +2349,14 @@ avatarPresetsEl.addEventListener("click", (e) => {
 avatarOptionsEl.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-part]");
   if(!btn || !avatarDraft) return;
-  avatarDraft[Number(btn.dataset.part)] = Number(btn.dataset.val);
+  const part = Number(btn.dataset.part);
+  const val = Number(btn.dataset.val);
+  if(!isAvatarOptionUnlocked(part, val)){
+    const entry = AVATAR_UNLOCKS[`${part}:${val}`];
+    setAvatarStatus(`「${entry[0]}」は未解放：${describeAvatarNeed(part, val)}`, true);
+    return;
+  }
+  avatarDraft[part] = val;
   setAvatarStatus("", false);
   syncAvatarEditor();
 });
