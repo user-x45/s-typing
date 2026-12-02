@@ -500,8 +500,6 @@
   .avatar-edit-btn:hover{border-color:var(--ink);}
   .avatar-edit-btn .avatar{display:block;}
   .avatar-edit-badge{position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:8px;display:flex;align-items:center;justify-content:center;}
-  .ranking-item .name{display:flex;align-items:center;gap:7px;min-width:0;}
-  .ranking-item .name-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
   .hud-stat{gap:6px;}
   .hud-text{overflow:hidden;text-overflow:ellipsis;min-width:0;}
   .input-mode-box.avatar-box{max-width:360px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);padding:0;display:flex;flex-direction:column;text-align:left;overflow:hidden;}
@@ -526,6 +524,14 @@
   .avatar-foot button{flex:1;justify-content:center;padding-left:8px;padding-right:8px;}
   .avatar-foot .name-input-btn{padding:10px 8px;}
   .is-touch .avatar-opt{min-height:36px;}
+  .match-intro-title{font-size:16px;font-weight:900;color:var(--ink);margin-bottom:22px;}
+  .match-intro-row{display:flex;align-items:center;justify-content:center;gap:8px;}
+  .match-intro-side{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:12px;}
+  .match-intro-side .avatar{border:3px solid var(--rule);}
+  .match-intro-side.me .avatar{border-color:var(--accent);}
+  .match-intro-name{max-width:100%;font-size:19px;font-weight:900;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .match-intro-vs{flex-shrink:0;font-family:var(--mincho);font-size:30px;font-weight:700;color:var(--accent);}
+  .match-intro-timer{margin-top:24px;font-size:14px;font-weight:700;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
 </style>
 </head>
 <body>
@@ -705,6 +711,16 @@
       <div class="search-count" id="search-count-label">残り 10 秒</div>
       <div class="search-hint" id="search-hint">見つからない場合は、見つかるまでの間ひとりで練習できます</div>
       <button class="retry-btn" id="cancel-search-btn">キャンセル</button>
+    </div>
+
+<div class="online-status" id="match-intro">
+      <div class="match-intro-title">対戦相手が見つかりました</div>
+      <div class="match-intro-row">
+        <div class="match-intro-side me"><div id="match-intro-me-avatar"></div><div class="match-intro-name" id="match-intro-me-name"></div></div>
+        <div class="match-intro-vs">VS</div>
+        <div class="match-intro-side"><div id="match-intro-opp-avatar"></div><div class="match-intro-name" id="match-intro-opp-name"></div></div>
+      </div>
+      <div class="match-intro-timer" id="match-intro-timer"></div>
     </div>
 
     <div class="online-status" id="countdown">
@@ -2606,8 +2622,7 @@ function renderRanking(scores){
     const rank = i + 1;
     const entryScore = typeof s === "object" && s !== null ? s.score : s;
     const entryName = typeof s === "object" && s !== null && s.name ? s.name : "GUEST";
-    const entryAvatar = typeof s === "object" && s !== null && parseAvatar(s.avatar) ? s.avatar : DEFAULT_AVATARS[0];
-    return `<li class="ranking-item${rank <= 3 ? " top3" : ""}"><span class="rank">${rank}位</span><span class="name">${avatarHtml(entryAvatar, 22)}<span class="name-text">${escapeHtml(entryName)}</span></span><span class="score">${entryScore}</span></li>`;
+    return `<li class="ranking-item${rank <= 3 ? " top3" : ""}"><span class="rank">${rank}位</span><span class="name">${escapeHtml(entryName)}</span><span class="score">${entryScore}</span></li>`;
   }).join("");
   rankingBoxEl.classList.remove("hidden");
 }
@@ -2689,7 +2704,6 @@ async function submitScoreToRanking(score, mode, level, name, stats){
     body: JSON.stringify({
       score,
       name,
-      avatar: getPlayerAvatar(),
       token: getSessionToken(),
       playToken: stats.playToken,
       correct: stats.correct,
@@ -3192,7 +3206,7 @@ function takeOverForMatch(msg){
   myRole = msg.role;
   opponentName = msg.opponentName || "GUEST";
   opponentAvatar = msg.opponentAvatar || "";
-  connectToMatch();
+  showMatchIntro();
 }
 
 function startOnlineSearch(){
@@ -3259,6 +3273,7 @@ function cancelSearch(){
 function isInGameFlow(){
   return gameEl.classList.contains("visible") ||
     countdownEl.classList.contains("visible") ||
+    matchIntroEl.classList.contains("visible") ||
     searchingEl.classList.contains("visible") ||
     friendMenuEl.classList.contains("visible") ||
     friendCreateEl.classList.contains("visible") ||
@@ -3272,6 +3287,7 @@ function quitToTop(){
   leaveLongtextGame();
   clearInterval(onlineTimerId);
   clearInterval(countdownTimerId);
+  cancelMatchIntro();
   stopLobbySearch();
   soloRunId++;
   abortSoloCountdown();
@@ -3314,9 +3330,7 @@ function connectFriendRoom(code, role){
       opponentAvatar = msg.opponentAvatar || "";
       if(msg.mode) currentMode = msg.mode;
       if(msg.level) currentLevel = msg.level;
-      friendCreateEl.classList.remove("visible");
-      friendWaitingEl.classList.remove("visible");
-      connectToMatch();
+      showMatchIntro();
     } else if(msg.type === "timeout"){
       cancelFriend();
       showCustomAlert("相手が見つかりませんでした");
@@ -3408,6 +3422,44 @@ document.getElementById("friend-join-cancel-btn").addEventListener("click", () =
 });
 document.getElementById("friend-join-submit-btn").addEventListener("click", startFriendJoin);
 document.getElementById("friend-waiting-cancel-btn").addEventListener("click", cancelFriend);
+
+const matchIntroEl = document.getElementById("match-intro");
+const matchIntroMeAvatarEl = document.getElementById("match-intro-me-avatar");
+const matchIntroMeNameEl = document.getElementById("match-intro-me-name");
+const matchIntroOppAvatarEl = document.getElementById("match-intro-opp-avatar");
+const matchIntroOppNameEl = document.getElementById("match-intro-opp-name");
+const matchIntroTimerEl = document.getElementById("match-intro-timer");
+const MATCH_INTRO_SECONDS = 5;
+let matchIntroTimerId = null;
+
+function cancelMatchIntro(){
+  clearInterval(matchIntroTimerId);
+  matchIntroTimerId = null;
+  matchIntroEl.classList.remove("visible");
+}
+
+function showMatchIntro(){
+  searchingEl.classList.remove("visible");
+  friendCreateEl.classList.remove("visible");
+  friendWaitingEl.classList.remove("visible");
+  matchIntroMeAvatarEl.innerHTML = avatarHtml(getPlayerAvatar(), 104);
+  matchIntroMeNameEl.textContent = normalizePlayerName(getPlayerName()) || "GUEST";
+  matchIntroOppAvatarEl.innerHTML = avatarHtml(opponentAvatar, 104);
+  matchIntroOppNameEl.textContent = opponentName || "GUEST";
+  let left = MATCH_INTRO_SECONDS;
+  matchIntroTimerEl.textContent = `${left}秒後に開始`;
+  matchIntroEl.classList.add("visible");
+  clearInterval(matchIntroTimerId);
+  matchIntroTimerId = setInterval(() => {
+    left--;
+    if(left > 0){
+      matchIntroTimerEl.textContent = `${left}秒後に開始`;
+      return;
+    }
+    cancelMatchIntro();
+    connectToMatch();
+  }, 1000);
+}
 
 function connectToMatch(){
   if(ws) ws.close();
@@ -4274,6 +4326,10 @@ document.addEventListener("visibilitychange", () => {
     cancelSearch();
   } else if(friendCreateEl.classList.contains("visible") || friendWaitingEl.classList.contains("visible")){
     cancelFriend();
+  } else if(matchIntroEl.classList.contains("visible")){
+    cancelMatchIntro();
+    friendRole = null;
+    setupEl.classList.remove("hidden");
   } else if(countdownEl.classList.contains("visible")){
     soloRunId++;
     abortSoloCountdown();
@@ -4306,6 +4362,8 @@ function computePresenceState(){
   let activity = "idle";
   if(gameEl.classList.contains("visible")){
     activity = isOnlineMode ? (friendRole ? "friend" : "online") : "solo";
+  } else if(matchIntroEl.classList.contains("visible")){
+    activity = friendRole ? "friend" : "online";
   } else if(countdownEl.classList.contains("visible")){
     activity = ws ? (friendRole ? "friend" : "online") : "solo";
   } else if(
