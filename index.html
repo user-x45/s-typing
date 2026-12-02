@@ -577,8 +577,8 @@
       <div class="news-banner hidden" id="news-banner">
         <button type="button" class="news-close" id="news-close-btn" aria-label="閉じる">×</button>
         <div class="news-title"><i class="fas fa-bullhorn"></i> お知らせ</div>
-        <p class="news-text">新モード「長文」を追加しました。漢字にふりがな付きの文章を、テキストボックスにじっくり入力して練習できます（対戦・ランキングはありません）。</p>
-        <button type="button" class="news-try-btn" id="news-try-btn">長文モードを試す</button>
+        <p class="news-text">アバター機能を追加しました。性別・顔のパーツ・服の色などを自由にカスタマイズできます。対戦の前には、自分と相手のアバターが表示されます。</p>
+        <button type="button" class="news-try-btn" id="news-try-btn">アバターを作る</button>
       </div>
       <div class="mode-tabs">
         <button class="mode-btn active" data-mode="hiragana">ひらがな</button>
@@ -3022,21 +3022,21 @@ function syncUrlHashSilently(){
 document.getElementById("footer-year").textContent = new Date().getFullYear();
 
 (function initNewsBanner(){
-  const NEWS_KEY = "newsLongtextDismissed";
+  const NEWS_KEY = "newsAvatarDismissed";
+  const NEWS_START_JST = "2026-12-02";
   const NEWS_END_JST = "2026-12-07";
   const bannerEl = document.getElementById("news-banner");
   const jstToday = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
   let dismissed = false;
   try{ dismissed = localStorage.getItem(NEWS_KEY) === "1"; }catch(e){}
-  if(jstToday > NEWS_END_JST || dismissed) return;
+  if(jstToday < NEWS_START_JST || jstToday > NEWS_END_JST || dismissed) return;
   bannerEl.classList.remove("hidden");
   document.getElementById("news-close-btn").addEventListener("click", () => {
     bannerEl.classList.add("hidden");
     try{ localStorage.setItem(NEWS_KEY, "1"); }catch(e){}
   });
   document.getElementById("news-try-btn").addEventListener("click", () => {
-    document.querySelector('.mode-btn[data-mode="longtext"]').click();
-    bannerEl.scrollIntoView({ block: "nearest" });
+    openAvatarEditor();
   });
 })();
 
