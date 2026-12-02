@@ -492,6 +492,40 @@
     .news-banner{padding:12px 36px 12px 12px;}
   }
   @media (max-height:600px){#longtext-input{height:84px;padding:8px 12px;}}
+
+  .avatar{display:inline-block;border-radius:50%;overflow:hidden;flex-shrink:0;vertical-align:middle;line-height:0;background:var(--sheet-2);}
+  .avatar svg{display:block;width:100%;height:100%;}
+  .avatar.inline{margin:0 4px 0 2px;}
+  .avatar-edit-btn{position:relative;display:block;width:42px;height:42px;padding:0;border:2px solid var(--rule);border-radius:50%;background:transparent;cursor:pointer;flex-shrink:0;transition:border-color 0.15s ease;}
+  .avatar-edit-btn:hover{border-color:var(--ink);}
+  .avatar-edit-btn .avatar{display:block;}
+  .avatar-edit-badge{position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:8px;display:flex;align-items:center;justify-content:center;}
+  .ranking-item .name{display:flex;align-items:center;gap:7px;min-width:0;}
+  .ranking-item .name-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+  .hud-stat{gap:6px;}
+  .hud-text{overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .input-mode-box.avatar-box{max-width:360px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);padding:0;display:flex;flex-direction:column;text-align:left;overflow:hidden;}
+  .avatar-head{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 18px 12px;border-bottom:1px solid var(--rule);}
+  .avatar-title{font-size:15px;font-weight:700;color:var(--ink);}
+  .avatar-preview .avatar{border:2px solid var(--rule);}
+  .avatar-head-row{display:flex;align-items:center;justify-content:center;gap:16px;}
+  .avatar-presets{display:grid;grid-template-columns:repeat(4,auto);gap:4px;}
+  .avatar-preset-btn{padding:2px;border:2px solid transparent;border-radius:50%;background:none;cursor:pointer;line-height:0;}
+  .avatar-preset-btn.active{border-color:var(--accent);}
+  .avatar-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 18px 10px;}
+  .avatar-group{padding:10px 0 4px;}
+  .avatar-group-label{margin-bottom:6px;font-size:12px;font-weight:700;color:var(--ink-soft);}
+  .avatar-opts{display:flex;flex-wrap:wrap;gap:6px;}
+  .avatar-opt{padding:6px 10px;border:1px solid var(--rule);border-radius:4px;background:transparent;color:var(--ink-soft);font-size:12px;font-weight:700;cursor:pointer;}
+  .avatar-opt.active{border-color:var(--accent);background:var(--sheet-2);color:var(--accent);}
+  .avatar-swatch{width:28px;height:28px;padding:0;border:2px solid var(--rule);border-radius:50%;cursor:pointer;}
+  .avatar-swatch.active{border-color:var(--ink);box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--accent);}
+  .avatar-status{padding:0 18px;}
+  .avatar-status.name-input-status{margin:6px 0 0;text-align:center;}
+  .avatar-foot{display:flex;gap:8px;padding:12px 18px 16px;border-top:1px solid var(--rule);}
+  .avatar-foot button{flex:1;justify-content:center;padding-left:8px;padding-right:8px;}
+  .avatar-foot .name-input-btn{padding:10px 8px;}
+  .is-touch .avatar-opt{min-height:36px;}
 </style>
 </head>
 <body>
@@ -516,6 +550,7 @@
     <button class="menu-toggle-btn" id="menu-toggle-btn" aria-label="メニュー"><i class="fas fa-bars"></i> メニュー</button>
     <div class="menu-auth hidden" id="menu-auth-panel">
       <div class="menu-auth-row">
+        <button class="avatar-edit-btn" id="edit-avatar-btn" aria-label="アバターを変更"><span id="current-avatar-holder"></span><span class="avatar-edit-badge"><i class="fas fa-pen"></i></span></button>
         <span class="player-name-label" id="current-player-label"></span>
         <button class="edit-name-btn" id="edit-name-btn" aria-label="名前を変更"><i class="fas fa-pen"></i></button>
       </div>
@@ -814,6 +849,25 @@
   </div>
 </div>
 
+<div class="input-mode-overlay" id="avatar-overlay">
+  <div class="input-mode-box avatar-box">
+    <div class="avatar-head">
+      <div class="avatar-title">アバターを編集</div>
+      <div class="avatar-head-row">
+        <div class="avatar-preview" id="avatar-preview"></div>
+        <div class="avatar-presets" id="avatar-presets"></div>
+      </div>
+    </div>
+    <div class="avatar-body" id="avatar-options"></div>
+    <div class="name-input-status avatar-status" id="avatar-status" role="status" aria-live="polite"></div>
+    <div class="avatar-foot">
+      <button class="switch-player-btn" id="avatar-random-btn"><i class="fas fa-dice"></i> ランダム</button>
+      <button class="switch-player-btn" id="avatar-cancel-btn">キャンセル</button>
+      <button class="name-input-btn" id="avatar-save-btn">保存</button>
+    </div>
+  </div>
+</div>
+
 <div class="input-mode-overlay" id="input-mode-overlay">
   <div class="input-mode-box">
     <div class="input-mode-modal-title">入力モードを選択</div>
@@ -896,6 +950,183 @@ let nameInputBusy = false;
 function normalizePlayerName(raw){
   const trimmed = (raw || "").trim().slice(0, 6);
   return trimmed.length === 0 ? "GUEST" : trimmed;
+}
+
+const AVATAR_LIMITS = [3, 6, 8, 8, 6, 4, 6, 3, 10, 4, 6];
+const AVATAR_SKINS = ["#fde3d2", "#f8d0b0", "#ebb78f", "#d39a6c", "#a96d43", "#7a4b2d"];
+const AVATAR_HAIR_COLORS = ["#2a2022", "#5a3a28", "#8a5a32", "#c58b3a", "#e8c76a", "#c8483a", "#4c6fb5", "#b8b8c4"];
+const AVATAR_OUTFIT_COLORS = ["#e0563f", "#f2a33a", "#4caf6a", "#2fa5c4", "#4468d0", "#8a5cd0", "#e06a9a", "#3a3f4a", "#f4f1ea", "#8a8f98"];
+const AVATAR_BG_COLORS = ["#dfe9f5", "#f7e1de", "#e1f0e3", "#f6efd8", "#ebe1f5", "#e3e6ea"];
+const AVATAR_PARTS = [
+  { label: "性別", options: ["女性", "男性", "指定なし"] },
+  { label: "肌の色", colors: AVATAR_SKINS },
+  { label: "髪型", options: ["ショート", "ボブ", "ロング", "ツインテール", "ポニーテール", "つんつん", "七三分け", "ぼうず"] },
+  { label: "髪の色", colors: AVATAR_HAIR_COLORS },
+  { label: "目", options: ["まる", "ほそめ", "つりめ", "たれめ", "にっこり", "きらきら"] },
+  { label: "まゆ", options: ["ふつう", "ふとめ", "あがり", "さがり"] },
+  { label: "口", options: ["にっこり", "えがお", "まじめ", "ちいさめ", "おどろき", "ぺろり"] },
+  { label: "服", options: ["Tシャツ", "えり付き", "パーカー"] },
+  { label: "服の色", colors: AVATAR_OUTFIT_COLORS },
+  { label: "小物", options: ["なし", "めがね", "ヘッドホン", "ほっぺ"] },
+  { label: "背景", colors: AVATAR_BG_COLORS }
+];
+const DEFAULT_AVATARS = [
+  [0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+  [1, 2, 5, 0, 0, 1, 1, 1, 4, 0, 1],
+  [0, 0, 3, 3, 5, 0, 5, 0, 6, 3, 2],
+  [1, 3, 6, 1, 2, 2, 2, 2, 7, 1, 3],
+  [2, 1, 4, 5, 3, 3, 3, 0, 2, 2, 4],
+  [0, 4, 2, 6, 4, 0, 4, 1, 3, 0, 5],
+  [1, 5, 7, 0, 1, 1, 0, 2, 1, 2, 0],
+  [2, 2, 1, 4, 5, 3, 5, 0, 5, 0, 3]
+];
+
+function parseAvatar(value){
+  let list = null;
+  if(Array.isArray(value)) list = value;
+  else if(typeof value === "string" && value.length <= 40) list = value.split(".");
+  if(!list || list.length !== AVATAR_LIMITS.length) return null;
+  const out = [];
+  for(let i = 0; i < list.length; i++){
+    const text = String(list[i]);
+    if(!/^\d{1,2}$/.test(text)) return null;
+    const n = Number(text);
+    if(n >= AVATAR_LIMITS[i]) return null;
+    out.push(n);
+  }
+  return out;
+}
+
+function avatarToString(list){
+  return list.join(".");
+}
+
+function randomAvatarList(){
+  return AVATAR_LIMITS.map(limit => Math.floor(Math.random() * limit));
+}
+
+function shadeColor(hex, amount){
+  const n = parseInt(hex.slice(1), 16);
+  const adjust = (v) => Math.max(0, Math.min(255, Math.round(amount < 0 ? v * (1 + amount) : v + (255 - v) * amount)));
+  const r = adjust((n >> 16) & 255);
+  const g = adjust((n >> 8) & 255);
+  const b = adjust(n & 255);
+  return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
+}
+
+function avatarSvg(value){
+  const c = parseAvatar(value) || DEFAULT_AVATARS[0];
+  const gender = c[0];
+  const skin = AVATAR_SKINS[c[1]];
+  const hairStyle = c[2];
+  const hair = AVATAR_HAIR_COLORS[c[3]];
+  const eyes = c[4];
+  const brows = c[5];
+  const mouth = c[6];
+  const outfitStyle = c[7];
+  const outfit = AVATAR_OUTFIT_COLORS[c[8]];
+  const accessory = c[9];
+  const bg = AVATAR_BG_COLORS[c[10]];
+  const ink = "#2b2a2e";
+  const skinShade = shadeColor(skin, -0.14);
+  const browColor = shadeColor(hair, -0.3);
+  const faceRx = gender === 1 ? 14 : gender === 0 ? 13 : 13.5;
+  const halfBody = gender === 1 ? 27 : gender === 0 ? 21 : 24;
+  const browWidth = gender === 1 ? 2.1 : 1.5;
+  const lx = 26.5;
+  const rx = 37.5;
+  const ey = 33;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="${bg}"/>`;
+
+  if(hairStyle === 1){
+    s += `<path d="M16.5 32C14 13 25 8 32 8s18 5 15.5 24l1.5 11c0 3-3 4-5 3H20c-2 1-5 0-5-3z" fill="${hair}"/>`;
+  } else if(hairStyle === 2){
+    s += `<path d="M16 32C13.5 12 25 7.5 32 7.5s18.5 4.5 16 24.5l2 25c0 3-4 4-6 2H20c-2 2-6 1-6-2z" fill="${hair}"/>`;
+  } else if(hairStyle === 3){
+    s += `<ellipse cx="11.5" cy="41" rx="5.5" ry="11" transform="rotate(10 11.5 41)" fill="${hair}"/><ellipse cx="52.5" cy="41" rx="5.5" ry="11" transform="rotate(-10 52.5 41)" fill="${hair}"/>`;
+  } else if(hairStyle === 4){
+    s += `<path d="M44 20c15-3 17 15 11 28-1-8-4-14-11-17z" fill="${hair}"/>`;
+  }
+
+  s += `<rect x="27.5" y="40" width="9" height="12" fill="${skinShade}"/>`;
+  s += `<path d="M${32 - halfBody} 64C${32 - halfBody} 55 ${32 - halfBody + 8} 48.5 32 48.5S${32 + halfBody} 55 ${32 + halfBody} 64z" fill="${outfit}"/>`;
+
+  if(outfitStyle === 0){
+    s += `<path d="M25.5 48.7Q32 56 38.5 48.7z" fill="${skinShade}"/>`;
+  } else if(outfitStyle === 1){
+    s += `<path d="M27 48.7L32 56l5-7.3z" fill="${skinShade}"/><path d="M23.5 48L31 57.5l-3.5-9.5zM40.5 48L33 57.5l3.5-9.5z" fill="#fff" stroke="${shadeColor(outfit, -0.25)}" stroke-width=".6" stroke-linejoin="round"/>`;
+  } else {
+    s += `<path d="M26 48.7Q32 54 38 48.7z" fill="${skinShade}"/><path d="M21.5 49Q32 61 42.5 49" fill="none" stroke="${shadeColor(outfit, -0.22)}" stroke-width="3.6" stroke-linecap="round"/><path d="M29 55.5v5M35 55.5v5" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>`;
+  }
+
+  s += `<circle cx="18.8" cy="33.5" r="2.7" fill="${skin}"/><circle cx="45.2" cy="33.5" r="2.7" fill="${skin}"/>`;
+  s += `<ellipse cx="32" cy="32.5" rx="${faceRx}" ry="14.5" fill="${skin}"/>`;
+
+  if(hairStyle === 5){
+    s += `<path d="M17 32L15 19.5l6.5 2.5L22 11l6.5 5.5L32 8l3.5 8.5L42 11l.5 11 6.5-2.5L47 32c-1.5-5-4.5-8-9-9-3 1.5-9 1.5-12 0-4.5 1-7.5 4-9 9z" fill="${hair}"/>`;
+  } else if(hairStyle === 6){
+    s += `<path d="M17 32C14 14 26 9 33 9c9 0 17 6 14.5 23-1-5-2.5-9-5.5-11-6 2-13 .5-19 3.5-3 1.5-5 4.5-6 7.5z" fill="${hair}"/><path d="M33 9.5c-3 3-6 7-9 11" stroke="${shadeColor(hair, -0.25)}" stroke-width=".8" fill="none" stroke-linecap="round"/>`;
+  } else if(hairStyle === 7){
+    s += `<path d="M18 28C17.5 18 24 13 32 13s14.5 5 14 15c-2.5-4.5-7.5-7.5-14-7.5S20.5 23.5 18 28z" fill="${hair}" opacity=".9"/>`;
+  } else {
+    s += `<path d="M17 32.5C14.5 14 25.5 9 32 9s17.5 5 15 23.5c-1.5-5-4-8.5-8.5-10-3.5 2-9.5 2-13.5 0-3.5 1.5-6.5 4.5-8 10z" fill="${hair}"/>`;
+    if(hairStyle === 3){
+      s += `<circle cx="14.5" cy="30" r="2.2" fill="${outfit}"/><circle cx="49.5" cy="30" r="2.2" fill="${outfit}"/>`;
+    }
+    if(hairStyle === 4){
+      s += `<circle cx="45" cy="23.5" r="2.2" fill="${outfit}"/>`;
+    }
+  }
+
+  const lash = gender === 0 ? `<path d="M23.8 31.8l-1.6-1.3M40.2 31.8l1.6-1.3" stroke="${ink}" stroke-width="1.1" stroke-linecap="round"/>` : "";
+  if(eyes === 0){
+    s += `<circle cx="${lx}" cy="${ey}" r="1.9" fill="${ink}"/><circle cx="${rx}" cy="${ey}" r="1.9" fill="${ink}"/><circle cx="${lx + .6}" cy="${ey - .7}" r=".6" fill="#fff"/><circle cx="${rx + .6}" cy="${ey - .7}" r=".6" fill="#fff"/>${lash}`;
+  } else if(eyes === 1){
+    s += `<ellipse cx="${lx}" cy="${ey}" rx="2.1" ry="1.1" fill="${ink}"/><ellipse cx="${rx}" cy="${ey}" rx="2.1" ry="1.1" fill="${ink}"/>${lash}`;
+  } else if(eyes === 2){
+    s += `<ellipse cx="${lx}" cy="${ey}" rx="2.3" ry="1.6" transform="rotate(-14 ${lx} ${ey})" fill="${ink}"/><ellipse cx="${rx}" cy="${ey}" rx="2.3" ry="1.6" transform="rotate(14 ${rx} ${ey})" fill="${ink}"/>${lash}`;
+  } else if(eyes === 3){
+    s += `<ellipse cx="${lx}" cy="${ey}" rx="2.3" ry="1.6" transform="rotate(14 ${lx} ${ey})" fill="${ink}"/><ellipse cx="${rx}" cy="${ey}" rx="2.3" ry="1.6" transform="rotate(-14 ${rx} ${ey})" fill="${ink}"/>${lash}`;
+  } else if(eyes === 4){
+    s += `<path d="M24.3 34.3Q26.5 31 28.7 34.3M35.3 34.3Q37.5 31 39.7 34.3" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round"/>`;
+  } else {
+    s += `<circle cx="${lx}" cy="${ey}" r="2.7" fill="${ink}"/><circle cx="${rx}" cy="${ey}" r="2.7" fill="${ink}"/><circle cx="${lx + .9}" cy="${ey - 1}" r="1" fill="#fff"/><circle cx="${rx + .9}" cy="${ey - 1}" r="1" fill="#fff"/><circle cx="${lx - .8}" cy="${ey + 1}" r=".5" fill="#fff"/><circle cx="${rx - .8}" cy="${ey + 1}" r=".5" fill="#fff"/>${lash}`;
+  }
+
+  let browPath = "M23.5 28.8Q26.5 27 29.5 28.8M34.5 28.8Q37.5 27 40.5 28.8";
+  let browW = browWidth;
+  if(brows === 1) browW = browWidth + 1;
+  else if(brows === 2) browPath = "M23.5 27.2L29.5 29M34.5 29L40.5 27.2";
+  else if(brows === 3) browPath = "M23.5 29.2L29.5 27.5M34.5 27.5L40.5 29.2";
+  s += `<path d="${browPath}" fill="none" stroke="${browColor}" stroke-width="${browW}" stroke-linecap="round"/>`;
+
+  if(mouth === 0){
+    s += `<path d="M28.5 39.5Q32 43.5 35.5 39.5" fill="none" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/>`;
+  } else if(mouth === 1){
+    s += `<path d="M28 39Q32 40.2 36 39Q35 44.8 32 44.8T28 39z" fill="#8a2b2b"/><path d="M30 43.2Q32 41.8 34 43.2Q32 44.6 30 43.2z" fill="#e8737d"/>`;
+  } else if(mouth === 2){
+    s += `<path d="M29.5 41.2h5" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/>`;
+  } else if(mouth === 3){
+    s += `<path d="M30 40.5Q32 42.4 34 40.5" fill="none" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/>`;
+  } else if(mouth === 4){
+    s += `<ellipse cx="32" cy="41.5" rx="2" ry="2.6" fill="#8a2b2b"/>`;
+  } else {
+    s += `<path d="M28.5 39.5Q32 43 35.5 39.5" fill="none" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/><path d="M31 42Q31 45.8 33.6 44.9Q34.2 43.2 33.8 41.8z" fill="#e8737d"/>`;
+  }
+
+  if(accessory === 1){
+    s += `<g fill="rgba(255,255,255,.28)" stroke="${ink}" stroke-width="1.1"><circle cx="${lx}" cy="${ey}" r="4.3"/><circle cx="${rx}" cy="${ey}" r="4.3"/></g><path d="M30.8 32.5Q32 31.6 33.2 32.5M22.2 32.5L19.5 31.5M41.8 32.5L44.5 31.5" fill="none" stroke="${ink}" stroke-width="1.1" stroke-linecap="round"/>`;
+  } else if(accessory === 2){
+    s += `<path d="M16.5 32C15 7.5 49 7.5 47.5 32" fill="none" stroke="#3a3f4a" stroke-width="2.4" stroke-linecap="round"/><rect x="13" y="29.5" width="5.5" height="10" rx="2.6" fill="#3a3f4a"/><rect x="45.5" y="29.5" width="5.5" height="10" rx="2.6" fill="#3a3f4a"/><rect x="14.3" y="31" width="2" height="7" rx="1" fill="${outfit}"/><rect x="47.7" y="31" width="2" height="7" rx="1" fill="${outfit}"/>`;
+  } else if(accessory === 3){
+    s += `<ellipse cx="22.2" cy="38.2" rx="2.8" ry="1.7" fill="#ff7a8a" opacity=".5"/><ellipse cx="41.8" cy="38.2" rx="2.8" ry="1.7" fill="#ff7a8a" opacity=".5"/>`;
+  }
+
+  return s + "</svg>";
+}
+
+function avatarHtml(value, size, extraClass){
+  return `<span class="avatar${extraClass ? ` ${extraClass}` : ""}" style="width:${size}px;height:${size}px">${avatarSvg(value)}</span>`;
 }
 
 function setNameInputStatus(text, isError){
@@ -1077,6 +1308,7 @@ const FACEBOOK_APP_ID = "1102163979219229";
 const GITHUB_CLIENT_ID = "Ov23lir193cZSwg32bcj";
 const SESSION_TOKEN_KEY = "sessionToken";
 const GUEST_NAME_KEY = "guestPlayerName";
+const GUEST_AVATAR_KEY = "guestAvatar";
 const GUEST_INPUT_MODE_KEY = "guestInputMode";
 const SHOW_ROMAJI_KEY = "showRomaji";
 const SHOW_HIRAGANA_KEY = "showHiragana";
@@ -1096,6 +1328,16 @@ const githubLoginBtnEl = document.getElementById("github-login-btn");
 const loginSelectOverlayEl = document.getElementById("login-select-overlay");
 const loginSelectCloseBtnEl = document.getElementById("login-select-close-btn");
 const editNameBtnEl = document.getElementById("edit-name-btn");
+const currentAvatarHolderEl = document.getElementById("current-avatar-holder");
+const editAvatarBtnEl = document.getElementById("edit-avatar-btn");
+const avatarOverlayEl = document.getElementById("avatar-overlay");
+const avatarPreviewEl = document.getElementById("avatar-preview");
+const avatarPresetsEl = document.getElementById("avatar-presets");
+const avatarOptionsEl = document.getElementById("avatar-options");
+const avatarStatusEl = document.getElementById("avatar-status");
+const avatarRandomBtnEl = document.getElementById("avatar-random-btn");
+const avatarCancelBtnEl = document.getElementById("avatar-cancel-btn");
+const avatarSaveBtnEl = document.getElementById("avatar-save-btn");
 const menuToggleBtnEl = document.getElementById("menu-toggle-btn");
 const menuAuthPanelEl = document.getElementById("menu-auth-panel");
 const shareCopyBtnEl = document.getElementById("footer-share-copy-btn");
@@ -1184,7 +1426,113 @@ editNameBtnEl.addEventListener("click", () => {
   }, prefill);
 });
 
+let avatarDraft = null;
+let avatarBusy = false;
+
+function buildAvatarEditor(){
+  avatarPresetsEl.innerHTML = DEFAULT_AVATARS.map((preset, i) => `<button type="button" class="avatar-preset-btn" data-preset="${i}" aria-label="デフォルト${i + 1}">${avatarHtml(preset, 34)}</button>`).join("");
+  avatarOptionsEl.innerHTML = AVATAR_PARTS.map((part, partIndex) => {
+    const items = part.colors
+      ? part.colors.map((color, i) => `<button type="button" class="avatar-swatch" data-part="${partIndex}" data-val="${i}" style="background:${color}" aria-label="${part.label}${i + 1}"></button>`).join("")
+      : part.options.map((label, i) => `<button type="button" class="avatar-opt" data-part="${partIndex}" data-val="${i}">${label}</button>`).join("");
+    return `<div class="avatar-group"><div class="avatar-group-label">${part.label}</div><div class="avatar-opts">${items}</div></div>`;
+  }).join("");
+}
+
+function syncAvatarEditor(){
+  avatarPreviewEl.innerHTML = avatarHtml(avatarDraft, 80);
+  const draftText = avatarToString(avatarDraft);
+  avatarPresetsEl.querySelectorAll(".avatar-preset-btn").forEach(btn => {
+    btn.classList.toggle("active", avatarToString(DEFAULT_AVATARS[Number(btn.dataset.preset)]) === draftText);
+  });
+  avatarOptionsEl.querySelectorAll("[data-part]").forEach(btn => {
+    btn.classList.toggle("active", avatarDraft[Number(btn.dataset.part)] === Number(btn.dataset.val));
+  });
+}
+
+function setAvatarStatus(text, isError){
+  avatarStatusEl.textContent = text || "";
+  avatarStatusEl.classList.toggle("error", !!isError);
+}
+
+function setAvatarBusy(busy){
+  avatarBusy = busy;
+  avatarSaveBtnEl.disabled = busy;
+  avatarRandomBtnEl.disabled = busy;
+  avatarCancelBtnEl.disabled = busy;
+}
+
+function openAvatarEditor(){
+  if(!avatarOptionsEl.firstChild) buildAvatarEditor();
+  avatarDraft = parseAvatar(currentPlayerAvatar) || DEFAULT_AVATARS[0].slice();
+  setAvatarStatus("", false);
+  setAvatarBusy(false);
+  syncAvatarEditor();
+  avatarOptionsEl.scrollTop = 0;
+  avatarOverlayEl.classList.add("visible");
+}
+
+function closeAvatarEditor(){
+  if(avatarBusy) return;
+  avatarOverlayEl.classList.remove("visible");
+}
+
+async function saveAvatarDraft(){
+  if(avatarBusy || !avatarDraft) return;
+  const text = avatarToString(avatarDraft);
+  const isLoggedIn = !logoutBtnEl.classList.contains("hidden");
+  setAvatarBusy(true);
+  setAvatarStatus("保存中...", false);
+  if(isLoggedIn){
+    let ok = false;
+    try{
+      ok = await postAvatarToServer(getSessionToken(), text);
+    }catch(e){
+      ok = false;
+    }
+    if(!ok){
+      setAvatarBusy(false);
+      setAvatarStatus("保存に失敗しました", true);
+      return;
+    }
+  } else {
+    localStorage.setItem(GUEST_AVATAR_KEY, text);
+  }
+  currentPlayerAvatar = text;
+  updatePlayerNameLabel();
+  setAvatarBusy(false);
+  setAvatarStatus("", false);
+  closeAvatarEditor();
+}
+
+editAvatarBtnEl.addEventListener("click", openAvatarEditor);
+avatarCancelBtnEl.addEventListener("click", closeAvatarEditor);
+avatarSaveBtnEl.addEventListener("click", saveAvatarDraft);
+avatarRandomBtnEl.addEventListener("click", () => {
+  avatarDraft = randomAvatarList();
+  setAvatarStatus("", false);
+  syncAvatarEditor();
+});
+avatarPresetsEl.addEventListener("click", (e) => {
+  const btn = e.target.closest(".avatar-preset-btn");
+  if(!btn || !avatarDraft) return;
+  avatarDraft = DEFAULT_AVATARS[Number(btn.dataset.preset)].slice();
+  setAvatarStatus("", false);
+  syncAvatarEditor();
+});
+avatarOptionsEl.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-part]");
+  if(!btn || !avatarDraft) return;
+  avatarDraft[Number(btn.dataset.part)] = Number(btn.dataset.val);
+  setAvatarStatus("", false);
+  syncAvatarEditor();
+});
+avatarOverlayEl.addEventListener("click", (e) => {
+  if(e.target === avatarOverlayEl) closeAvatarEditor();
+});
+
 let currentPlayerName = null;
+let currentPlayerAvatar = avatarToString(DEFAULT_AVATARS[0]);
 let serverHighScores = null;
 
 function getPlayerName(){
@@ -1205,6 +1553,26 @@ function clearSessionToken(){
 
 function updatePlayerNameLabel(){
   currentPlayerLabelEl.textContent = currentPlayerName ? currentPlayerName : "";
+  currentAvatarHolderEl.innerHTML = avatarHtml(currentPlayerAvatar, 38);
+}
+
+function getPlayerAvatar(){
+  return currentPlayerAvatar;
+}
+
+function loadGuestAvatar(){
+  const stored = localStorage.getItem(GUEST_AVATAR_KEY);
+  return parseAvatar(stored) ? stored : null;
+}
+
+async function postAvatarToServer(token, avatar){
+  const res = await fetch(`${RANKING_API_URL}/auth`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "setAvatar", token, avatar })
+  });
+  const data = await res.json();
+  return data && data.ok === true;
 }
 
 async function loadServerHighScores(token){
@@ -1221,8 +1589,15 @@ async function loadServerHighScores(token){
   }
 }
 
-async function showLoggedInUi(name, token, inputModeFromAccount, displaySettingsFromAccount){
+async function showLoggedInUi(name, token, inputModeFromAccount, displaySettingsFromAccount, avatarFromAccount){
   currentPlayerName = name;
+  if(parseAvatar(avatarFromAccount)){
+    currentPlayerAvatar = avatarFromAccount;
+  } else {
+    const guestAvatar = loadGuestAvatar();
+    currentPlayerAvatar = guestAvatar || avatarToString(DEFAULT_AVATARS[0]);
+    if(guestAvatar) postAvatarToServer(token, guestAvatar).catch(() => {});
+  }
   await loadServerHighScores(token);
   updatePlayerNameLabel();
   updateSetupHighScore();
@@ -1234,6 +1609,7 @@ async function showLoggedInUi(name, token, inputModeFromAccount, displaySettings
 
 function showLoggedOutUi(){
   currentPlayerName = localStorage.getItem(GUEST_NAME_KEY) || "GUEST";
+  currentPlayerAvatar = loadGuestAvatar() || avatarToString(DEFAULT_AVATARS[0]);
   serverHighScores = null;
   updatePlayerNameLabel();
   updateSetupHighScore();
@@ -1257,7 +1633,7 @@ async function verifySession(){
     });
     const data = await res.json();
     if(data.valid){
-      await showLoggedInUi(data.name, token, data.inputMode, data.displaySettings);
+      await showLoggedInUi(data.name, token, data.inputMode, data.displaySettings, data.avatar);
     } else {
       clearSessionToken();
       showLoggedOutUi();
@@ -1305,13 +1681,13 @@ async function handleLoginResponse(loginBody){
         ok: true,
         after: async () => {
           setSessionToken(regData.token);
-          await showLoggedInUi(regData.name, regData.token, regData.inputMode, regData.displaySettings);
+          await showLoggedInUi(regData.name, regData.token, regData.inputMode, regData.displaySettings, regData.avatar);
         }
       };
     }, "");
   } else {
     setSessionToken(data.token);
-    await showLoggedInUi(data.name, data.token, data.inputMode, data.displaySettings);
+    await showLoggedInUi(data.name, data.token, data.inputMode, data.displaySettings, data.avatar);
   }
 }
 
@@ -2230,7 +2606,8 @@ function renderRanking(scores){
     const rank = i + 1;
     const entryScore = typeof s === "object" && s !== null ? s.score : s;
     const entryName = typeof s === "object" && s !== null && s.name ? s.name : "GUEST";
-    return `<li class="ranking-item${rank <= 3 ? " top3" : ""}"><span class="rank">${rank}位</span><span class="name">${escapeHtml(entryName)}</span><span class="score">${entryScore}</span></li>`;
+    const entryAvatar = typeof s === "object" && s !== null && parseAvatar(s.avatar) ? s.avatar : DEFAULT_AVATARS[0];
+    return `<li class="ranking-item${rank <= 3 ? " top3" : ""}"><span class="rank">${rank}位</span><span class="name">${avatarHtml(entryAvatar, 22)}<span class="name-text">${escapeHtml(entryName)}</span></span><span class="score">${entryScore}</span></li>`;
   }).join("");
   rankingBoxEl.classList.remove("hidden");
 }
@@ -2312,6 +2689,7 @@ async function submitScoreToRanking(score, mode, level, name, stats){
     body: JSON.stringify({
       score,
       name,
+      avatar: getPlayerAvatar(),
       token: getSessionToken(),
       playToken: stats.playToken,
       correct: stats.correct,
@@ -2398,6 +2776,7 @@ let ws = null;
 let matchId = null;
 let myRole = null;
 let opponentName = "";
+let opponentAvatar = "";
 let isOnlineMode = false;
 let onlineWordDeck = [];
 let onlineIndex = 0;
@@ -2812,6 +3191,7 @@ function takeOverForMatch(msg){
   matchId = msg.matchId;
   myRole = msg.role;
   opponentName = msg.opponentName || "GUEST";
+  opponentAvatar = msg.opponentAvatar || "";
   connectToMatch();
 }
 
@@ -2838,7 +3218,8 @@ function startOnlineSearch(){
   searchingEl.classList.add("visible");
   renderSearchStatus();
   const myName = encodeURIComponent(normalizePlayerName(getPlayerName()));
-  const socket = new WebSocket(`${ONLINE_SERVER_URL}/lobby?mode=${search.mode}&level=${search.level}&name=${myName}`);
+  const myAvatar = encodeURIComponent(getPlayerAvatar());
+  const socket = new WebSocket(`${ONLINE_SERVER_URL}/lobby?mode=${search.mode}&level=${search.level}&name=${myName}&avatar=${myAvatar}`);
   lobbyWs = socket;
   socket.onmessage = (event) => {
     if(lobbyWs !== socket) return;
@@ -2919,8 +3300,9 @@ function generateFriendCode(){
 
 function connectFriendRoom(code, role){
   const myName = encodeURIComponent(normalizePlayerName(getPlayerName()));
+  const myAvatar = encodeURIComponent(getPlayerAvatar());
   friendRole = role;
-  friendWs = new WebSocket(`${ONLINE_SERVER_URL}/friend/${code}?role=${role}&mode=${currentMode}&level=${currentLevel}&name=${myName}`);
+  friendWs = new WebSocket(`${ONLINE_SERVER_URL}/friend/${code}?role=${role}&mode=${currentMode}&level=${currentLevel}&name=${myName}&avatar=${myAvatar}`);
   friendWs.onmessage = (event) => {
     const msg = JSON.parse(event.data);
     if(msg.type === "matched"){
@@ -2929,6 +3311,7 @@ function connectFriendRoom(code, role){
       matchId = msg.matchId;
       myRole = msg.role;
       opponentName = msg.opponentName || "GUEST";
+      opponentAvatar = msg.opponentAvatar || "";
       if(msg.mode) currentMode = msg.mode;
       if(msg.level) currentLevel = msg.level;
       friendCreateEl.classList.remove("visible");
@@ -3085,7 +3468,7 @@ async function beginOnlineMatch(){
   const modeLabel = modeLabels[currentMode] || "ひらがな";
   levelLabelEl.textContent = `${modeLabel}・${levelLabels[currentLevel]}（オンライン）`;
   const myDisplayName = normalizePlayerName(getPlayerName()) || "GUEST";
-  scoreLabelEl.textContent = `${myDisplayName} 0 もん`;
+  setHudLabel(scoreLabelEl, getPlayerAvatar(), `${myDisplayName} 0 もん`);
   timeLabelEl.textContent = `残り 100 秒`;
   timeLabelEl.classList.remove("time-warning");
   resetTimerFill();
@@ -3128,7 +3511,11 @@ function resetTimerFill(){
 
 function updateOpponentHud(){
   const displayName = opponentName || "GUEST";
-  opponentScoreLabelEl.textContent = `${displayName} ${opponentScore} もん`;
+  setHudLabel(opponentScoreLabelEl, opponentAvatar, `${displayName} ${opponentScore} もん`);
+}
+
+function setHudLabel(el, avatar, text){
+  el.innerHTML = `${avatarHtml(avatar, 22)}<span class="hud-text">${escapeHtml(text)}</span>`;
 }
 
 function handleOnlineSubmit(typed){
@@ -3144,7 +3531,7 @@ function handleOnlineSubmit(typed){
   onlineIndex++;
   currentWord = onlineWordDeck[onlineIndex % onlineWordDeck.length];
   const myDisplayName = normalizePlayerName(getPlayerName()) || "GUEST";
-  scoreLabelEl.textContent = `${myDisplayName} ${onlineScore} もん`;
+  setHudLabel(scoreLabelEl, getPlayerAvatar(), `${myDisplayName} ${onlineScore} もん`);
   renderWord();
   inputEl.value = "";
   inputEl.classList.remove("shake");
@@ -3182,13 +3569,14 @@ function finishOnlineGame(msg){
   const modeLabel = modeLabels[currentMode] || "ひらがな";
   const myDisplayName = normalizePlayerName(getPlayerName()) || "GUEST";
   const oppDisplayName = opponentName || "GUEST";
-  resultSubEl.textContent = `${modeLabel}・${levelLabels[currentLevel]}（オンライン）/ ${myDisplayName} ${you.score}もん・${oppDisplayName} ${opponent.score}もん`;
+  resultSubEl.innerHTML = `${escapeHtml(`${modeLabel}・${levelLabels[currentLevel]}（オンライン）/`)} ${avatarHtml(getPlayerAvatar(), 18, "inline")}${escapeHtml(`${myDisplayName} ${you.score}もん`)}・${avatarHtml(opponentAvatar, 18, "inline")}${escapeHtml(`${oppDisplayName} ${opponent.score}もん`)}`;
   updateResultShareLinks(`シンプルタイピングのオンライン対戦で${resultLabel}でした！（${you.score}もん せいかい）`);
   statAccuracyEl.textContent = `${accuracy}%`;
   statSpeedEl.textContent = speed;
   statMissEl.textContent = you.miss;
   if(ws){ ws.close(); ws = null; }
   opponentName = "";
+  opponentAvatar = "";
 }
 
 function pickWord(){
