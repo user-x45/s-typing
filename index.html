@@ -557,8 +557,9 @@
   .title-drop{display:none;margin:0 0 18px;padding:14px 16px;background:var(--sheet-2);border:1.5px solid var(--accent);border-radius:8px;text-align:center;animation:popup-in 0.3s ease both;}
   .title-drop.visible{display:block;}
   .title-drop-label{font-size:12px;font-weight:700;color:var(--ink-soft);}
-  .title-drop-name{margin:4px 0 10px;font-family:var(--mincho);font-size:22px;font-weight:700;}
-  .title-drop-btn{padding:7px 22px;background:var(--accent);color:var(--accent-ink);border:none;border-radius:4px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+  .title-drop-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;}
+  .title-drop-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mincho);font-size:18px;font-weight:700;text-align:left;}
+  .title-drop-btn{flex-shrink:0;padding:7px 18px;background:var(--accent);color:var(--accent-ink);border:none;border-radius:4px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
   .title-drop-btn:disabled{background:transparent;color:var(--ink-soft);border:1px solid var(--rule);cursor:default;}
   .result-keymiss{margin:-8px 0 18px;font-size:12px;color:var(--ink-soft);text-align:center;line-height:1.9;}
   .result-keymiss .km-chip{display:inline-block;margin:0 3px;padding:1px 9px;background:var(--sheet-2);border:1px solid var(--rule);border-radius:10px;font-weight:700;color:var(--ink);}
@@ -1001,7 +1002,7 @@
     <div class="input-mode-modal-title">称号</div>
     <div class="title-summary" id="title-summary"></div>
     <div class="title-list" id="title-list"></div>
-    <div class="title-note">称号はプレイが終わったときに、ときどき手に入ります。獲得した称号は、タップで「つける」ものを選べます。称号は必ずどれか1つがついています。</div>
+    <div class="title-note">称号は、プレイを重ねて条件を満たすと自然に手に入ります。どの称号も、続けていれば誰でも獲得できます。獲得した称号は、タップで「つける」ものを選べます。称号は必ずどれか1つがついています。</div>
     <button class="input-mode-close-btn" id="title-close-btn">閉じる</button>
   </div>
 </div>
@@ -1393,94 +1394,93 @@ playRecordsCloseBtnEl.addEventListener("click", () => {
 });
 
 const GUEST_TITLES_KEY = "guestTitles";
-const TITLE_PITY_KEY = "titlePity";
 const GUEST_KEY_STATS_KEY = "guestKeyStats";
-const TITLE_DROP_RATE = 0.3;
-const TITLE_PITY_LIMIT = 6;
 const TITLE_MIN_CHARS = 30;
 
 const TITLE_RARITY = {
-  1: { label: "コモン", stars: "★", weight: 50 },
-  2: { label: "アンコモン", stars: "★★", weight: 30 },
-  3: { label: "レア", stars: "★★★", weight: 15 },
-  4: { label: "レジェンド", stars: "★★★★", weight: 5 }
+  1: { label: "かんたん", stars: "★" },
+  2: { label: "ふつう", stars: "★★" },
+  3: { label: "むずかしい", stars: "★★★" },
+  4: { label: "超むずかしい", stars: "★★★★" }
 };
 
 const TITLES = [
   ["かけだしタイパー", 1],
-  ["キーボード初心者", 1],
-  ["指ならし中", 1],
-  ["ゆっくり派", 1, { maxSpeed: 150 }],
-  ["コツコツ練習生", 1],
-  ["今日もタイピング", 1],
-  ["ホームポジション探検家", 1],
-  ["お茶のおとも", 1],
-  ["まずは一歩", 1],
-  ["もぐもぐタイパー", 1],
-  ["ひらがな見習い", 1, { mode: "hiragana" }],
-  ["カタカナ見習い", 1, { mode: "katakana" }],
-  ["文章読みの卵", 1, { mode: "sentence" }],
-  ["長文ことはじめ", 1, { mode: "longtext" }],
-  ["キー探検隊", 1],
-  ["のんびりタイパー", 1, { maxSpeed: 200 }],
-  ["好奇心旺盛", 1],
-  ["練習は裏切らない", 1],
-  ["指先ウォーミングアップ", 1],
-  ["今日の一本", 1],
-  ["ひらがなマスター候補", 2, { mode: "hiragana", minAcc: 90 }],
-  ["カタカナ職人", 2, { mode: "katakana", minAcc: 90 }],
-  ["文章スイスイ", 2, { mode: "sentence", minAcc: 90 }],
-  ["長文ランナー", 2, { mode: "longtext", minAcc: 90 }],
-  ["ミスなんて気にしない", 2, { minMiss: 10 }],
-  ["夜ふかしタイパー", 2, { hours: [22, 23, 0, 1, 2, 3] }],
-  ["早起きタイパー", 2, { hours: [4, 5, 6, 7] }],
-  ["休日のタイパー", 2, { weekend: true }],
-  ["ランチタイムの指さばき", 2, { hours: [11, 12, 13] }],
-  ["安定のリズム", 2, { minAcc: 85 }],
-  ["打鍵のリズマー", 2, { minSpeed: 200 }],
-  ["ミス少なめ", 2, { maxMiss: 3 }],
-  ["三日坊主卒業", 2, { minPlays: 10 }],
-  ["初級の達人", 2, { level: "beginner", minAcc: 95 }],
-  ["春のそよ風タイパー", 2, { months: [3, 4, 5] }],
-  ["夏のスピードスター", 2, { months: [6, 7, 8] }],
-  ["秋の実りタイパー", 2, { months: [9, 10, 11] }],
-  ["こたつタイパー", 2, { months: [12, 1, 2] }],
-  ["ミスの先に光あり", 2, { minMiss: 5, minAcc: 80 }],
-  ["正確無比", 3, { minAcc: 98 }],
-  ["ノーミスの使い手", 3, { maxMiss: 0 }],
-  ["疾風の指先", 3, { minSpeed: 300 }],
-  ["音速タイパー", 3, { minSpeed: 400 }],
-  ["上級者の風格", 3, { level: "advanced", minAcc: 90 }],
-  ["中級突破", 3, { level: "intermediate", minAcc: 92 }],
-  ["長文の旅人", 3, { mode: "longtext", minSpeed: 150 }],
-  ["言の葉の使い手", 3, { mode: "longtext", minAcc: 100 }],
-  ["百戦錬磨", 3, { minPlays: 50 }],
-  ["ひらがなの覇者", 3, { mode: "hiragana", level: "advanced", minAcc: 95 }],
-  ["カタカナの覇者", 3, { mode: "katakana", level: "advanced", minAcc: 95 }],
-  ["文章の覇者", 3, { mode: "sentence", level: "advanced", minAcc: 95 }],
-  ["真夜中の達人", 3, { hours: [0, 1, 2, 3], minAcc: 95 }],
-  ["朝活タイパー", 3, { hours: [5, 6, 7, 8], minAcc: 95 }],
-  ["打鍵音の芸術家", 3, { minSpeed: 250, minAcc: 95 }],
-  ["年越しタイパー", 3, { dates: ["12-31", "01-01"] }],
-  ["一文字入魂", 3, { maxMiss: 1, minSpeed: 200 }],
-  ["神速のキーボードウォーカー", 4, { minSpeed: 500 }],
-  ["完全無欠", 4, { minAcc: 100, minSpeed: 250 }],
-  ["千本ノック", 4, { minPlays: 100 }],
-  ["タイピングの求道者", 4, { minPlays: 200 }],
-  ["文豪の指", 4, { mode: "longtext", level: "advanced", minAcc: 98, minSpeed: 200 }],
-  ["キーボードの申し子", 4, { minSpeed: 350, minAcc: 97 }],
-  ["伝説のタイパー", 4, { minPlays: 100, minSpeed: 300, minAcc: 99 }],
-  ["指が勝手に動く", 4, { minAcc: 99, minSpeed: 300, maxMiss: 1 }]
-].map((t, id) => ({ id, name: t[0], r: t[1], cond: t[2] || null }));
+  ["キーボード初心者", 1, [["plays", 1]]],
+  ["指ならし中", 1, [["plays", 3]]],
+  ["コツコツ練習生", 1, [["plays", 5]]],
+  ["今日もタイピング", 1, [["days", 2]]],
+  ["ひらがな見習い", 1, [["m_hiragana", 1]]],
+  ["カタカナ見習い", 1, [["m_katakana", 1]]],
+  ["文章読みの卵", 1, [["m_sentence", 1]]],
+  ["長文ことはじめ", 1, [["m_longtext", 1]]],
+  ["まずは一歩", 1, [["chars", 100]]],
+  ["指先ウォーミングアップ", 1, [["chars", 500]]],
+  ["キー探検隊", 1, [["chars", 1000]]],
+  ["お茶のおとも", 1, [["tea", 3]]],
+  ["今日の一本", 1, [["evening", 3]]],
+  ["ホームポジション探検家", 1, [["plays", 8]]],
+  ["もぐもぐタイパー", 1, [["plays", 10]]],
+  ["のんびりタイパー", 1, [["weekend", 2]]],
+  ["好奇心旺盛", 1, [["m_hiragana", 1], ["m_katakana", 1], ["m_sentence", 1]]],
+  ["練習は裏切らない", 1, [["days", 3]]],
+  ["初級チャレンジャー", 1, [["l_beginner", 3]]],
+  ["ひらがなマスター候補", 2, [["m_hiragana", 10]]],
+  ["カタカナ職人", 2, [["m_katakana", 10]]],
+  ["文章スイスイ", 2, [["m_sentence", 10]]],
+  ["長文ランナー", 2, [["m_longtext", 5]]],
+  ["ミスなんて気にしない", 2, [["miss5", 5]]],
+  ["夜ふかしタイパー", 2, [["night", 5]]],
+  ["早起きタイパー", 2, [["morning", 5]]],
+  ["休日のタイパー", 2, [["weekend", 8]]],
+  ["ランチタイムの指さばき", 2, [["lunch", 5]]],
+  ["安定のリズム", 2, [["good", 3]]],
+  ["打鍵のリズマー", 2, [["chars", 5000]]],
+  ["ミス少なめ", 2, [["lowmiss", 3]]],
+  ["三日坊主卒業", 2, [["days", 4]]],
+  ["初級の達人", 2, [["l_beginner", 15]]],
+  ["春のそよ風タイパー", 2, [["s_spring", 5]]],
+  ["夏のスピードスター", 2, [["s_summer", 5]]],
+  ["秋の実りタイパー", 2, [["s_autumn", 5]]],
+  ["こたつタイパー", 2, [["s_winter", 5]]],
+  ["ミスの先に光あり", 2, [["bestups", 1]]],
+  ["正確無比", 3, [["great", 10]]],
+  ["ノーミスの使い手", 3, [["perfects", 5]]],
+  ["疾風の指先", 3, [["bestups", 5]]],
+  ["音速タイパー", 3, [["bestups", 15]]],
+  ["上級者の風格", 3, [["l_advanced", 20]]],
+  ["中級突破", 3, [["l_intermediate", 15]]],
+  ["長文の旅人", 3, [["m_longtext", 20]]],
+  ["言の葉の使い手", 3, [["m_longtext", 40]]],
+  ["百戦錬磨", 3, [["plays", 50]]],
+  ["ひらがなの覇者", 3, [["ml_hiragana_advanced", 15]]],
+  ["カタカナの覇者", 3, [["ml_katakana_advanced", 15]]],
+  ["文章の覇者", 3, [["ml_sentence_advanced", 15]]],
+  ["真夜中の達人", 3, [["night", 20]]],
+  ["朝活タイパー", 3, [["morning", 20]]],
+  ["打鍵音の芸術家", 3, [["chars", 30000]]],
+  ["毎日の習慣", 3, [["days", 20]]],
+  ["一文字入魂", 3, [["perfects", 15]]],
+  ["神速のキーボードウォーカー", 4, [["bestups", 40]]],
+  ["完全無欠", 4, [["perfects", 40]]],
+  ["千本ノック", 4, [["plays", 150]]],
+  ["タイピングの求道者", 4, [["plays", 300]]],
+  ["文豪の指", 4, [["m_longtext", 100]]],
+  ["キーボードの申し子", 4, [["chars", 100000]]],
+  ["伝説のタイパー", 4, [["days", 100]]],
+  ["指が勝手に動く", 4, [["great", 100]]]
+].map((t, id) => ({ id, name: t[0], r: t[1], need: t[2] || null }));
 
-let titleState = { owned: [0], selected: 0, plays: 0 };
+let titleState = { owned: [0], selected: 0, counts: {} };
 
 function isLoggedInNow(){
   return !logoutBtnEl.classList.contains("hidden");
 }
 
+const COUNT_KEY_RE = /^[a-z0-9_]{1,40}$/;
+
 function normalizeTitleState(raw){
-  const out = { owned: [0], selected: 0, plays: 0 };
+  const out = { owned: [0], selected: 0, counts: {} };
   if(!raw || typeof raw !== "object") return out;
   const set = new Set([0]);
   if(Array.isArray(raw.owned)){
@@ -1492,7 +1492,14 @@ function normalizeTitleState(raw){
   out.owned = [...set].sort((a, b) => a - b);
   const sel = Number(raw.selected);
   out.selected = Number.isInteger(sel) && set.has(sel) ? sel : 0;
-  out.plays = Math.max(0, Math.round(Number(raw.plays)) || 0);
+  if(raw.counts && typeof raw.counts === "object"){
+    Object.keys(raw.counts).forEach(key => {
+      const v = Math.round(Number(raw.counts[key]));
+      if(COUNT_KEY_RE.test(key) && Number.isFinite(v) && v > 0) out.counts[key] = v;
+    });
+  }
+  const legacyPlays = Math.round(Number(raw.plays));
+  if(!out.counts.plays && Number.isFinite(legacyPlays) && legacyPlays > 0) out.counts.plays = legacyPlays;
   return out;
 }
 
@@ -1510,7 +1517,7 @@ async function persistTitleState(){
       await fetch(`${RANKING_API_URL}/auth`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "syncTitles", token: getSessionToken(), ids: titleState.owned, selected: titleState.selected, plays: titleState.plays })
+        body: JSON.stringify({ action: "syncTitles", token: getSessionToken(), ids: titleState.owned, selected: titleState.selected, counts: titleState.counts })
       });
     }catch(e){}
   }else{
@@ -1556,42 +1563,81 @@ function setTitleTag(el, id){
   el.className = `player-title-tag title-r${t.r}`;
 }
 
-function describeTitleCond(c){
-  if(!c) return "どんなプレイでも出ることがあります";
-  const parts = [];
-  const where = [];
-  if(c.mode) where.push(modeLabels[c.mode]);
-  if(c.level) where.push(levelLabels[c.level]);
-  if(where.length) parts.push(where.join("・"));
-  if(c.minAcc !== undefined) parts.push(`正解率${c.minAcc}%以上`);
-  if(c.minSpeed !== undefined) parts.push(`${c.minSpeed}文字/分以上`);
-  if(c.maxSpeed !== undefined) parts.push(`${c.maxSpeed}文字/分以下`);
-  if(c.maxMiss !== undefined) parts.push(c.maxMiss === 0 ? "ノーミス" : `ミス${c.maxMiss}回以内`);
-  if(c.minMiss !== undefined) parts.push(`ミス${c.minMiss}回以上`);
-  if(c.minPlays !== undefined) parts.push(`${c.minPlays}回プレイ後`);
-  if(c.hours) parts.push(`${c.hours[0]}時〜${(c.hours[c.hours.length - 1] + 1) % 24}時`);
-  if(c.months) parts.push(`${c.months.join("・")}月`);
-  if(c.weekend) parts.push("土日");
-  if(c.dates) parts.push(c.dates.map(d => d.replace(/^0/, "").replace("-0", "/").replace("-", "/")).join("・"));
-  return parts.join(" / ");
+const TITLE_BUCKETS = {
+  night: { label: "夜(22〜4時)", test: h => h >= 22 || h < 4 },
+  morning: { label: "朝(4〜8時)", test: h => h >= 4 && h < 8 },
+  lunch: { label: "昼(11〜14時)", test: h => h >= 11 && h < 14 },
+  tea: { label: "おやつの時間(14〜17時)", test: h => h >= 14 && h < 17 },
+  evening: { label: "夕方(18〜22時)", test: h => h >= 18 && h < 22 }
+};
+const TITLE_SEASONS = { spring: [3, 4, 5], summer: [6, 7, 8], autumn: [9, 10, 11], winter: [12, 1, 2] };
+const TITLE_SEASON_LABELS = { spring: "春(3〜5月)", summer: "夏(6〜8月)", autumn: "秋(9〜11月)", winter: "冬(12〜2月)" };
+
+function describeNeed(key, n){
+  if(key === "plays") return `${n}回プレイ`;
+  if(key === "chars") return `合計${n}文字入力`;
+  if(key === "days") return `${n}日プレイ`;
+  if(key === "perfects") return `ノーミスで${n}回終了`;
+  if(key === "good") return `正解率90%以上で${n}回終了`;
+  if(key === "great") return `正解率95%以上で${n}回終了`;
+  if(key === "lowmiss") return `ミス3回以内で${n}回終了`;
+  if(key === "miss5") return `ミス5回以上で${n}回終了`;
+  if(key === "bestups") return `自己ベスト(速さ)を${n}回更新`;
+  if(key === "weekend") return `土日に${n}回プレイ`;
+  if(TITLE_BUCKETS[key]) return `${TITLE_BUCKETS[key].label}に${n}回プレイ`;
+  if(key.startsWith("s_")) return `${TITLE_SEASON_LABELS[key.slice(2)]}に${n}回プレイ`;
+  if(key.startsWith("m_")) return `${modeLabels[key.slice(2)]}を${n}回プレイ`;
+  if(key.startsWith("l_")) return `${levelLabels[key.slice(2)]}を${n}回プレイ`;
+  if(key.startsWith("ml_")){
+    const [mode, level] = key.slice(3).split("_");
+    return `${modeLabels[mode]}・${levelLabels[level]}を${n}回プレイ`;
+  }
+  return "";
 }
 
-function titleEligible(t, ctx){
-  const c = t.cond;
-  if(!c) return true;
-  if(c.mode && c.mode !== ctx.mode) return false;
-  if(c.level && c.level !== ctx.level) return false;
-  if(c.minAcc !== undefined && !(ctx.accuracy !== null && ctx.accuracy >= c.minAcc)) return false;
-  if(c.minSpeed !== undefined && !(ctx.speed >= c.minSpeed)) return false;
-  if(c.maxSpeed !== undefined && !(ctx.speed <= c.maxSpeed)) return false;
-  if(c.maxMiss !== undefined && !(ctx.miss !== null && ctx.miss <= c.maxMiss)) return false;
-  if(c.minMiss !== undefined && !(ctx.miss !== null && ctx.miss >= c.minMiss)) return false;
-  if(c.minPlays !== undefined && ctx.plays < c.minPlays) return false;
-  if(c.hours && !c.hours.includes(ctx.hour)) return false;
-  if(c.months && !c.months.includes(ctx.month)) return false;
-  if(c.weekend && !ctx.weekend) return false;
-  if(c.dates && !c.dates.includes(ctx.date)) return false;
-  return true;
+function describeTitleNeed(need){
+  if(!need) return "";
+  return need.map(([key, n]) => `${describeNeed(key, n)}（${Math.min(n, titleState.counts[key] || 0)}/${n}）`).join(" / ");
+}
+
+function titleEarned(t){
+  if(!t.need) return false;
+  return t.need.every(([key, n]) => (titleState.counts[key] || 0) >= n);
+}
+
+function bumpTitleCounts(ctx){
+  const c = titleState.counts;
+  const inc = (key, n) => { c[key] = (c[key] || 0) + (n === undefined ? 1 : n); };
+  const now = new Date();
+  const today = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+  inc("plays");
+  inc("chars", ctx.chars);
+  if(today > (c.lastday || 0)){
+    inc("days");
+    c.lastday = today;
+  }
+  inc(`m_${ctx.mode}`);
+  inc(`l_${ctx.level}`);
+  inc(`ml_${ctx.mode}_${ctx.level}`);
+  if(ctx.accuracy !== null){
+    if(ctx.accuracy >= 90) inc("good");
+    if(ctx.accuracy >= 95) inc("great");
+  }
+  if(ctx.miss !== null){
+    if(ctx.miss === 0) inc("perfects");
+    if(ctx.miss <= 3) inc("lowmiss");
+    if(ctx.miss >= 5) inc("miss5");
+  }
+  if(ctx.speed > 0){
+    const bestKey = `bs_${ctx.mode}`;
+    if(c[bestKey] && ctx.speed > c[bestKey]) inc("bestups");
+    if(ctx.speed > (c[bestKey] || 0)) c[bestKey] = ctx.speed;
+  }
+  const hour = now.getHours();
+  Object.keys(TITLE_BUCKETS).forEach(key => { if(TITLE_BUCKETS[key].test(hour)) inc(key); });
+  const month = now.getMonth() + 1;
+  Object.keys(TITLE_SEASONS).forEach(key => { if(TITLE_SEASONS[key].includes(month)) inc(`s_${key}`); });
+  if(now.getDay() === 0 || now.getDay() === 6) inc("weekend");
 }
 
 const titleDropEl = document.getElementById("title-drop");
@@ -1601,9 +1647,9 @@ function hideTitleDrop(){
   titleDropEl.innerHTML = "";
 }
 
-function showTitleDrop(t){
-  const rarity = TITLE_RARITY[t.r];
-  titleDropEl.innerHTML = `<div class="title-drop-label">称号を獲得！ <span class="title-r${t.r}">${rarity.stars} ${rarity.label}</span></div><div class="title-drop-name title-r${t.r}">${escapeHtml(t.name)}</div><button class="title-drop-btn" data-equip="${t.id}">つける</button>`;
+function showTitleDrop(list){
+  const rows = list.map(t => `<div class="title-drop-row"><span class="title-drop-name title-r${t.r}">${escapeHtml(t.name)}</span><button class="title-drop-btn" data-equip="${t.id}">つける</button></div>`).join("");
+  titleDropEl.innerHTML = `<div class="title-drop-label">称号を獲得しました！</div>${rows}`;
   titleDropEl.classList.add("visible");
 }
 
@@ -1611,43 +1657,21 @@ titleDropEl.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-equip]");
   if(!btn || btn.disabled) return;
   equipTitle(Number(btn.dataset.equip));
-  btn.disabled = true;
-  btn.textContent = "つけました";
+  titleDropEl.querySelectorAll("[data-equip]").forEach(el => {
+    el.disabled = el === btn;
+    el.textContent = el === btn ? "つけています" : "つける";
+  });
 });
 
 function rollTitleDrop(ctx){
   hideTitleDrop();
   if(!ctx || ctx.chars < TITLE_MIN_CHARS) return;
-  const now = new Date();
-  const pad = (n) => String(n).padStart(2, "0");
-  titleState.plays++;
-  ctx.plays = titleState.plays;
-  ctx.hour = now.getHours();
-  ctx.month = now.getMonth() + 1;
-  ctx.weekend = now.getDay() === 0 || now.getDay() === 6;
-  ctx.date = `${pad(ctx.month)}-${pad(now.getDate())}`;
+  bumpTitleCounts(ctx);
   const owned = new Set(titleState.owned);
-  const pool = TITLES.filter(t => !owned.has(t.id) && titleEligible(t, ctx));
-  let pity = 0;
-  try{ pity = parseInt(localStorage.getItem(TITLE_PITY_KEY) || "0", 10) || 0; }catch(e){}
-  let dropped = null;
-  if(pool.length > 0){
-    pity++;
-    if(pity >= TITLE_PITY_LIMIT || Math.random() < TITLE_DROP_RATE){
-      const total = pool.reduce((sum, t) => sum + TITLE_RARITY[t.r].weight, 0);
-      let roll = Math.random() * total;
-      dropped = pool[pool.length - 1];
-      for(const t of pool){
-        roll -= TITLE_RARITY[t.r].weight;
-        if(roll < 0){ dropped = t; break; }
-      }
-      pity = 0;
-    }
-  }
-  try{ localStorage.setItem(TITLE_PITY_KEY, String(pity)); }catch(e){}
-  if(dropped) titleState.owned.push(dropped.id);
+  const earned = TITLES.filter(t => !owned.has(t.id) && titleEarned(t));
+  earned.forEach(t => titleState.owned.push(t.id));
   persistTitleState();
-  if(dropped) showTitleDrop(dropped);
+  if(earned.length > 0) showTitleDrop(earned);
 }
 
 function equipTitle(id){
@@ -1676,7 +1700,7 @@ function renderTitleList(){
         const selected = t.id === titleState.selected;
         html += `<button class="title-item owned${selected ? " selected" : ""}" data-title-id="${t.id}"><span class="title-item-name title-r${t.r}">${escapeHtml(t.name)}</span><span class="title-item-state">${selected ? "つけている" : "つける"}</span></button>`;
       }else{
-        html += `<div class="title-item locked"><span class="title-item-name">？？？？？</span><span class="title-item-hint">${escapeHtml(describeTitleCond(t.cond))}</span></div>`;
+        html += `<div class="title-item locked"><span class="title-item-name">？？？？？</span><span class="title-item-hint">${escapeHtml(describeTitleNeed(t.need))}</span></div>`;
       }
     });
   });
