@@ -2238,18 +2238,30 @@ function scrollLongtextToCursor(){
   if(!wordDisplayEl.classList.contains("longtext")) return;
   wordDisplayEl.style.maxHeight = "none";
   wordDisplayEl.style.height = "auto";
+  wordDisplayEl.style.clipPath = "";
+  let spacer = wordDisplayEl.querySelector(".lt-spacer");
+  if(!spacer){
+    spacer = document.createElement("div");
+    spacer.className = "lt-spacer";
+    spacer.setAttribute("aria-hidden", "true");
+    wordDisplayEl.appendChild(spacer);
+  }
+  spacer.style.height = "0px";
   const lines = measureLongtextLines();
   if(lines.length <= 2){
     wordDisplayEl.scrollTop = 0;
     return;
   }
   const pad = 4;
+  const last = lines.length - 1;
   const startOf = (k) => k > 0 ? lines[k - 1].bottom : 0;
+  const needed = (k) => lines[Math.min(k + 1, last)].bottom + pad - startOf(k);
   let maxHeight = 0;
-  for(let k = 0; k + 1 < lines.length; k++){
-    maxHeight = Math.max(maxHeight, lines[k + 1].bottom + pad - startOf(k));
+  for(let k = 0; k <= last; k++){
+    maxHeight = Math.max(maxHeight, needed(k));
   }
   wordDisplayEl.style.height = `${Math.ceil(maxHeight)}px`;
+  spacer.style.height = `${Math.ceil(maxHeight)}px`;
   const chars = wordDisplayEl.querySelectorAll(".char");
   const target = wordDisplayEl.querySelector(".char.current, .char.wrong") || [...wordDisplayEl.querySelectorAll(".char.done")].pop() || chars[0];
   let idx = [...chars].indexOf(target);
@@ -2258,8 +2270,9 @@ function scrollLongtextToCursor(){
   for(let k = 0; k < lines.length; k++){
     if(lines[k].first <= idx) cur = k;
   }
-  const first = Math.min(Math.max(0, cur - 1), lines.length - 2);
-  wordDisplayEl.scrollTop = startOf(first);
+  wordDisplayEl.scrollTop = startOf(cur);
+  const hidden = Math.floor(maxHeight - needed(cur));
+  if(hidden > 0) wordDisplayEl.style.clipPath = `inset(0 0 ${hidden}px 0)`;
 }
 
 function updateLongtextSetupUI(){
