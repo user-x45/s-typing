@@ -521,8 +521,9 @@
   .avatar-opt.active{border-color:var(--accent);background:var(--sheet-2);color:var(--accent);}
   .avatar-swatch{width:28px;height:28px;padding:0;border:2px solid var(--rule);border-radius:50%;cursor:pointer;}
   .avatar-opt.locked{opacity:.55;}
-  .avatar-swatch.locked{position:relative;opacity:.55;}
-  .avatar-swatch.locked::after{content:"🔒";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;}
+  .avatar-swatch.locked{display:inline-flex;align-items:center;justify-content:center;opacity:.55;color:var(--ink);}
+  .lock-icon{width:12px;height:12px;flex:none;vertical-align:-1px;margin-right:4px;}
+  .avatar-swatch .lock-icon{width:13px;height:13px;margin:0;}
   .avatar-swatch.active{border-color:var(--ink);box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--accent);}
   .avatar-status{padding:0 18px;}
   .avatar-status.name-input-status{margin:6px 0 0;text-align:center;}
@@ -2252,6 +2253,8 @@ editNameBtnEl.addEventListener("click", () => {
   }, prefill);
 });
 
+const LOCK_ICON_SVG = '<svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="2.5" fill="currentColor"/></svg>';
+
 let avatarDraft = null;
 let avatarBusy = false;
 
@@ -2259,8 +2262,8 @@ function buildAvatarEditor(){
   avatarPresetsEl.innerHTML = DEFAULT_AVATARS.map((preset, i) => `<button type="button" class="avatar-preset-btn" data-preset="${i}" aria-label="デフォルト${i + 1}">${avatarHtml(preset, 34)}</button>`).join("");
   avatarOptionsEl.innerHTML = AVATAR_PARTS.map((part, partIndex) => {
     const items = part.colors
-      ? part.colors.map((color, i) => `<button type="button" class="avatar-swatch${isAvatarOptionUnlocked(partIndex, i) ? "" : " locked"}" data-part="${partIndex}" data-val="${i}" style="background:${color}" aria-label="${part.label}${i + 1}"></button>`).join("")
-      : part.options.map((label, i) => `<button type="button" class="avatar-opt${isAvatarOptionUnlocked(partIndex, i) ? "" : " locked"}" data-part="${partIndex}" data-val="${i}">${isAvatarOptionUnlocked(partIndex, i) ? "" : "🔒 "}${label}</button>`).join("");
+      ? part.colors.map((color, i) => `<button type="button" class="avatar-swatch${isAvatarOptionUnlocked(partIndex, i) ? "" : " locked"}" data-part="${partIndex}" data-val="${i}" style="background:${color}" aria-label="${part.label}${i + 1}">${isAvatarOptionUnlocked(partIndex, i) ? "" : LOCK_ICON_SVG}</button>`).join("")
+      : part.options.map((label, i) => `<button type="button" class="avatar-opt${isAvatarOptionUnlocked(partIndex, i) ? "" : " locked"}" data-part="${partIndex}" data-val="${i}">${isAvatarOptionUnlocked(partIndex, i) ? "" : LOCK_ICON_SVG}${label}</button>`).join("");
     return `<div class="avatar-group"><div class="avatar-group-label">${part.label}</div><div class="avatar-opts">${items}</div></div>`;
   }).join("");
 }
