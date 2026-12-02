@@ -545,6 +545,7 @@
   .title-list{overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:14px;text-align:left;-webkit-overflow-scrolling:touch;}
   .title-group-head{margin-top:8px;font-size:12px;font-weight:700;color:var(--ink-soft);}
   .title-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 12px;background:var(--sheet-2);border:1.5px solid transparent;border-radius:6px;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);text-align:left;}
+  .title-group-locked{margin-top:16px;padding-top:12px;border-top:1px solid var(--rule);}
   .title-item.owned{cursor:pointer;}
   .title-item.owned:hover{border-color:var(--rule);}
   .title-item.selected{border-color:var(--accent);}
@@ -1687,28 +1688,36 @@ const titleListEl = document.getElementById("title-list");
 const titleSummaryEl = document.getElementById("title-summary");
 
 function renderTitleList(){
+  const scrollTop = titleListEl.scrollTop;
   const owned = new Set(titleState.owned);
   const current = getEquippedTitle();
   titleSummaryEl.innerHTML = `獲得 <b>${owned.size}</b> / ${TITLES.length}　つけている称号：<span class="title-r${current.r}"><b>${escapeHtml(current.name)}</b></span>`;
-  let html = "";
-  [4, 3, 2, 1].forEach(r => {
-    const group = TITLES.filter(t => t.r === r);
-    const have = group.filter(t => owned.has(t.id)).length;
-    html += `<div class="title-group-head">${TITLE_RARITY[r].stars} ${TITLE_RARITY[r].label}（${have}/${group.length}）</div>`;
-    group.forEach(t => {
-      if(owned.has(t.id)){
-        const selected = t.id === titleState.selected;
-        html += `<button class="title-item owned${selected ? " selected" : ""}" data-title-id="${t.id}"><span class="title-item-name title-r${t.r}">${escapeHtml(t.name)}</span><span class="title-item-state">${selected ? "つけている" : "つける"}</span></button>`;
-      }else{
-        html += `<div class="title-item locked"><span class="title-item-name">？？？？？</span><span class="title-item-hint">${escapeHtml(describeTitleNeed(t.need))}</span></div>`;
-      }
-    });
+  const ownedList = TITLES.filter(t => owned.has(t.id)).sort((x, y) => y.r - x.r || x.id - y.id);
+  let html = `<div class="title-group-head">獲得済みの称号（タップでつけかえ）</div>`;
+  ownedList.forEach(t => {
+    const selected = t.id === titleState.selected;
+    html += `<button class="title-item owned${selected ? " selected" : ""}" data-title-id="${t.id}"><span class="title-item-name title-r${t.r}">${escapeHtml(t.name)}</span><span class="title-item-state">${selected ? "つけている" : "つける"}</span></button>`;
   });
+  const lockedAll = TITLES.filter(t => !owned.has(t.id));
+  if(lockedAll.length > 0){
+    html += `<div class="title-group-head title-group-locked">未獲得の称号</div>`;
+    [4, 3, 2, 1].forEach(r => {
+      const group = TITLES.filter(t => t.r === r);
+      const locked = group.filter(t => !owned.has(t.id));
+      if(locked.length === 0) return;
+      html += `<div class="title-group-head">${TITLE_RARITY[r].stars} ${TITLE_RARITY[r].label}（${group.length - locked.length}/${group.length}）</div>`;
+      locked.forEach(t => {
+        html += `<div class="title-item locked"><span class="title-item-name">？？？？？</span><span class="title-item-hint">${escapeHtml(describeTitleNeed(t.need))}</span></div>`;
+      });
+    });
+  }
   titleListEl.innerHTML = html;
+  titleListEl.scrollTop = scrollTop;
 }
 
 function openTitlePicker(){
   renderTitleList();
+  titleListEl.scrollTop = 0;
   titleOverlayEl.classList.add("visible");
 }
 
