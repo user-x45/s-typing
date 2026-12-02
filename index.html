@@ -550,6 +550,8 @@
   .title-item.owned:hover{border-color:var(--rule);}
   .title-item.selected{border-color:var(--accent);}
   .title-item.locked{opacity:0.65;cursor:default;}
+  .title-item-main{min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .title-item-cond{font-size:11px;font-weight:500;color:var(--ink-soft);white-space:normal;}
   .title-item-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .title-item-state{flex-shrink:0;font-size:11px;font-weight:700;color:var(--ink-soft);}
   .title-item.selected .title-item-state{color:var(--accent);}
@@ -1601,6 +1603,11 @@ function describeTitleNeed(need){
   return need.map(([key, n]) => `${describeNeed(key, n)}（${Math.min(n, titleState.counts[key] || 0)}/${n}）`).join(" / ");
 }
 
+function describeTitleCondition(t){
+  if(!t.need) return "はじめからもっている称号";
+  return t.need.map(([key, n]) => describeNeed(key, n)).join(" / ");
+}
+
 function titleEarned(t){
   if(!t.need) return false;
   return t.need.every(([key, n]) => (titleState.counts[key] || 0) >= n);
@@ -1696,7 +1703,7 @@ function renderTitleList(){
   let html = `<div class="title-group-head">獲得済みの称号（タップでつけかえ）</div>`;
   ownedList.forEach(t => {
     const selected = t.id === titleState.selected;
-    html += `<button class="title-item owned${selected ? " selected" : ""}" data-title-id="${t.id}"><span class="title-item-name title-r${t.r}">${escapeHtml(t.name)}</span><span class="title-item-state">${selected ? "つけている" : "つける"}</span></button>`;
+    html += `<button class="title-item owned${selected ? " selected" : ""}" data-title-id="${t.id}"><span class="title-item-main"><span class="title-item-name title-r${t.r}">${escapeHtml(t.name)}</span><span class="title-item-cond">${escapeHtml(describeTitleCondition(t))}</span></span><span class="title-item-state">${selected ? "つけている" : "つける"}</span></button>`;
   });
   const lockedAll = TITLES.filter(t => !owned.has(t.id));
   if(lockedAll.length > 0){
