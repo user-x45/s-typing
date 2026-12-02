@@ -1524,7 +1524,19 @@ const TITLES = [
   ["文豪の指", 4, [["m_longtext", 100]]],
   ["キーボードの申し子", 4, [["chars", 100000]]],
   ["伝説のタイパー", 4, [["days", 100]]],
-  ["指が勝手に動く", 4, [["great", 100]]]
+  ["指が勝手に動く", 4, [["great", 100]]],
+  ["対戦デビュー", 1, [["battles", 1]]],
+  ["はじめてのライバル", 1, [["battles", 3]]],
+  ["友だちと初対戦", 1, [["friend", 1]]],
+  ["手に汗にぎる", 1, [["close", 1]]],
+  ["対戦ざんまい", 2, [["battles", 10]]],
+  ["接戦のドラマ", 2, [["close", 3]]],
+  ["友だちはライバル", 2, [["friend", 8]]],
+  ["対戦の常連", 3, [["battles", 30]]],
+  ["接戦の主役", 3, [["close", 10]]],
+  ["かけがえのない好敵手", 3, [["friend", 20]]],
+  ["対戦の鬼", 4, [["battles", 100]]],
+  ["名勝負メーカー", 4, [["close", 30]]]
 ].map((t, id) => ({ id, name: t[0], r: t[1], need: t[2] || null }));
 
 let titleState = { owned: [0], selected: 0, counts: {} };
@@ -1631,6 +1643,9 @@ const TITLE_SEASON_LABELS = { spring: "春(3〜5月)", summer: "夏(6〜8月)", 
 
 function describeNeed(key, n){
   if(key === "titles") return `称号を${n}個獲得`;
+  if(key === "battles") return `対戦を${n}回プレイ`;
+  if(key === "friend") return `フレンド対戦を${n}回プレイ`;
+  if(key === "close") return `得点差2以内の接戦を${n}回プレイ`;
   if(key === "plays") return `${n}回プレイ`;
   if(key === "chars") return `合計${n}文字入力`;
   if(key === "days") return `${n}日プレイ`;
@@ -1726,6 +1741,11 @@ function bumpTitleCounts(ctx){
   const today = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
   inc("plays");
   inc("chars", ctx.chars);
+  if(ctx.battle){
+    inc("battles");
+    if(ctx.battle.friend) inc("friend");
+    if(ctx.battle.close) inc("close");
+  }
   if(today > (c.lastday || 0)){
     inc("days");
     c.lastday = today;
@@ -4476,7 +4496,8 @@ function finishOnlineGame(msg){
   statSpeedEl.textContent = speed;
   statMissEl.textContent = you.miss;
   renderResultKeyMiss(playKeys);
-  rollTitleDrop({ mode: currentMode, level: currentLevel, accuracy, speed, miss: you.miss, chars: onlineChars });
+  const battle = msg.forfeit ? null : { friend: !!(friendRole && friendCode), close: Math.abs(you.score - opponent.score) <= 2 };
+  rollTitleDrop({ mode: currentMode, level: currentLevel, accuracy, speed, miss: you.miss, chars: onlineChars, battle });
   if(ws){ ws.close(); ws = null; }
   opponentName = "";
   opponentAvatar = "";
