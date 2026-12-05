@@ -3547,27 +3547,14 @@ async function fetchWithRetry(url, options, attempts){
 }
 
 
-let currentPlayTokenPromise = null;
-
-function requestPlayToken(mode, level){
-  currentPlayTokenPromise = fetch(`${RANKING_API_URL}/ranking-start?mode=${mode}&level=${level}`, { method: "POST" })
-    .then(res => res.ok ? res.json() : null)
-    .then(data => data && data.playToken ? data.playToken : null)
-    .catch(() => null);
-}
-
-async function submitScoreToRanking(score, mode, level, name, stats){
+async function submitScoreToRanking(score, mode, level, name){
   const res = await fetchWithRetry(`${RANKING_API_URL}/ranking?mode=${mode}&level=${level}&force=normal`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       score,
       name,
-      token: getSessionToken(),
-      playToken: stats.playToken,
-      correct: stats.correct,
-      miss: stats.miss,
-      chars: stats.chars
+      token: getSessionToken()
     })
   }, 1);
   if(!res){
@@ -3620,14 +3607,12 @@ function showRankingError(){
   resultRankBadgeEl.classList.add("visible");
 }
 
-async function handleRankingSubmission(mode, level, score, stats){
-  const playToken = await stats.playTokenPromise;
-  if(!playToken) return;
+async function handleRankingSubmission(mode, level, score){
   const qualifies = await checkRankQualifies(score, mode, level);
   if(!qualifies) return;
   const name = normalizePlayerName(getPlayerName());
   if(rankingSubmittingIndicatorEl) rankingSubmittingIndicatorEl.classList.add("visible");
-  await submitScoreToRanking(score, mode, level, name, { playToken, correct: stats.correct, miss: stats.miss, chars: stats.chars });
+  await submitScoreToRanking(score, mode, level, name);
   if(rankingSubmittingIndicatorEl) rankingSubmittingIndicatorEl.classList.remove("visible");
 }
 
@@ -4994,7 +4979,6 @@ async function startGame(){
   totalCharsTyped = 0;
   timeLeft = 100;
   usedWords = [];
-  if(!isLongtext) requestPlayToken(currentMode, currentLevel);
   if(romajiDisplayEl){
     romajiDisplayEl.classList.remove("shake");
     romajiDisplayEl.scrollLeft = 0;
@@ -5094,12 +5078,7 @@ function endGame(isNormalEnd){
     updateSetupHighScore();
 
     if(finalScore > 0){
-      handleRankingSubmission(currentMode, currentLevel, finalScore, {
-        playTokenPromise: currentPlayTokenPromise,
-        correct: score,
-        miss: missCount,
-        chars: totalCharsTyped
-      });
+      handleRankingSubmission(currentMode, currentLevel, finalScore);
     }
     recordPlayResult(currentMode, currentLevel, accuracy, speed, missCount, finalScore);
     rollTitleDrop({ mode: currentMode, level: currentLevel, accuracy, speed, miss: missCount, chars: totalCharsTyped });
