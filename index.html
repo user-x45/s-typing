@@ -349,6 +349,22 @@
   .friend-code{font-family:var(--mono);font-size:40px;font-weight:700;letter-spacing:0.15em;color:var(--accent);margin-bottom:16px;}
   .friend-copy-btn{margin-bottom:20px;}
   .friend-code-input{max-width:220px;font-size:18px;letter-spacing:0.15em;}
+  .start-row .ghost-btn{grid-column:1 / -1;}
+  .ghost-sub{font-size:13px;color:var(--ink-soft);margin:-8px 0 16px;}
+  .ghost-list-title{font-size:13px;font-weight:700;color:var(--ink-soft);margin:6px 0 8px;}
+  .ghost-list{max-width:360px;margin:0 auto 16px;display:flex;flex-direction:column;gap:6px;}
+  .ghost-row{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;background:transparent;border:1.5px solid var(--rule);border-radius:4px;color:var(--ink);font-size:13px;text-align:left;cursor:pointer;}
+  .ghost-row:hover{border-color:var(--ink);}
+  .ghost-row-rank{width:22px;flex-shrink:0;text-align:center;font-weight:900;color:var(--accent);}
+  .ghost-row-main{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .ghost-row-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ghost-row-date{font-size:11px;color:var(--ink-soft);}
+  .ghost-row-score{flex-shrink:0;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;}
+  .ghost-empty{padding:10px 0;font-size:13px;color:var(--ink-soft);}
+  .ghost-share{max-width:320px;margin:0 auto 16px;text-align:left;line-height:1.5;}
+  .ghost-intro-info{margin-top:18px;font-size:12px;line-height:1.7;color:var(--ink-soft);}
+  .ghost-intro-info strong{color:var(--ink);}
+  .ghost-menu-busy .start-btn,.ghost-menu-busy .ghost-row{opacity:0.5;pointer-events:none;}
 
   .keyboard-guide{--kb-u:28px;--kb-gap:4px;display:none;width:fit-content;max-width:100%;margin:clamp(10px,2vh,16px) auto 0;user-select:none;}
   .keyboard-guide.visible{display:block;}
@@ -700,6 +716,7 @@
         <button class="start-btn" id="start-btn"><i class="fa-solid fa-keyboard"></i> ひとりで練習</button>
         <button class="start-btn online-btn" id="start-online-btn"><i class="fa-solid fa-globe"></i> オンライン対戦</button>
         <button class="start-btn online-btn" id="start-friend-btn"><i class="fa-solid fa-user-group"></i> フレンド対戦</button>
+        <button class="start-btn online-btn ghost-btn" id="start-ghost-btn"><i class="fa-solid fa-ghost"></i> ゴースト対戦</button>
       </div>
 
       <div class="mode-and-mute-row">
@@ -787,12 +804,13 @@
     </div>
 
 <div class="online-status" id="match-intro">
-      <div class="match-intro-title">対戦相手が見つかりました</div>
+      <div class="match-intro-title" id="match-intro-title">対戦相手が見つかりました</div>
       <div class="match-intro-row">
         <div class="match-intro-side me"><div id="match-intro-me-avatar"></div><div class="match-intro-name" id="match-intro-me-name"></div><div class="player-title-tag" id="match-intro-me-title"></div></div>
         <div class="match-intro-vs">VS</div>
         <div class="match-intro-side"><div id="match-intro-opp-avatar"></div><div class="match-intro-name" id="match-intro-opp-name"></div><div class="player-title-tag" id="match-intro-opp-title"></div></div>
       </div>
+      <div class="ghost-intro-info" id="match-intro-ghost-info"></div>
       <div class="match-intro-timer" id="match-intro-timer"></div>
     </div>
 
@@ -809,6 +827,23 @@
         <button class="start-btn online-btn" id="friend-join-open-btn">招待コードで参加する</button>
       </div>
       <button class="retry-btn" id="friend-menu-back-btn">戻る</button>
+    </div>
+
+    <div class="online-status" id="ghost-menu">
+      <div class="status-title">ゴースト対戦</div>
+      <div class="ghost-sub" id="ghost-menu-combo"></div>
+      <div class="friend-menu-row">
+        <button class="start-btn online-btn" data-ghost-kind="near">ちかい実力のゴースト</button>
+        <button class="start-btn online-btn" data-ghost-kind="strong">ちょっと強いゴースト</button>
+        <button class="start-btn online-btn" data-ghost-kind="learned">学習ゴースト（くせを再現）</button>
+      </div>
+      <div class="ghost-list-title">全国トップ10に挑戦</div>
+      <div class="ghost-list" id="ghost-list"></div>
+      <label class="mute-check-label ghost-share">
+        <input type="checkbox" id="ghost-share-check" class="mute-check">
+        自分のプレイを全国のゴーストとして公開する（名前・日付つき）
+      </label>
+      <button class="retry-btn" id="ghost-menu-back-btn">戻る</button>
     </div>
 
     <div class="online-status" id="friend-create">
@@ -3290,6 +3325,12 @@ const friendMenuEl = document.getElementById("friend-menu");
 const friendCreateEl = document.getElementById("friend-create");
 const friendJoinEl = document.getElementById("friend-join");
 const friendWaitingEl = document.getElementById("friend-waiting");
+const ghostMenuEl = document.getElementById("ghost-menu");
+const ghostListEl = document.getElementById("ghost-list");
+const ghostComboEl = document.getElementById("ghost-menu-combo");
+const ghostShareCheckEl = document.getElementById("ghost-share-check");
+const matchIntroTitleEl = document.getElementById("match-intro-title");
+const matchIntroGhostInfoEl = document.getElementById("match-intro-ghost-info");
 const friendCodeLabelEl = document.getElementById("friend-code-label");
 const friendCodeInputEl = document.getElementById("friend-code-input");
 friendCodeInputEl.addEventListener("input", () => {
@@ -3631,6 +3672,10 @@ document.getElementById("ranking-tabs").addEventListener("click", (e) => {
 const initialRankingLoadPromise = loadRanking();
 
 let ws = null;
+let ghostMatch = null;
+let ghostRec = null;
+let ghostTimerId = null;
+let ghostMiss = 0;
 let matchId = null;
 let myRole = null;
 let opponentName = "";
@@ -4124,11 +4169,16 @@ function isInGameFlow(){
     friendMenuEl.classList.contains("visible") ||
     friendCreateEl.classList.contains("visible") ||
     friendWaitingEl.classList.contains("visible") ||
-    friendJoinEl.classList.contains("visible");
+    friendJoinEl.classList.contains("visible") ||
+    ghostMenuEl.classList.contains("visible");
 }
 
 function quitToTop(){
   commitKeyStats(takePlayKeyDelta());
+  clearInterval(ghostTimerId);
+  ghostMatch = null;
+  ghostRec = null;
+  ghostMenuEl.classList.remove("visible", "ghost-menu-busy");
   releaseKeyboard();
   clearInterval(timerId);
   leaveLongtextGame();
@@ -4271,6 +4321,428 @@ document.getElementById("friend-join-cancel-btn").addEventListener("click", () =
 document.getElementById("friend-join-submit-btn").addEventListener("click", startFriendJoin);
 document.getElementById("friend-waiting-cancel-btn").addEventListener("click", cancelFriend);
 
+const GHOST_SHARE_KEY = "ghostShare";
+const GHOST_GUEST_ID_KEY = "ghostGuestId";
+const GHOST_REF_KEEP = 5;
+const GHOST_DURATION_MS = 100000;
+const GHOST_MIN_SUBMIT_MS = 90000;
+const GHOST_MIN_WORDS = 3;
+const GHOST_DECK_SIZE = 60;
+const GHOST_KEY_CAP_MS = 2000;
+const GHOST_RECOVER_CAP_MS = 3000;
+const GHOST_FIRST_DEFAULT_MS = 450;
+const GHOST_KEY_DEFAULT_MS = 220;
+const GHOST_RECOVER_DEFAULT_MS = 500;
+const GHOST_MIN_KEY_SAMPLES = 5;
+let ghostBusy = false;
+
+function isGhostShareOn(){
+  try{
+    return localStorage.getItem(GHOST_SHARE_KEY) !== "0";
+  }catch(e){
+    return true;
+  }
+}
+
+function getGhostGuestId(){
+  try{
+    let id = localStorage.getItem(GHOST_GUEST_ID_KEY);
+    if(!id || !/^[0-9a-f-]{16,40}$/i.test(id)){
+      id = crypto.randomUUID();
+      localStorage.setItem(GHOST_GUEST_ID_KEY, id);
+    }
+    return id;
+  }catch(e){
+    return "";
+  }
+}
+
+function ghostAuthFields(){
+  const fields = { mode: currentMode, level: currentLevel, name: normalizePlayerName(getPlayerName()) };
+  if(isLoggedInNow()){
+    fields.token = getSessionToken();
+  }else{
+    fields.gid = getGhostGuestId();
+  }
+  return fields;
+}
+
+function pushGhostRef(mode, level, words){
+  try{
+    const key = `ghostRef:${mode}:${level}`;
+    const list = JSON.parse(localStorage.getItem(key) || "[]");
+    const next = (Array.isArray(list) ? list : []).concat(words).slice(-GHOST_REF_KEEP);
+    localStorage.setItem(key, JSON.stringify(next));
+  }catch(e){}
+}
+
+function getGhostTarget(){
+  try{
+    const list = JSON.parse(localStorage.getItem(`ghostRef:${currentMode}:${currentLevel}`) || "[]");
+    if(!Array.isArray(list) || list.length === 0) return 0;
+    return Math.round(list.reduce((a, b) => a + b, 0) / list.length);
+  }catch(e){
+    return 0;
+  }
+}
+
+function formatGhostDate(ts){
+  const d = new Date(Number(ts) + 9 * 60 * 60 * 1000);
+  return `${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${String(d.getUTCDate()).padStart(2, "0")}`;
+}
+
+function createGhostRec(){
+  const now = performance.now();
+  return { t0: now, lastAt: now, w: [], x: [], k: {}, p: {}, f: { n: 0, s: 0 }, r: { n: 0, s: 0 }, wordFirst: true, afterMiss: false };
+}
+
+function ghostRecWord(){
+  const g = ghostRec;
+  if(!g) return;
+  g.w.push(Math.round(performance.now() - g.t0));
+  g.wordFirst = true;
+}
+
+function ghostRecMiss(){
+  const g = ghostRec;
+  if(!g) return;
+  g.x.push(Math.round(performance.now() - g.t0));
+}
+
+function ghostRecKey(expected, typed, missed){
+  const g = ghostRec;
+  if(!g) return;
+  const now = performance.now();
+  const gap = Math.max(0, Math.round(now - g.lastAt));
+  g.lastAt = now;
+  const afterMiss = g.afterMiss;
+  g.afterMiss = false;
+  if(afterMiss){
+    g.r.n++;
+    g.r.s += Math.min(gap, GHOST_RECOVER_CAP_MS);
+  }
+  if(missed){
+    g.x.push(Math.round(now - g.t0));
+    g.afterMiss = true;
+  }
+  if(!KEY_RE.test(expected)) return;
+  const e = g.k[expected] || (g.k[expected] = { n: 0, m: 0, c: 0, s: 0, q: 0 });
+  e.n++;
+  if(missed){
+    e.m++;
+    if(KEY_RE.test(typed)){
+      const pair = `${expected}>${typed}`;
+      g.p[pair] = (g.p[pair] || 0) + 1;
+    }
+    return;
+  }
+  if(afterMiss){
+    g.wordFirst = false;
+    return;
+  }
+  const capped = Math.min(gap, GHOST_KEY_CAP_MS);
+  if(g.wordFirst){
+    g.f.n++;
+    g.f.s += capped;
+    g.wordFirst = false;
+    return;
+  }
+  e.c++;
+  e.s += capped;
+  e.q += capped * capped;
+}
+
+function submitGhostRun(g){
+  if(!g) return;
+  if(performance.now() - g.t0 < GHOST_MIN_SUBMIT_MS) return;
+  const w = g.w.filter(t => t <= GHOST_DURATION_MS);
+  const x = g.x.filter(t => t <= GHOST_DURATION_MS);
+  if(w.length < GHOST_MIN_WORDS) return;
+  pushGhostRef(currentMode, currentLevel, w.length);
+  if(!isGhostShareOn()) return;
+  const body = Object.assign(ghostAuthFields(), {
+    action: "submit",
+    avatar: getPlayerAvatar(),
+    title: titleState.selected,
+    w,
+    x,
+    keys: g.k,
+    pairs: g.p,
+    first: g.f,
+    recover: g.r
+  });
+  try{
+    fetch(`${RANKING_API_URL}/ghost`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      keepalive: true
+    }).catch(() => {});
+  }catch(e){}
+}
+
+async function ghostPost(payload){
+  const res = await fetch(`${RANKING_API_URL}/ghost`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(Object.assign(ghostAuthFields(), payload))
+  });
+  if(!res.ok) throw new Error("ghost request failed");
+  return res.json();
+}
+
+function gaussRandom(){
+  let u = 0;
+  let v = 0;
+  while(u === 0) u = Math.random();
+  while(v === 0) v = Math.random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+function sampleMs(avg, sd, floor){
+  return Math.max(floor, avg + gaussRandom() * sd);
+}
+
+function ghostRomanOf(word){
+  let reading = word;
+  if(currentMode === "katakana"){
+    reading = katakanaToHiragana(word);
+  }else if(currentMode === "sentence"){
+    const map = sentenceReadingCache[currentLevel] || {};
+    reading = map[word] || word;
+  }
+  const text = buildTypingText(reading);
+  return text ? text.remainingRoman : "";
+}
+
+function buildGhostDeck(){
+  const pool = wordListCache[`${currentMode}-${currentLevel}`] || [];
+  if(pool.length === 0) return ["あいさつ"];
+  const deck = [];
+  for(let i = 0; i < GHOST_DECK_SIZE; i++){
+    deck.push(pool[Math.floor(Math.random() * pool.length)]);
+  }
+  return deck;
+}
+
+function simulateGhostRun(profile, deck){
+  const keys = profile.k || {};
+  let totalMs = 0;
+  let totalCount = 0;
+  let totalPress = 0;
+  let totalMiss = 0;
+  Object.keys(keys).forEach(key => {
+    totalMs += keys[key].s;
+    totalCount += keys[key].c;
+    totalPress += keys[key].n;
+    totalMiss += keys[key].m;
+  });
+  const globalAvg = totalCount > 0 ? totalMs / totalCount : GHOST_KEY_DEFAULT_MS;
+  const globalMiss = totalPress > 0 ? totalMiss / totalPress : 0.04;
+  const first = profile.f && profile.f.n > 0 ? profile.f.s / profile.f.n : GHOST_FIRST_DEFAULT_MS;
+  const recover = profile.r && profile.r.n > 0 ? profile.r.s / profile.r.n : GHOST_RECOVER_DEFAULT_MS;
+  const w = [];
+  const x = [];
+  let t = 0;
+  for(let i = 0; t < GHOST_DURATION_MS && i < 400; i++){
+    const roman = ghostRomanOf(deck[i % deck.length]);
+    if(!roman) continue;
+    t += sampleMs(first, first * 0.3, 120);
+    let finished = true;
+    for(let c = 0; c < roman.length; c++){
+      const stat = keys[roman[c]];
+      const timed = Boolean(stat) && stat.c >= GHOST_MIN_KEY_SAMPLES;
+      const avg = timed ? stat.s / stat.c : globalAvg;
+      const variance = timed ? Math.max(0, stat.q / stat.c - avg * avg) : avg * avg * 0.12;
+      const sd = Math.sqrt(variance);
+      const missRate = stat && stat.n >= GHOST_MIN_KEY_SAMPLES ? stat.m / stat.n : globalMiss;
+      for(let tries = 0; ; tries++){
+        if(c > 0 && tries === 0) t += sampleMs(avg, sd, 40);
+        if(tries < 3 && Math.random() < missRate){
+          x.push(Math.round(t));
+          t += sampleMs(recover, recover * 0.3, 120);
+          continue;
+        }
+        break;
+      }
+      if(t > GHOST_DURATION_MS){
+        finished = false;
+        break;
+      }
+    }
+    if(!finished) break;
+    w.push(Math.round(t));
+  }
+  return { w, x };
+}
+
+function renderGhostIntroInfo(){
+  const g = ghostMatch;
+  if(!g) return "";
+  const lines = [];
+  if(g.learned){
+    lines.push(`<strong>学習ゴースト</strong>：${escapeHtml(g.info.name)}さんのタイピングのくせを再現します`);
+    if(g.profileUpdatedAt) lines.push(`学習データ ${formatGhostDate(g.profileUpdatedAt)} 時点`);
+  }else{
+    if(g.kind === "learned") lines.push("学習データがまだ少ないため、録画ゴーストで対戦します");
+    lines.push(`<strong>${formatGhostDate(g.info.ts)}</strong> の記録：${g.info.score}もん・ミス${g.info.miss}`);
+  }
+  const h = g.habit;
+  if(h && h.samples >= 20){
+    const parts = [`平均 ${h.avgMs}ms/キー`];
+    if(h.slow.length) parts.push(`おそいキー ${h.slow.join(" ")}`);
+    if(h.weak.length) parts.push(`ミスしやすいキー ${h.weak.join(" ")}`);
+    if(h.pairs.length) parts.push(`よくある打ちまちがい ${h.pairs.map(p => p.replace(">", "→")).join(" ")}`);
+    lines.push(escapeHtml(parts.join("・")));
+  }
+  return lines.map(line => `<div>${line}</div>`).join("");
+}
+
+function renderGhostList(top){
+  if(!Array.isArray(top) || top.length === 0){
+    ghostListEl.innerHTML = `<div class="ghost-empty">まだゴーストがいません。ひとりで練習すると、あなたのプレイがゴーストとして残ります</div>`;
+    return;
+  }
+  ghostListEl.innerHTML = top.map((e, i) => `<button class="ghost-row" data-ghost-id="${escapeHtml(e.id)}"><span class="ghost-row-rank">${i + 1}</span>${avatarHtml(e.avatar || "", 24)}<span class="ghost-row-main"><span class="ghost-row-name">${escapeHtml(e.name)}</span><span class="ghost-row-date">${formatGhostDate(e.ts)}</span></span><span class="ghost-row-score">${e.score}もん・ミス${e.miss}</span></button>`).join("");
+}
+
+async function openGhostMenu(){
+  if(currentMode === "longtext") return;
+  setupEl.classList.add("hidden");
+  ghostMenuEl.classList.remove("ghost-menu-busy");
+  ghostMenuEl.classList.add("visible");
+  ghostShareCheckEl.checked = isGhostShareOn();
+  ghostComboEl.textContent = `${modeLabels[currentMode] || ""}・${levelLabels[currentLevel] || ""}`;
+  ghostListEl.innerHTML = `<div class="ghost-empty">読み込み中…</div>`;
+  const mode = currentMode;
+  const level = currentLevel;
+  try{
+    const data = await ghostPost({ action: "list" });
+    if(!ghostMenuEl.classList.contains("visible") || currentMode !== mode || currentLevel !== level) return;
+    renderGhostList(data.top);
+  }catch(e){
+    if(ghostMenuEl.classList.contains("visible")){
+      ghostListEl.innerHTML = `<div class="ghost-empty">ゴーストを読み込めませんでした</div>`;
+    }
+  }
+}
+
+function closeGhostMenu(){
+  ghostMenuEl.classList.remove("visible", "ghost-menu-busy");
+  setupEl.classList.remove("hidden");
+}
+
+async function startGhostChallenge(kind, id){
+  if(ghostBusy) return;
+  ghostBusy = true;
+  ghostMenuEl.classList.add("ghost-menu-busy");
+  primeKeyboard();
+  try{
+    await ensureWordList(currentMode, currentLevel);
+    const data = await ghostPost({ action: "pick", kind, id: id || "", target: getGhostTarget() });
+    if(!data || !data.ghost){
+      releaseKeyboard();
+      showCustomAlert("ゴーストが見つかりませんでした。先にひとりで練習すると、あなたのプレイがゴーストとして残ります");
+      return;
+    }
+    if(!ghostMenuEl.classList.contains("visible")){
+      releaseKeyboard();
+      return;
+    }
+    const deck = buildGhostDeck();
+    const learned = kind === "learned" && Boolean(data.profile);
+    const run = learned ? simulateGhostRun(data.profile, deck) : { w: data.ghost.w, x: data.ghost.x };
+    ghostMatch = {
+      kind,
+      learned,
+      run,
+      deck,
+      info: data.ghost,
+      habit: data.habit || null,
+      profileUpdatedAt: data.profile ? data.profile.updatedAt : 0
+    };
+    friendRole = null;
+    matchId = null;
+    opponentName = data.ghost.name || "GUEST";
+    opponentAvatar = data.ghost.avatar || "";
+    opponentTitle = data.ghost.title || "";
+    ghostMenuEl.classList.remove("visible");
+    showMatchIntro();
+  }catch(e){
+    releaseKeyboard();
+    showCustomAlert("ゴーストを読み込めませんでした。時間をおいて、もう一度お試しください。");
+  }finally{
+    ghostBusy = false;
+    ghostMenuEl.classList.remove("ghost-menu-busy");
+  }
+}
+
+function startGhostMatch(){
+  if(!ghostMatch) return;
+  onlineWordDeck = ghostMatch.deck;
+  startOnlineCountdown();
+}
+
+function startGhostDriver(){
+  clearInterval(ghostTimerId);
+  const run = ghostMatch.run;
+  const startedAt = performance.now();
+  let wi = 0;
+  let xi = 0;
+  ghostTimerId = setInterval(() => {
+    const elapsed = performance.now() - startedAt;
+    let changed = false;
+    while(wi < run.w.length && run.w[wi] <= elapsed){
+      wi++;
+      changed = true;
+    }
+    while(xi < run.x.length && run.x[xi] <= elapsed){
+      xi++;
+      changed = true;
+    }
+    if(changed){
+      opponentScore = wi;
+      ghostMiss = xi;
+      updateOpponentHud();
+    }
+  }, 100);
+}
+
+function finishGhostMatch(){
+  clearInterval(ghostTimerId);
+  const run = ghostMatch.run;
+  const ghostScore = run.w.filter(t => t <= GHOST_DURATION_MS).length;
+  const ghostMissTotal = run.x.filter(t => t <= GHOST_DURATION_MS).length;
+  let result = "draw";
+  if(onlineScore > ghostScore) result = "win";
+  else if(onlineScore < ghostScore) result = "lose";
+  finishOnlineGame({
+    you: { score: onlineScore, miss: onlineMiss },
+    opponent: { score: ghostScore, miss: ghostMissTotal },
+    result
+  });
+}
+
+document.getElementById("start-ghost-btn").addEventListener("click", openGhostMenu);
+document.getElementById("ghost-menu-back-btn").addEventListener("click", () => {
+  if(ghostBusy) return;
+  closeGhostMenu();
+});
+ghostMenuEl.addEventListener("click", (e) => {
+  const kindBtn = e.target.closest("[data-ghost-kind]");
+  if(kindBtn){
+    startGhostChallenge(kindBtn.dataset.ghostKind, "");
+    return;
+  }
+  const row = e.target.closest("[data-ghost-id]");
+  if(row) startGhostChallenge("id", row.dataset.ghostId);
+});
+ghostShareCheckEl.addEventListener("change", () => {
+  try{
+    localStorage.setItem(GHOST_SHARE_KEY, ghostShareCheckEl.checked ? "1" : "0");
+  }catch(e){}
+});
+
 const matchIntroEl = document.getElementById("match-intro");
 const matchIntroMeAvatarEl = document.getElementById("match-intro-me-avatar");
 const matchIntroMeNameEl = document.getElementById("match-intro-me-name");
@@ -4294,6 +4766,8 @@ function showMatchIntro(){
   matchIntroMeNameEl.textContent = normalizePlayerName(getPlayerName()) || "GUEST";
   matchIntroOppAvatarEl.innerHTML = avatarHtml(opponentAvatar, 104);
   matchIntroOppNameEl.textContent = opponentName || "GUEST";
+  matchIntroTitleEl.textContent = ghostMatch ? "ゴーストが現れた！" : "対戦相手が見つかりました";
+  matchIntroGhostInfoEl.innerHTML = renderGhostIntroInfo();
   setTitleTag(document.getElementById("match-intro-me-title"), titleState.selected);
   setTitleTag(document.getElementById("match-intro-opp-title"), opponentTitle);
   let left = MATCH_INTRO_SECONDS;
@@ -4307,7 +4781,8 @@ function showMatchIntro(){
       return;
     }
     cancelMatchIntro();
-    connectToMatch();
+    if(ghostMatch) startGhostMatch();
+    else connectToMatch();
   }, 1000);
 }
 
@@ -4355,13 +4830,14 @@ function startOnlineCountdown(){
 
 async function beginOnlineMatch(){
   startPlayTracking();
-  logPlay(currentMode, currentLevel, friendRole ? "friend" : "online", opponentName);
+  logPlay(currentMode, currentLevel, ghostMatch ? "ghost" : friendRole ? "friend" : "online", opponentName);
   isOnlineMode = true;
   onlineIndex = 0;
   onlineScore = 0;
   onlineMiss = 0;
   onlineChars = 0;
   opponentScore = 0;
+  ghostMiss = 0;
   onlineTimeLeft = 100;
   gameEl.classList.add("visible");
   headerEl.classList.add("hidden");
@@ -4369,7 +4845,7 @@ async function beginOnlineMatch(){
   opponentScoreLabelEl.classList.remove("hidden");
   endGameBtn.classList.add("hidden");
   const modeLabel = modeLabels[currentMode] || "ひらがな";
-  levelLabelEl.textContent = `${modeLabel}・${levelLabels[currentLevel]}（オンライン）`;
+  levelLabelEl.textContent = `${modeLabel}・${levelLabels[currentLevel]}（${ghostMatch ? "ゴースト" : "オンライン"}）`;
   const myDisplayName = normalizePlayerName(getPlayerName()) || "GUEST";
   setHudLabel(scoreLabelEl, getPlayerAvatar(), `${myDisplayName} 0 もん`);
   timeLabelEl.textContent = `残り 100 秒`;
@@ -4390,6 +4866,8 @@ async function beginOnlineMatch(){
   resetHintLabel();
   fitSpacerToViewport();
   focusTypingTarget();
+  ghostRec = createGhostRec();
+  if(ghostMatch) startGhostDriver();
   clearInterval(onlineTimerId);
   onlineTimerId = setInterval(() => {
     onlineTimeLeft--;
@@ -4400,6 +4878,8 @@ async function beginOnlineMatch(){
       clearInterval(onlineTimerId);
       if(ws && ws.readyState === WebSocket.OPEN){
         ws.send(JSON.stringify({type:"finished", score:onlineScore, miss:onlineMiss}));
+      }else if(ghostMatch){
+        finishGhostMatch();
       }
     }
   }, 1000);
@@ -4414,7 +4894,8 @@ function resetTimerFill(){
 
 function updateOpponentHud(){
   const displayName = opponentName || "GUEST";
-  setHudLabel(opponentScoreLabelEl, opponentAvatar, `${displayName} ${opponentScore} もん`);
+  const missText = ghostMatch ? ` ミス${ghostMiss}` : "";
+  setHudLabel(opponentScoreLabelEl, opponentAvatar, `${displayName} ${opponentScore} もん${missText}`);
 }
 
 function setHudLabel(el, avatar, text){
@@ -4424,12 +4905,14 @@ function setHudLabel(el, avatar, text){
 function handleOnlineSubmit(typed){
   if(typed !== currentWord){
     onlineMiss++;
+    ghostRecMiss();
     hintLabelEl.textContent = "まだ違います";
     shakeInput();
     playSound(incorrectSoundEl);
     return;
   }
   onlineScore++;
+  ghostRecWord();
   onlineChars += currentWord.length;
   onlineIndex++;
   currentWord = onlineWordDeck[onlineIndex % onlineWordDeck.length];
@@ -4447,6 +4930,11 @@ function handleOnlineSubmit(typed){
 }
 
 function finishOnlineGame(msg){
+  const recorded = ghostRec;
+  ghostRec = null;
+  const wasGhost = Boolean(ghostMatch);
+  clearInterval(ghostTimerId);
+  if(!msg.forfeit) submitGhostRun(recorded);
   const playKeys = takePlayKeyDelta();
   commitKeyStats(playKeys);
   hideTitleDrop();
@@ -4475,18 +4963,19 @@ function finishOnlineGame(msg){
   const modeLabel = modeLabels[currentMode] || "ひらがな";
   const myDisplayName = normalizePlayerName(getPlayerName()) || "GUEST";
   const oppDisplayName = opponentName || "GUEST";
-  resultSubEl.innerHTML = `${escapeHtml(`${modeLabel}・${levelLabels[currentLevel]}（オンライン）/`)} ${avatarHtml(getPlayerAvatar(), 18, "inline")}${escapeHtml(`${myDisplayName} ${you.score}もん`)}・${avatarHtml(opponentAvatar, 18, "inline")}${escapeHtml(`${oppDisplayName} ${opponent.score}もん`)}`;
-  updateResultShareLinks(`シンプルタイピングのオンライン対戦で${resultLabel}でした！（${you.score}もん せいかい）`);
+  resultSubEl.innerHTML = `${escapeHtml(`${modeLabel}・${levelLabels[currentLevel]}（${wasGhost ? "ゴースト" : "オンライン"}）/`)} ${avatarHtml(getPlayerAvatar(), 18, "inline")}${escapeHtml(`${myDisplayName} ${you.score}もん`)}・${avatarHtml(opponentAvatar, 18, "inline")}${escapeHtml(`${oppDisplayName} ${opponent.score}もん`)}`;
+  updateResultShareLinks(`シンプルタイピングの${wasGhost ? "ゴースト対戦" : "オンライン対戦"}で${resultLabel}でした！（${you.score}もん せいかい）`);
   statAccuracyEl.textContent = `${accuracy}%`;
   statSpeedEl.textContent = speed;
   statMissEl.textContent = you.miss;
   renderResultKeyMiss(playKeys);
-  const battle = msg.forfeit ? null : { friend: !!(friendRole && friendCode), close: Math.abs(you.score - opponent.score) <= 2 };
+  const battle = (msg.forfeit || wasGhost) ? null : { friend: !!(friendRole && friendCode), close: Math.abs(you.score - opponent.score) <= 2 };
   rollTitleDrop({ mode: currentMode, level: currentLevel, accuracy, speed, miss: you.miss, chars: onlineChars, battle });
   if(ws){ ws.close(); ws = null; }
   opponentName = "";
   opponentAvatar = "";
   opponentTitle = "";
+  ghostMatch = null;
 }
 
 function pickWord(){
@@ -4824,6 +5313,7 @@ function completeRealtimeWord(){
     return;
   }
   score++;
+  ghostRecWord();
   totalCharsTyped += currentWord.length;
   scoreLabelEl.textContent = `せいかい ${score} もん`;
   playSound(correctSoundEl);
@@ -4844,6 +5334,7 @@ function handleRealtimeKey(key){
     return "unmatch";
   }
   recordKeyPress(expectedKey, key, result === "unmatch");
+  ghostRecKey(expectedKey, key, result === "unmatch");
 
   if(result === "unmatch"){
     missCount++;
@@ -4979,6 +5470,7 @@ async function startGame(){
   totalCharsTyped = 0;
   timeLeft = 100;
   usedWords = [];
+  ghostRec = isLongtext ? null : createGhostRec();
   if(romajiDisplayEl){
     romajiDisplayEl.classList.remove("shake");
     romajiDisplayEl.scrollLeft = 0;
@@ -5032,6 +5524,8 @@ function runSoloCountdown(){
 
 function endGame(isNormalEnd){
   const wasLongtext = currentMode === "longtext";
+  const finishedRec = isNormalEnd && !wasLongtext ? ghostRec : null;
+  ghostRec = null;
   const playKeys = takePlayKeyDelta();
   commitKeyStats(playKeys);
   hideTitleDrop();
@@ -5050,6 +5544,7 @@ function endGame(isNormalEnd){
       return;
     }
 
+    submitGhostRun(finishedRec);
     const attempts = score + missCount;
     const accuracy = attempts === 0 ? 0 : Math.round((score / attempts) * 100);
     const speed = Math.round((totalCharsTyped / 100) * 60);
@@ -5168,6 +5663,7 @@ function submitTextboxAnswer(){
 
   if(typed !== currentWord){
     missCount++;
+    ghostRecMiss();
     hintLabelEl.textContent = "まだ違います";
     shakeInput();
     playSound(incorrectSoundEl);
@@ -5175,6 +5671,7 @@ function submitTextboxAnswer(){
   }
 
   score++;
+  ghostRecWord();
   totalCharsTyped += currentWord.length;
   scoreLabelEl.textContent = `せいかい ${score} もん`;
   playSound(correctSoundEl);
@@ -5190,8 +5687,10 @@ document.addEventListener("visibilitychange", () => {
   } else if(matchIntroEl.classList.contains("visible")){
     cancelMatchIntro();
     friendRole = null;
+    ghostMatch = null;
     setupEl.classList.remove("hidden");
   } else if(countdownEl.classList.contains("visible")){
+    ghostMatch = null;
     soloRunId++;
     abortSoloCountdown();
     if(ws){ ws.close(); ws = null; }
@@ -5222,9 +5721,9 @@ let presenceLastSent = "";
 function computePresenceState(){
   let activity = "idle";
   if(gameEl.classList.contains("visible")){
-    activity = isOnlineMode ? (friendRole ? "friend" : "online") : "solo";
+    activity = isOnlineMode ? (ghostMatch ? "solo" : friendRole ? "friend" : "online") : "solo";
   } else if(matchIntroEl.classList.contains("visible")){
-    activity = friendRole ? "friend" : "online";
+    activity = ghostMatch ? "solo" : friendRole ? "friend" : "online";
   } else if(countdownEl.classList.contains("visible")){
     activity = ws ? (friendRole ? "friend" : "online") : "solo";
   } else if(
