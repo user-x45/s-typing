@@ -1587,7 +1587,20 @@ const TITLES = [
   ["ノーミスで幽霊退治", 3, [["ghost_flawless", 3]]],
   ["AIマスター", 3, [["ghost_ai_win", 30]]],
   ["ゴーストバスター", 4, [["ghost_win", 100]]],
-  ["影を超えし者", 4, [["ghost_learned_win", 40]]]
+  ["影を超えし者", 4, [["ghost_learned_win", 40]]],
+  ["初陣の勝利", 1, [["battle_win", 1]]],
+  ["勝利の味", 1, [["battle_win", 3]]],
+  ["友だちに初勝利", 1, [["friend_win", 1]]],
+  ["勝ち星コレクター", 2, [["battle_win", 10]]],
+  ["友だちより一歩先", 2, [["friend_win", 5]]],
+  ["接戦を制す", 2, [["close_win", 3]]],
+  ["勝利の常連", 3, [["battle_win", 30]]],
+  ["フレンド最強", 3, [["friend_win", 20]]],
+  ["接戦の覇者", 3, [["close_win", 10]]],
+  ["完璧な勝利", 3, [["win_perfect", 3]]],
+  ["対戦の覇者", 4, [["battle_win", 100]]],
+  ["無傷の勝者", 4, [["win_perfect", 15]]],
+  ["フレンドの頂点", 4, [["friend_win", 50]]]
 ].map((t, id) => ({ id, name: t[0], r: t[1], need: t[2] || null }));
 
 let titleState = { owned: [0], selected: 0, counts: {} };
@@ -1704,6 +1717,10 @@ function describeNeed(key, n){
   if(key === "ghost_learned_win") return `学習ゴーストに${n}回勝利`;
   if(key === "ghost_close") return `ゴースト相手に得点差2以内の接戦を${n}回プレイ`;
   if(key === "ghost_flawless") return `ゴースト対戦にノーミスで${n}回勝利`;
+  if(key === "battle_win") return `オンライン・フレンド対戦に${n}回勝利`;
+  if(key === "friend_win") return `フレンド対戦に${n}回勝利`;
+  if(key === "close_win") return `得点差2以内の接戦を${n}回制する`;
+  if(key === "win_perfect") return `ノーミスで対戦に${n}回勝利`;
   if(key === "close") return `得点差2以内の接戦を${n}回プレイ`;
   if(key === "plays") return `${n}回プレイ`;
   if(key === "chars") return `合計${n}文字入力`;
@@ -1804,6 +1821,12 @@ function bumpTitleCounts(ctx){
     inc("battles");
     if(ctx.battle.friend) inc("friend");
     if(ctx.battle.close) inc("close");
+    if(ctx.battle.win){
+      inc("battle_win");
+      if(ctx.battle.friend) inc("friend_win");
+      if(ctx.battle.close) inc("close_win");
+      if(ctx.miss === 0) inc("win_perfect");
+    }
   }
   if(ctx.ghost){
     inc("ghost");
@@ -5097,7 +5120,7 @@ function finishOnlineGame(msg){
   statSpeedEl.textContent = speed;
   statMissEl.textContent = you.miss;
   renderResultKeyMiss(playKeys);
-  const battle = (msg.forfeit || wasGhost) ? null : { friend: !!(friendRole && friendCode), close: Math.abs(you.score - opponent.score) <= 2 };
+  const battle = (msg.forfeit || wasGhost) ? null : { friend: !!(friendRole && friendCode), close: Math.abs(you.score - opponent.score) <= 2, win: msg.result === "win" };
   rollTitleDrop({ mode: currentMode, level: currentLevel, accuracy, speed, miss: you.miss, chars: onlineChars, battle, ghost: msg.forfeit ? null : ghostKindInfo });
   if(ws){ ws.close(); ws = null; }
   opponentName = "";
@@ -5465,7 +5488,8 @@ function handleRealtimeKey(key){
   ghostRecKey(expectedKey, key, result === "unmatch");
 
   if(result === "unmatch"){
-    missCount++;
+    if(isOnlineMode) onlineMiss++;
+    else missCount++;
     hintLabelEl.textContent = "ちがうキーです";
     shakeRomaji();
     playSound(incorrectSoundEl);
