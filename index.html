@@ -352,13 +352,16 @@
   .start-row .ghost-btn{grid-column:1 / -1;}
   .ghost-sub{font-size:13px;color:var(--ink-soft);margin:-8px 0 16px;}
   .ghost-list-title{font-size:13px;font-weight:700;color:var(--ink-soft);margin:6px 0 8px;}
-  .ghost-list{max-width:360px;margin:0 auto 16px;display:flex;flex-direction:column;gap:6px;}
-  .ghost-row{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;background:transparent;border:1.5px solid var(--rule);border-radius:4px;color:var(--ink);font-size:13px;text-align:left;cursor:pointer;}
+  .ghost-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:380px;margin:0 auto 14px;}
+  .ghost-grid .start-btn{width:100%;min-width:0;padding:10px 6px;font-size:13px;letter-spacing:0;}
+  .ghost-list{max-width:380px;margin:0 auto 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .ghost-list .ghost-empty{grid-column:1 / -1;}
+  .ghost-row{display:flex;align-items:center;gap:6px;width:100%;min-width:0;padding:6px 8px;background:transparent;border:1.5px solid var(--rule);border-radius:4px;color:var(--ink);font-size:13px;text-align:left;cursor:pointer;}
   .ghost-row:hover{border-color:var(--ink);}
   .ghost-row-rank{width:22px;flex-shrink:0;text-align:center;font-weight:900;color:var(--accent);}
   .ghost-row-main{flex:1;min-width:0;display:flex;flex-direction:column;}
   .ghost-row-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .ghost-row-date{font-size:11px;color:var(--ink-soft);}
+  .ghost-row-date{display:none;}
   .ghost-row-score{flex-shrink:0;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;}
   .ghost-empty{padding:10px 0;font-size:13px;color:var(--ink-soft);}
   .ghost-intro-info{margin-top:18px;font-size:12px;line-height:1.7;color:var(--ink-soft);}
@@ -833,14 +836,15 @@
     <div class="online-status" id="ghost-menu">
       <div class="status-title">ゴースト対戦</div>
       <div class="ghost-sub" id="ghost-menu-combo"></div>
-      <div class="friend-menu-row">
-        <button class="start-btn online-btn" data-ghost-kind="near">ちかい実力のゴースト</button>
-        <button class="start-btn online-btn" data-ghost-kind="strong">ちょっと強いゴースト</button>
-        <button class="start-btn online-btn" data-ghost-kind="learned">学習ゴースト（くせを再現）</button>
+      <div class="ghost-grid">
+        <button class="start-btn online-btn" data-ghost-kind="near">ちかい実力</button>
+        <button class="start-btn online-btn" data-ghost-kind="strong">ちょっと強い</button>
+        <button class="start-btn online-btn" data-ghost-kind="learned">学習（くせ再現）</button>
+        <button class="start-btn online-btn" data-ghost-kind="me">自分のベスト</button>
       </div>
       <div class="ghost-list-title">AIゴースト（記録がなくても遊べます）</div>
-      <div class="friend-menu-row">
-        <button class="start-btn online-btn" data-ghost-kind="ai-near">ちかい実力のAI</button>
+      <div class="ghost-grid">
+        <button class="start-btn online-btn" data-ghost-kind="ai-near">ちかいAI</button>
         <button class="start-btn online-btn" data-ghost-kind="ai-easy">やさしいAI</button>
         <button class="start-btn online-btn" data-ghost-kind="ai-normal">ふつうのAI</button>
         <button class="start-btn online-btn" data-ghost-kind="ai-hard">つよいAI</button>
@@ -4399,6 +4403,7 @@ const GHOST_AI_LEVELS = {
   hard: { label: "つよい", avg: 150, miss: 0.025 }
 };
 const GHOST_AI_FALLBACK = { near: "ai-near", strong: "ai-hard", top: "ai-hard", learned: "ai-near" };
+const GHOST_ME_KEY_PREFIX = "myGhost:";
 const GHOST_AI_AVG_MIN = 60;
 const GHOST_AI_AVG_MAX = 700;
 let ghostBusy = false;
@@ -4518,6 +4523,7 @@ function submitGhostRun(g){
   const x = g.x.filter(t => t <= GHOST_DURATION_MS);
   if(w.length < GHOST_MIN_WORDS) return;
   pushGhostRef(currentMode, currentLevel, w.length);
+  saveMyGhost(currentMode, currentLevel, w, x);
   const body = Object.assign(ghostAuthFields(), {
     action: "submit",
     avatar: getPlayerAvatar(),
@@ -4634,6 +4640,26 @@ function simulateGhostRun(profile, deck){
   return { w, x };
 }
 
+function loadMyGhost(mode, level){
+  try{
+    const raw = localStorage.getItem(`${GHOST_ME_KEY_PREFIX}${mode}:${level}`);
+    if(!raw) return null;
+    const d = JSON.parse(raw);
+    if(!d || !Array.isArray(d.w) || !Array.isArray(d.x) || d.w.length === 0) return null;
+    return d;
+  }catch(e){
+    return null;
+  }
+}
+
+function saveMyGhost(mode, level, w, x){
+  const old = loadMyGhost(mode, level);
+  if(old && (old.w.length > w.length || (old.w.length === w.length && old.x.length <= x.length))) return;
+  try{
+    localStorage.setItem(`${GHOST_ME_KEY_PREFIX}${mode}:${level}`, JSON.stringify({ w, x, ts: Date.now() }));
+  }catch(e){}
+}
+
 function simulateAiRun(avg, missRate, deck){
   const first = avg * 2.2;
   const recover = avg * 2.6;
@@ -4715,6 +4741,10 @@ function renderGhostIntroInfo(){
     lines.push(`<strong>AIゴースト</strong>：${escapeHtml(g.aiLabel)}`);
     return lines.map(line => `<div>${line}</div>`).join("");
   }
+  if(g.me){
+    lines.push(`<strong>自分のベスト</strong>：${formatGhostDate(g.info.ts)} の記録 ${g.info.score}もん`);
+    return lines.map(line => `<div>${line}</div>`).join("");
+  }
   if(g.learned){
     lines.push(`<strong>学習ゴースト</strong>：${escapeHtml(g.info.name)}さんのタイピングのくせを再現します`);
     if(g.profileUpdatedAt) lines.push(`学習データ ${formatGhostDate(g.profileUpdatedAt)} 時点`);
@@ -4767,8 +4797,14 @@ async function startGhostChallenge(kind, id){
   try{
     await ensureWordList(currentMode, currentLevel);
     const isAi = kind.startsWith("ai-");
+    const mine = kind === "me" ? loadMyGhost(currentMode, currentLevel) : null;
+    if(kind === "me" && !mine){
+      releaseKeyboard();
+      showCustomAlert("まだ自分のゴーストがありません。ひとりで練習すると、自己ベストが記録されます。");
+      return;
+    }
     let data = null;
-    if(!isAi){
+    if(!isAi && kind !== "me"){
       try{
         data = await ghostPost({ action: "pick", kind, id: id || "", target: getGhostTarget() });
       }catch(e){
@@ -4791,6 +4827,17 @@ async function startGhostChallenge(kind, id){
         info: data.ghost,
         habit: data.habit || null,
         profileUpdatedAt: data.profile ? data.profile.updatedAt : 0
+      };
+    }else if(mine){
+      ghostMatch = {
+        kind,
+        learned: false,
+        me: true,
+        run: { w: mine.w, x: mine.x },
+        deck,
+        info: { name: "ベストの自分", avatar: getPlayerAvatar(), title: "", ts: mine.ts, score: mine.w.length, miss: mine.x.length },
+        habit: null,
+        profileUpdatedAt: 0
       };
     }else if(kind === "id"){
       releaseKeyboard();
