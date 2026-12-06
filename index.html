@@ -367,9 +367,7 @@
 
   .keyboard-guide{--kb-u:28px;--kb-gap:4px;display:none;width:fit-content;max-width:100%;margin:clamp(10px,2vh,16px) auto 0;user-select:none;}
   .keyboard-guide.visible{display:block;}
-  .kb-row{display:flex;justify-content:flex-start;gap:var(--kb-gap);margin-bottom:var(--kb-gap);}
-  .kb-row:nth-child(2){margin-left:calc((var(--kb-u) + var(--kb-gap)) * 0.5);}
-  .kb-row:nth-child(3){margin-left:calc((var(--kb-u) + var(--kb-gap)) * 0.75);}
+  .kb-row{display:flex;justify-content:center;gap:var(--kb-gap);margin-bottom:var(--kb-gap);}
   .kb-row:nth-child(4) > .kb-key.wide:first-child{min-width:calc((var(--kb-u) + var(--kb-gap)) * 1.25 - var(--kb-gap));}
   .kb-row:nth-child(5) > .kb-key:not(.space){min-width:calc((var(--kb-u) + var(--kb-gap)) * 1.25 - var(--kb-gap));}
   .kb-key{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 4px;background:var(--sheet);border:1px solid var(--rule);border-bottom-width:2px;border-radius:3px;font-size:11px;font-weight:700;color:var(--ink-soft);font-family:var(--mono);}
@@ -4742,6 +4740,7 @@ function renderGhostList(top){
 async function openGhostMenu(){
   if(currentMode === "longtext") return;
   setupEl.classList.add("hidden");
+  window.scrollTo(0, 0);
   ghostMenuEl.classList.remove("ghost-menu-busy");
   ghostMenuEl.classList.add("visible");
   ghostComboEl.textContent = `${modeLabels[currentMode] || ""}・${levelLabels[currentLevel] || ""}`;
@@ -4822,6 +4821,7 @@ async function startGhostChallenge(kind, id){
     opponentAvatar = ghostMatch.info.avatar || "";
     opponentTitle = ghostMatch.info.title || "";
     ghostMenuEl.classList.remove("visible");
+    window.scrollTo(0, 0);
     showMatchIntro();
   }catch(e){
     releaseKeyboard();
