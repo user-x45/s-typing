@@ -4716,15 +4716,7 @@ function renderGhostIntroInfo(){
     if(g.profileUpdatedAt) lines.push(`学習データ ${formatGhostDate(g.profileUpdatedAt)} 時点`);
   }else{
     if(g.kind === "learned") lines.push("学習データがまだ少ないため、録画ゴーストで対戦します");
-    lines.push(`<strong>${formatGhostDate(g.info.ts)}</strong> の記録：${g.info.score}もん・ミス${g.info.miss}`);
-  }
-  const h = g.habit;
-  if(h && h.samples >= 20){
-    const parts = [`平均 ${h.avgMs}ms/キー`];
-    if(h.slow.length) parts.push(`おそいキー ${h.slow.join(" ")}`);
-    if(h.weak.length) parts.push(`ミスしやすいキー ${h.weak.join(" ")}`);
-    if(h.pairs.length) parts.push(`よくある打ちまちがい ${h.pairs.map(p => p.replace(">", "→")).join(" ")}`);
-    lines.push(escapeHtml(parts.join("・")));
+    lines.push(`<strong>${formatGhostDate(g.info.ts)}</strong> の記録：${g.info.score}もん`);
   }
   return lines.map(line => `<div>${line}</div>`).join("");
 }
@@ -4734,7 +4726,7 @@ function renderGhostList(top){
     ghostListEl.innerHTML = `<div class="ghost-empty">まだゴーストがいません。AIゴーストで遊べます。ひとりで練習すると、あなたのプレイがゴーストとして残ります</div>`;
     return;
   }
-  ghostListEl.innerHTML = top.map((e, i) => `<button class="ghost-row" data-ghost-id="${escapeHtml(e.id)}"><span class="ghost-row-rank">${i + 1}</span>${avatarHtml(e.avatar || "", 24)}<span class="ghost-row-main"><span class="ghost-row-name">${escapeHtml(e.name)}</span><span class="ghost-row-date">${formatGhostDate(e.ts)}</span></span><span class="ghost-row-score">${e.score}もん・ミス${e.miss}</span></button>`).join("");
+  ghostListEl.innerHTML = top.map((e, i) => `<button class="ghost-row" data-ghost-id="${escapeHtml(e.id)}"><span class="ghost-row-rank">${i + 1}</span>${avatarHtml(e.avatar || "", 24)}<span class="ghost-row-main"><span class="ghost-row-name">${escapeHtml(e.name)}</span><span class="ghost-row-date">${formatGhostDate(e.ts)}</span></span><span class="ghost-row-score">${e.score}もん</span></button>`).join("");
 }
 
 async function openGhostMenu(){
@@ -5044,8 +5036,7 @@ function resetTimerFill(){
 
 function updateOpponentHud(){
   const displayName = opponentName || "GUEST";
-  const missText = ghostMatch ? ` ミス${ghostMiss}` : "";
-  setHudLabel(opponentScoreLabelEl, opponentAvatar, `${displayName} ${opponentScore} もん${missText}`);
+  setHudLabel(opponentScoreLabelEl, opponentAvatar, `${displayName} ${opponentScore} もん`);
 }
 
 function setHudLabel(el, avatar, text){
