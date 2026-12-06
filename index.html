@@ -361,7 +361,6 @@
   .ghost-row-date{font-size:11px;color:var(--ink-soft);}
   .ghost-row-score{flex-shrink:0;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;}
   .ghost-empty{padding:10px 0;font-size:13px;color:var(--ink-soft);}
-  .ghost-share{max-width:320px;margin:0 auto 16px;text-align:left;line-height:1.5;}
   .ghost-intro-info{margin-top:18px;font-size:12px;line-height:1.7;color:var(--ink-soft);}
   .ghost-intro-info strong{color:var(--ink);}
   .ghost-menu-busy .start-btn,.ghost-menu-busy .ghost-row{opacity:0.5;pointer-events:none;}
@@ -664,8 +663,8 @@
       <div class="news-banner hidden" id="news-banner">
         <button type="button" class="news-close" id="news-close-btn" aria-label="閉じる">×</button>
         <div class="news-title"><i class="fas fa-bullhorn"></i> お知らせ</div>
-        <p class="news-text">アバター機能を追加しました。性別・顔のパーツ・服の色などを自由にカスタマイズできます。対戦の前には、自分と相手のアバターが表示されます。</p>
-        <button type="button" class="news-try-btn" id="news-try-btn">アバターを作る</button>
+        <p class="news-text">ゴースト対戦を追加しました。ちかい実力のゴーストや、あなたのくせを再現する学習ゴースト、全国トップ10に挑戦できます。記録がなくても、AIゴーストといつでも対戦できます。</p>
+        <button type="button" class="news-try-btn" id="news-try-btn">ゴースト対戦を試す</button>
       </div>
       <div class="mode-tabs">
         <button class="mode-btn active" data-mode="hiragana">ひらがな</button>
@@ -846,10 +845,6 @@
       </div>
       <div class="ghost-list-title">全国トップ10に挑戦</div>
       <div class="ghost-list" id="ghost-list"></div>
-      <label class="mute-check-label ghost-share">
-        <input type="checkbox" id="ghost-share-check" class="mute-check">
-        自分のプレイを全国のゴーストとして公開する（名前・日付つき）
-      </label>
       <button class="retry-btn" id="ghost-menu-back-btn">戻る</button>
     </div>
 
@@ -1578,7 +1573,21 @@ const TITLES = [
   ["接戦の主役", 3, [["close", 10]]],
   ["かけがえのない好敵手", 3, [["friend", 20]]],
   ["対戦の鬼", 4, [["battles", 100]]],
-  ["名勝負メーカー", 4, [["close", 30]]]
+  ["名勝負メーカー", 4, [["close", 30]]],
+  ["ゴーストと初対戦", 1, [["ghost", 1]]],
+  ["影を追うもの", 1, [["ghost", 3]]],
+  ["AIとはじめまして", 1, [["ghost_ai", 1]]],
+  ["ゴースト初勝利", 1, [["ghost_win", 1]]],
+  ["ゴースト常連", 2, [["ghost", 10]]],
+  ["AIキラー", 2, [["ghost_ai_win", 5]]],
+  ["くせを見抜く者", 2, [["ghost_learned", 3]]],
+  ["ゴースト接戦", 2, [["ghost_close", 3]]],
+  ["幽霊ハンター", 3, [["ghost_win", 25]]],
+  ["学習ゴースト撃破", 3, [["ghost_learned_win", 10]]],
+  ["ノーミスで幽霊退治", 3, [["ghost_flawless", 3]]],
+  ["AIマスター", 3, [["ghost_ai_win", 30]]],
+  ["ゴーストバスター", 4, [["ghost_win", 100]]],
+  ["影を超えし者", 4, [["ghost_learned_win", 40]]]
 ].map((t, id) => ({ id, name: t[0], r: t[1], need: t[2] || null }));
 
 let titleState = { owned: [0], selected: 0, counts: {} };
@@ -1687,6 +1696,14 @@ function describeNeed(key, n){
   if(key === "titles") return `称号を${n}個獲得`;
   if(key === "battles") return `対戦を${n}回プレイ`;
   if(key === "friend") return `フレンド対戦を${n}回プレイ`;
+  if(key === "ghost") return `ゴースト対戦を${n}回プレイ`;
+  if(key === "ghost_win") return `ゴースト対戦に${n}回勝利`;
+  if(key === "ghost_ai") return `AIゴーストと${n}回対戦`;
+  if(key === "ghost_ai_win") return `AIゴーストに${n}回勝利`;
+  if(key === "ghost_learned") return `学習ゴーストと${n}回対戦`;
+  if(key === "ghost_learned_win") return `学習ゴーストに${n}回勝利`;
+  if(key === "ghost_close") return `ゴースト相手に得点差2以内の接戦を${n}回プレイ`;
+  if(key === "ghost_flawless") return `ゴースト対戦にノーミスで${n}回勝利`;
   if(key === "close") return `得点差2以内の接戦を${n}回プレイ`;
   if(key === "plays") return `${n}回プレイ`;
   if(key === "chars") return `合計${n}文字入力`;
@@ -1787,6 +1804,18 @@ function bumpTitleCounts(ctx){
     inc("battles");
     if(ctx.battle.friend) inc("friend");
     if(ctx.battle.close) inc("close");
+  }
+  if(ctx.ghost){
+    inc("ghost");
+    if(ctx.ghost.ai) inc("ghost_ai");
+    if(ctx.ghost.learned) inc("ghost_learned");
+    if(ctx.ghost.close) inc("ghost_close");
+    if(ctx.ghost.win){
+      inc("ghost_win");
+      if(ctx.ghost.ai) inc("ghost_ai_win");
+      if(ctx.ghost.learned) inc("ghost_learned_win");
+      if(ctx.miss === 0) inc("ghost_flawless");
+    }
   }
   if(today > (c.lastday || 0)){
     inc("days");
@@ -3335,7 +3364,6 @@ const friendWaitingEl = document.getElementById("friend-waiting");
 const ghostMenuEl = document.getElementById("ghost-menu");
 const ghostListEl = document.getElementById("ghost-list");
 const ghostComboEl = document.getElementById("ghost-menu-combo");
-const ghostShareCheckEl = document.getElementById("ghost-share-check");
 const matchIntroTitleEl = document.getElementById("match-intro-title");
 const matchIntroGhostInfoEl = document.getElementById("match-intro-ghost-info");
 const friendCodeLabelEl = document.getElementById("friend-code-label");
@@ -3919,9 +3947,9 @@ function syncUrlHashSilently(){
 document.getElementById("footer-year").textContent = new Date().getFullYear();
 
 (function initNewsBanner(){
-  const NEWS_KEY = "newsAvatarDismissed";
-  const NEWS_START_JST = "2026-12-02";
-  const NEWS_END_JST = "2026-12-07";
+  const NEWS_KEY = "newsGhostDismissed";
+  const NEWS_START_JST = "2026-12-06";
+  const NEWS_END_JST = "2026-12-11";
   const bannerEl = document.getElementById("news-banner");
   const jstToday = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
   let dismissed = false;
@@ -3933,7 +3961,7 @@ document.getElementById("footer-year").textContent = new Date().getFullYear();
     try{ localStorage.setItem(NEWS_KEY, "1"); }catch(e){}
   });
   document.getElementById("news-try-btn").addEventListener("click", () => {
-    openAvatarEditor();
+    openGhostMenu();
   });
 })();
 
@@ -4328,7 +4356,6 @@ document.getElementById("friend-join-cancel-btn").addEventListener("click", () =
 document.getElementById("friend-join-submit-btn").addEventListener("click", startFriendJoin);
 document.getElementById("friend-waiting-cancel-btn").addEventListener("click", cancelFriend);
 
-const GHOST_SHARE_KEY = "ghostShare";
 const GHOST_GUEST_ID_KEY = "ghostGuestId";
 const GHOST_REF_KEEP = 5;
 const GHOST_DURATION_MS = 100000;
@@ -4350,14 +4377,6 @@ const GHOST_AI_FALLBACK = { near: "ai-near", strong: "ai-hard", top: "ai-hard", 
 const GHOST_AI_AVG_MIN = 60;
 const GHOST_AI_AVG_MAX = 700;
 let ghostBusy = false;
-
-function isGhostShareOn(){
-  try{
-    return localStorage.getItem(GHOST_SHARE_KEY) !== "0";
-  }catch(e){
-    return true;
-  }
-}
 
 function getGhostGuestId(){
   try{
@@ -4474,7 +4493,6 @@ function submitGhostRun(g){
   const x = g.x.filter(t => t <= GHOST_DURATION_MS);
   if(w.length < GHOST_MIN_WORDS) return;
   pushGhostRef(currentMode, currentLevel, w.length);
-  if(!isGhostShareOn()) return;
   const body = Object.assign(ghostAuthFields(), {
     action: "submit",
     avatar: getPlayerAvatar(),
@@ -4703,7 +4721,6 @@ async function openGhostMenu(){
   setupEl.classList.add("hidden");
   ghostMenuEl.classList.remove("ghost-menu-busy");
   ghostMenuEl.classList.add("visible");
-  ghostShareCheckEl.checked = isGhostShareOn();
   ghostComboEl.textContent = `${modeLabels[currentMode] || ""}・${levelLabels[currentLevel] || ""}`;
   ghostListEl.innerHTML = `<div class="ghost-empty">読み込み中…</div>`;
   const mode = currentMode;
@@ -4851,11 +4868,6 @@ ghostMenuEl.addEventListener("click", (e) => {
   }
   const row = e.target.closest("[data-ghost-id]");
   if(row) startGhostChallenge("id", row.dataset.ghostId);
-});
-ghostShareCheckEl.addEventListener("change", () => {
-  try{
-    localStorage.setItem(GHOST_SHARE_KEY, ghostShareCheckEl.checked ? "1" : "0");
-  }catch(e){}
 });
 
 const matchIntroEl = document.getElementById("match-intro");
@@ -5048,6 +5060,7 @@ function finishOnlineGame(msg){
   const recorded = ghostRec;
   ghostRec = null;
   const wasGhost = Boolean(ghostMatch);
+  const ghostKindInfo = ghostMatch ? { ai: Boolean(ghostMatch.ai), learned: Boolean(ghostMatch.learned), win: msg.result === "win", close: Math.abs(msg.you.score - msg.opponent.score) <= 2 } : null;
   clearInterval(ghostTimerId);
   if(!msg.forfeit) submitGhostRun(recorded);
   const playKeys = takePlayKeyDelta();
@@ -5085,7 +5098,7 @@ function finishOnlineGame(msg){
   statMissEl.textContent = you.miss;
   renderResultKeyMiss(playKeys);
   const battle = (msg.forfeit || wasGhost) ? null : { friend: !!(friendRole && friendCode), close: Math.abs(you.score - opponent.score) <= 2 };
-  rollTitleDrop({ mode: currentMode, level: currentLevel, accuracy, speed, miss: you.miss, chars: onlineChars, battle });
+  rollTitleDrop({ mode: currentMode, level: currentLevel, accuracy, speed, miss: you.miss, chars: onlineChars, battle, ghost: msg.forfeit ? null : ghostKindInfo });
   if(ws){ ws.close(); ws = null; }
   opponentName = "";
   opponentAvatar = "";
