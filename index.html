@@ -3144,6 +3144,7 @@ let longtextExamRun = false;
 let longtextExamResult = null;
 let examCursorIndex = -1;
 let ltLinesCache = null;
+let examRefCache = null;
 const LONGTEXT_EXAM_INITIAL_CHARS = 1200;
 const LONGTEXT_EXAM_APPEND_CHARS = 800;
 const LONGTEXT_EXAM_MARGIN_CHARS = 600;
@@ -3186,6 +3187,7 @@ function isLongtextNewlineExpected(value){
 
 function renderLongtextWord(){
   ltLinesCache = null;
+  examRefCache = null;
   wordDisplayEl.innerHTML = currentLongtextSegments.map(seg => {
     if(seg.nl) return `<span class="char nl-mark" aria-hidden="true">↵</span><br>`;
     const chars = [...seg.base].map(c => `<span class="char">${escapeHtml(c)}</span>`).join("");
@@ -3212,6 +3214,30 @@ function extendExamText(){
   appendExamPassages(LONGTEXT_EXAM_APPEND_CHARS);
   renderLongtextWord();
   updateProgressHighlight(inputEl.value);
+}
+
+function alignExamProgress(typed, ref){
+  const wrong = [];
+  const n = typed.length;
+  let p = 0;
+  for(let i = 0; i < n && p < ref.length; i++){
+    const c = typed[i];
+    if(c === ref[p]){
+      p++;
+      continue;
+    }
+    if(c === ref[p + 1] && (i + 1 >= n || typed[i + 1] === ref[p + 2])){
+      wrong.push(p);
+      p += 2;
+      continue;
+    }
+    if(i + 1 < n && typed[i + 1] === ref[p] && (i + 2 >= n || typed[i + 2] === ref[p + 1])){
+      continue;
+    }
+    wrong.push(p);
+    p++;
+  }
+  return { p, wrong };
 }
 
 function isExamBlankChar(el){
@@ -5844,17 +5870,19 @@ function updateProgressHighlight(typed){
 
   const isLongtext = currentMode === "longtext";
   if(isLongtext && longtextExamRun){
-    const typedCount = [...typed.replace(/\s/g, "")].length;
-    let seen = 0;
-    let idx = 0;
-    while(idx < chars.length){
-      if(!isExamBlankChar(chars[idx])){
-        if(seen === typedCount) break;
-        seen++;
-      }
-      idx++;
+    if(!examRefCache){
+      examRefCache = { idx: [], ch: [] };
+      chars.forEach((el, i) => {
+        if(!isExamBlankChar(el)){
+          examRefCache.idx.push(i);
+          examRefCache.ch.push(el.textContent);
+        }
+      });
     }
-    for(let i = 0; i < idx; i++) chars[i].classList.add("done");
+    const prog = alignExamProgress([...typed.replace(/\s/g, "")], examRefCache.ch);
+    const wrongSet = new Set(prog.wrong.map(w => examRefCache.idx[w]));
+    const idx = prog.p < examRefCache.idx.length ? examRefCache.idx[prog.p] : chars.length;
+    for(let i = 0; i < idx; i++) chars[i].classList.add(wrongSet.has(i) ? "wrong" : "done");
     if(idx < chars.length) chars[idx].classList.add("current");
     examCursorIndex = idx;
     longtextInputEl.setAttribute("enterkeyhint", "enter");
