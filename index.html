@@ -735,7 +735,7 @@
         </div>
       </div>
 
-      <div class="longtext-note">長文モードには対戦・ランキングはありません。「検定形式」では、長い文章を止まらずに入力し、誤字は終了後にまとめて採点します（改行・空白は採点に含みません）。制限時間は3分・5分・10分から選べます。「練習」では1問ずつ確定して正誤を判定し、制限時間「なし」も選べます。制限時間なしのときや途中でやめるときは、プレイ中の右上の「終了」ボタンを押してください。</div>
+      <div class="longtext-note">長文モードには対戦・ランキングはありません。<br>「検定形式」では、長い文章を止まらずに入力し、誤字は終了後にまとめて採点します（改行・空白は採点に含みません）。<br>制限時間は3分・5分・10分から選べます。<br>「練習」では1問ずつ確定して正誤を判定し、制限時間「なし」も選べます。<br>制限時間なしのときや途中でやめるときは、プレイ中の右上の「終了」ボタンを押してください。</div>
 
       <div class="high-score-label setup-high-score" id="setup-high-score">ハイスコア 0</div>
 
@@ -3198,7 +3198,7 @@ function renderLongtextWord(){
 function appendExamPassages(minChars){
   let added = 0;
   for(let guard = 0; added < minChars && guard < 400; guard++){
-    const segs = insertLongtextBreaks(parseRubyText(pickWord())).map(seg => ({ base: seg.base, ruby: "", nl: !!seg.nl }));
+    const segs = insertLongtextBreaks(parseRubyText(pickWord()));
     if(currentLongtextSegments.length > 0) currentLongtextSegments.push({ base: "\n", ruby: "", nl: true });
     segs.forEach(seg => {
       currentLongtextSegments.push(seg);
@@ -3254,7 +3254,7 @@ function scrollLongtextToCursor(){
   if(!ltLinesCache) ltLinesCache = measureLongtextLines();
   const lines = ltLinesCache;
   const pad = 4;
-  const visibleLines = longtextExamRun ? (IS_TOUCH_DEVICE ? 3 : 5) : 2;
+  const visibleLines = IS_TOUCH_DEVICE ? 3 : 5;
   if(lines.length <= visibleLines){
     wordDisplayEl.scrollTop = 0;
     if(lines.length > 0) wordDisplayEl.style.height = `${Math.ceil(lines[lines.length - 1].bottom + pad)}px`;
