@@ -243,6 +243,12 @@
   .romaji-display.uppercase{text-transform:uppercase;}
   .romaji-display.shake{animation:shake 0.3s ease;}
   .rchar{display:inline-block;}
+  #fx-layer{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden;}
+  .fx-p{position:absolute;left:0;top:0;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--accent);will-change:transform,opacity;}
+  .fx-p.star{border-radius:1px;width:6px;height:6px;}
+  .fx-p.miss{background:var(--miss);border-radius:1px;width:6px;height:6px;}
+  .fx-ring{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border:2px solid var(--accent);border-radius:50%;will-change:transform,opacity;}
+  .fx-ring.miss{border-color:var(--miss);}
   .rchar.done{color:var(--accent);}
 
   .input-row{display:flex;gap:8px;align-items:stretch;position:relative;}
@@ -5100,9 +5106,11 @@ function handleOnlineSubmit(typed){
     ghostRecMiss();
     hintLabelEl.textContent = "まだ違います";
     shakeInput();
+    typeFx("miss");
     playSound(incorrectSoundEl);
     return;
   }
+  typeFx("word");
   onlineScore++;
   ghostRecWord();
   onlineChars += currentWord.length;
@@ -5513,6 +5521,80 @@ function completeRealtimeWord(){
   nextWord();
 }
 
+const fxLayerEl = (() => {
+  const el = document.createElement("div");
+  el.id = "fx-layer";
+  el.setAttribute("aria-hidden", "true");
+  document.body.appendChild(el);
+  return el;
+})();
+const fxReduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function fxAnchorPoint(kind){
+  const romajiVisible = romajiDisplayEl && !romajiDisplayEl.classList.contains("hidden") && romajiDisplayEl.offsetParent !== null;
+  if(kind !== "word" && romajiVisible){
+    const box = romajiDisplayEl.getBoundingClientRect();
+    const done = romajiDisplayEl.querySelector(".rchar.done");
+    const cur = romajiDisplayEl.querySelector(".rchar.current");
+    const ref = kind === "miss" ? cur : done;
+    if(ref && ref.textContent){
+      const r = ref.getBoundingClientRect();
+      const x = kind === "miss" ? r.left : r.right;
+      return { x: Math.min(Math.max(x, box.left + 4), box.right - 4), y: box.top + box.height / 2 };
+    }
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  }
+  const wbox = wordDisplayEl.getBoundingClientRect();
+  return { x: wbox.left + wbox.width / 2, y: wbox.top + wbox.height / 2 };
+}
+
+function fxBurst(x, y, count, spread, life, cls, lift){
+  for(let i = 0; i < count; i++){
+    const p = document.createElement("span");
+    p.className = "fx-p " + cls;
+    fxLayerEl.appendChild(p);
+    const angle = Math.random() * Math.PI * 2;
+    const dist = spread * (0.45 + Math.random() * 0.75);
+    const dx = Math.cos(angle) * dist;
+    const dy = Math.sin(angle) * dist - lift;
+    const rot = (Math.random() - 0.5) * 360;
+    const dur = life * (0.75 + Math.random() * 0.5);
+    const anim = p.animate([
+      { transform: `translate(${x}px,${y}px) scale(1) rotate(0deg)`, opacity: 1 },
+      { transform: `translate(${x + dx}px,${y + dy + 14}px) scale(0.2) rotate(${rot}deg)`, opacity: 0 }
+    ], { duration: dur, easing: "cubic-bezier(0.15,0.7,0.3,1)", fill: "forwards" });
+    anim.onfinish = () => p.remove();
+  }
+}
+
+function fxRing(x, y, size, life, cls){
+  const ring = document.createElement("span");
+  ring.className = "fx-ring" + (cls ? " " + cls : "");
+  fxLayerEl.appendChild(ring);
+  const anim = ring.animate([
+    { transform: `translate(${x}px,${y}px) scale(0.4)`, opacity: 0.9 },
+    { transform: `translate(${x}px,${y}px) scale(${size / 24})`, opacity: 0 }
+  ], { duration: life, easing: "ease-out", fill: "forwards" });
+  anim.onfinish = () => ring.remove();
+}
+
+function typeFx(kind){
+  if(fxReduceMotion.matches) return;
+  if(!gameEl.classList.contains("visible")) return;
+  if(fxLayerEl.childElementCount > 80) return;
+  const pt = fxAnchorPoint(kind);
+  if(kind === "key"){
+    fxBurst(pt.x, pt.y, 5, 34, 420, "", 10);
+  }else if(kind === "word"){
+    fxRing(pt.x, pt.y, 150, 520, "");
+    fxBurst(pt.x, pt.y, 16, 120, 650, "star", 20);
+    fxBurst(pt.x, pt.y, 8, 70, 500, "", 10);
+  }else{
+    fxRing(pt.x, pt.y, 54, 300, "miss");
+    fxBurst(pt.x, pt.y, 6, 30, 360, "miss", 0);
+  }
+}
+
 function handleRealtimeKey(key){
   if(!typingText){
     setupRealtimeWord();
@@ -5534,6 +5616,7 @@ function handleRealtimeKey(key){
     else missCount++;
     hintLabelEl.textContent = "ちがうキーです";
     shakeRomaji();
+    typeFx("miss");
     playSound(incorrectSoundEl);
     if(IS_TOUCH_DEVICE && navigator.vibrate) navigator.vibrate(25);
     return result;
@@ -5545,7 +5628,10 @@ function handleRealtimeKey(key){
   updateSentenceProgressHighlight();
 
   if(result === "complete"){
+    typeFx("word");
     completeRealtimeWord();
+  }else{
+    typeFx("key");
   }
   return result;
 }
@@ -5845,11 +5931,13 @@ function submitTextboxAnswer(){
       longtextStats.ng++;
       hintLabelEl.textContent = describeLongtextMismatch(typed);
       shakeInput();
+      typeFx("miss");
       playSound(incorrectSoundEl);
       return;
     }
     longtextStats.ok++;
     longtextStats.chars += currentWord.length;
+    typeFx("word");
     playSound(correctSoundEl);
     nextWord();
     return;
@@ -5860,6 +5948,7 @@ function submitTextboxAnswer(){
     ghostRecMiss();
     hintLabelEl.textContent = "まだ違います";
     shakeInput();
+    typeFx("miss");
     playSound(incorrectSoundEl);
     return;
   }
@@ -5868,6 +5957,7 @@ function submitTextboxAnswer(){
   ghostRecWord();
   totalCharsTyped += currentWord.length;
   scoreLabelEl.textContent = `せいかい ${score} もん`;
+  typeFx("word");
   playSound(correctSoundEl);
   nextWord();
 }
