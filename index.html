@@ -485,7 +485,9 @@
   #word-display.longtext rt{font-family:inherit;font-size:0.5em;font-weight:500;letter-spacing:0.02em;color:var(--ink-soft);}
   #word-display.longtext.no-furigana rt{display:none;}
   #word-display.longtext .char{display:inline;}
-  #word-display.longtext .nl-mark{display:inline-block;margin-left:0.25em;font-size:0.7em;font-weight:500;letter-spacing:0;opacity:0.7;user-select:none;-webkit-user-select:none;pointer-events:none;}
+  #word-display.longtext .nl-mark{display:inline-block;margin:0 0.3em 0 0.4em;padding:0 0.4em;font-size:0.75em;font-weight:900;line-height:1.5;letter-spacing:0;color:var(--accent);border:1.5px solid var(--accent);border-radius:4px;vertical-align:0.1em;user-select:none;-webkit-user-select:none;pointer-events:none;}
+  #word-display.longtext .char.nl-mark.done{opacity:0.4;}
+  #word-display.longtext .char.nl-mark.current{background:var(--accent);color:var(--accent-ink);box-shadow:none;}
   #word-display.longtext .char.current{box-shadow:inset 0 -3px 0 var(--accent);}
   #word-display.longtext .char.wrong{color:var(--ink);text-decoration:underline wavy var(--ink);text-decoration-thickness:2px;text-underline-offset:4px;}
   .game.longtext .word-frame{text-align:left;padding-bottom:0;margin-bottom:8px;}
@@ -512,6 +514,7 @@
   .result.lt-exam .lt-grade{display:block;}
   .lt-grade small{display:block;font-size:11px;font-weight:500;color:var(--ink-soft);}
   .time-limits-label.spaced{margin-top:14px;}
+  .time-limits.exam-on .level-btn[data-limit="0"]{display:none;}
   .game.longtext.exam .submit-btn{display:none !important;}
   .input-mode-note{margin:-6px 0 16px;font-size:12px;line-height:1.6;color:var(--ink-soft);}
   .is-touch #word-display.longtext{white-space:normal;overflow-y:hidden;touch-action:none;overscroll-behavior:contain;font-size:clamp(17px,4.7vw,21px);line-height:2.1;letter-spacing:0.02em;max-height:4.2em;}
@@ -732,7 +735,7 @@
         </div>
       </div>
 
-      <div class="longtext-note">長文モードには対戦・ランキングはありません。「検定形式」では、長い文章を止まらずに入力し、誤字は終了後にまとめて採点します（改行・空白は採点に含みません）。「練習」では1問ずつ確定して正誤を判定します。制限時間は「なし・3分・5分・10分」から選べます。制限時間なしのときや途中でやめるときは、プレイ中の右上の「終了」ボタンを押してください。</div>
+      <div class="longtext-note">長文モードには対戦・ランキングはありません。「検定形式」では、長い文章を止まらずに入力し、誤字は終了後にまとめて採点します（改行・空白は採点に含みません）。制限時間は3分・5分・10分から選べます。「練習」では1問ずつ確定して正誤を判定し、制限時間「なし」も選べます。制限時間なしのときや途中でやめるときは、プレイ中の右上の「終了」ボタンを押してください。</div>
 
       <div class="high-score-label setup-high-score" id="setup-high-score">ハイスコア 0</div>
 
@@ -3167,9 +3170,9 @@ function insertLongtextBreaks(segments){
       out.push(seg);
       return;
     }
-    (seg.base.match(/[^。]*。|[^。]+/g) || []).forEach(part => {
-      out.push({ base: part, ruby: "" });
-      if(part.endsWith("。")) out.push({ base: "\n", ruby: "", nl: true });
+    seg.base.split("\n").forEach((part, i) => {
+      if(i > 0) out.push({ base: "\n", ruby: "", nl: true });
+      if(part !== "") out.push({ base: part, ruby: "" });
     });
   });
   const last = out[out.length - 1];
@@ -3251,14 +3254,15 @@ function scrollLongtextToCursor(){
   if(!ltLinesCache) ltLinesCache = measureLongtextLines();
   const lines = ltLinesCache;
   const pad = 4;
-  if(lines.length <= 2){
+  const visibleLines = longtextExamRun ? (IS_TOUCH_DEVICE ? 3 : 5) : 2;
+  if(lines.length <= visibleLines){
     wordDisplayEl.scrollTop = 0;
     if(lines.length > 0) wordDisplayEl.style.height = `${Math.ceil(lines[lines.length - 1].bottom + pad)}px`;
     return;
   }
   const last = lines.length - 1;
   const startOf = (k) => k > 0 ? lines[k - 1].bottom : 0;
-  const needed = (k) => lines[Math.min(k + 1, last)].bottom + pad - startOf(k);
+  const needed = (k) => lines[Math.min(k + visibleLines - 1, last)].bottom + pad - startOf(k);
   let maxHeight = 0;
   for(let k = 0; k <= last; k++){
     maxHeight = Math.max(maxHeight, needed(k));
@@ -3475,9 +3479,15 @@ function renderLongtextResult(){
 (function initLongtextExamStyle(){
   const wrap = document.getElementById("exam-style-btns");
   const btns = [...wrap.querySelectorAll(".level-btn")];
+  const limitWrap = wrap.closest(".time-limits");
   const apply = (on) => {
     longtextExam = on;
     btns.forEach(b => b.classList.toggle("active", (b.dataset.exam === "1") === on));
+    limitWrap.classList.toggle("exam-on", on);
+    if(on && longtextTimeLimit === 0){
+      const defaultBtn = limitWrap.querySelector('#time-limit-btns [data-limit="600"]');
+      if(defaultBtn) defaultBtn.click();
+    }
   };
   let saved = true;
   try{ saved = localStorage.getItem("longtextExam") !== "0"; }catch(e){}
@@ -5373,7 +5383,7 @@ function renderWord(){
 
 function resetHintLabel(){
   if(currentMode === "longtext" && longtextExamRun && inputMode === "textbox"){
-    hintLabelEl.textContent = "止まらずに最後まで入力。誤字は終了後にまとめて採点します";
+    hintLabelEl.textContent = "止まらずに入力。採点は終了後です";
     return;
   }
   if(inputMode === "realtime"){
