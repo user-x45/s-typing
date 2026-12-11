@@ -1046,7 +1046,7 @@
     <div class="name-input-message" id="name-input-message">お名前を入力してください（6文字まで）</div>
     <div class="name-input-note">本名など個人を特定できる名前は入力しないでください。<br>不適切な名前は使用できません。</div>
     <input type="text" id="name-input-field" maxlength="6" autocomplete="off" placeholder="GUEST">
-    <label class="guest-import hidden" id="guest-import-row"><input type="checkbox" id="guest-import-check"> ゲストでのプレイデータを引き継ぐ（ハイスコア・プレイ記録・称号・キー入力の記録）</label>
+    <label class="guest-import hidden" id="guest-import-row"><input type="checkbox" id="guest-import-check"> <span id="guest-import-text"></span></label>
     <div class="name-input-status" id="name-input-status" role="status" aria-live="polite"></div>
     <button class="name-input-btn" id="name-input-btn">登録</button>
   </div>
@@ -1451,6 +1451,9 @@ function getGuestImportChoice(){
 
 function showNameInputModal(callback, prefill, offerGuestImport){
   guestImportCheckEl.checked = true;
+  const guestName = localStorage.getItem(GUEST_NAME_KEY);
+  const owner = guestName && guestName !== "GUEST" ? `「${guestName}」` : "ゲスト";
+  document.getElementById("guest-import-text").textContent = `${owner}でのプレイデータを引き継ぐ（ハイスコア・プレイ記録・称号・キー入力の記録）`;
   guestImportRowEl.classList.toggle("hidden", !(offerGuestImport && hasGuestData()));
   if(!offerGuestImport) guestImportCheckEl.checked = false;
   nameInputCallback = callback;
