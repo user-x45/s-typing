@@ -1435,16 +1435,28 @@ function collectGuestData(){
   }
   let keyStats = null;
   try{ keyStats = JSON.parse(localStorage.getItem(GUEST_KEY_STATS_KEY) || "null"); }catch(e){}
-  return { highScores, playRecords: getGuestPlayRecords(), titles: loadGuestTitles(), keyStats };
+  return { highScores, playRecords: getGuestPlayRecords(), titles: loadGuestTitles(), keyStats, avatar: loadGuestAvatar(), inputMode: localStorage.getItem(GUEST_INPUT_MODE_KEY), displaySettings: getGuestDisplaySettings() };
 }
 
 function hasGuestData(){
   const data = collectGuestData();
   return Object.keys(data.highScores).length > 0
+    || Boolean(data.avatar || data.inputMode)
+    || [SHOW_ROMAJI_KEY, SHOW_HIRAGANA_KEY, ROMAJI_UPPERCASE_KEY, SHOW_KEYBOARD_KEY].some(key => localStorage.getItem(key) !== null)
+    || guestGhostKeys().length > 0
     || data.playRecords.length > 0
     || data.titles.owned.some(id => Number(id) !== 0)
     || Object.keys(data.titles.counts || {}).length > 0
     || Boolean(data.keyStats && data.keyStats.k && Object.keys(data.keyStats.k).length > 0);
+}
+
+function clearImportedGuestData(){
+  try{
+    Object.keys(localStorage)
+      .filter(key => /^highScore_(hiragana|katakana|sentence)_(beginner|intermediate|advanced)$/.test(key))
+      .forEach(key => localStorage.removeItem(key));
+    [GUEST_PLAY_RECORDS_KEY, GUEST_TITLES_KEY, GUEST_KEY_STATS_KEY, GUEST_NAME_KEY, GUEST_AVATAR_KEY, GUEST_INPUT_MODE_KEY, SHOW_ROMAJI_KEY, SHOW_HIRAGANA_KEY, ROMAJI_UPPERCASE_KEY, SHOW_KEYBOARD_KEY, GHOST_GUEST_ID_KEY].forEach(key => localStorage.removeItem(key));
+  }catch(e){}
 }
 
 function getGuestImportChoice(){
@@ -1455,11 +1467,12 @@ function showNameInputModal(callback, prefill, offerGuestImport){
   guestImportCheckEl.checked = true;
   const guestName = localStorage.getItem(GUEST_NAME_KEY);
   const owner = guestName && guestName !== "GUEST" ? `「${guestName}」` : "ゲスト";
-  document.getElementById("guest-import-text").textContent = `${owner}でのプレイデータを引き継ぐ（ハイスコア・プレイ記録・称号・キー入力の記録）`;
+  document.getElementById("guest-import-text").textContent = `${owner}でのプレイデータを引き継ぐ（ハイスコア・プレイ記録・称号・キー入力の記録・アバター・設定・ゴースト）。引き継ぐと、この端末のゲストのデータは初期化されます`;
   guestImportRowEl.classList.toggle("hidden", !(offerGuestImport && hasGuestData()));
   if(!offerGuestImport) guestImportCheckEl.checked = false;
   nameInputCallback = callback;
-  nameInputFieldEl.value = prefill || "";
+  const savedName = offerGuestImport ? localStorage.getItem(GUEST_NAME_KEY) : "";
+  nameInputFieldEl.value = prefill || (savedName && savedName !== "GUEST" ? savedName : "");
   setNameInputStatus("", false);
   setNameInputBusy(false);
   nameInputOverlayEl.classList.add("visible");
@@ -2643,8 +2656,41 @@ function setSessionToken(token){
   localStorage.setItem(SESSION_TOKEN_KEY, token);
 }
 
+const ACCOUNT_UID_KEY = "accountUid";
+
+function ghostStorageKey(base){
+  const uid = localStorage.getItem(ACCOUNT_UID_KEY);
+  return uid && getSessionToken() ? `account:${uid}:${base}` : base;
+}
+
+function guestGhostKeys(){
+  return Object.keys(localStorage).filter(key => key.startsWith("myGhost:") || key.startsWith("ghostRef:"));
+}
+
+async function adoptAccountScope(token, moveGuestGhosts, knownUid){
+  try{
+    let uid = knownUid;
+    if(!uid){
+      const res = await fetch(`${RANKING_API_URL}/auth`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "verify", token })
+      });
+      uid = (await res.json()).uid;
+    }
+    if(!uid) return;
+    localStorage.setItem(ACCOUNT_UID_KEY, uid);
+    if(!moveGuestGhosts) return;
+    guestGhostKeys().forEach(key => {
+      localStorage.setItem(`account:${uid}:${key}`, localStorage.getItem(key));
+      localStorage.removeItem(key);
+    });
+  }catch(e){}
+}
+
 function clearSessionToken(){
   localStorage.removeItem(SESSION_TOKEN_KEY);
+  try{ localStorage.removeItem(ACCOUNT_UID_KEY); }catch(e){}
 }
 
 function updatePlayerNameLabel(){
@@ -2687,6 +2733,7 @@ async function loadServerHighScores(token){
 }
 
 async function showLoggedInUi(name, token, inputModeFromAccount, displaySettingsFromAccount, avatarFromAccount, titlesFromAccount){
+  if(!localStorage.getItem(ACCOUNT_UID_KEY)) await adoptAccountScope(token, false);
   currentPlayerName = name;
   if(parseAvatar(avatarFromAccount)){
     currentPlayerAvatar = avatarFromAccount;
@@ -2733,6 +2780,7 @@ async function verifySession(){
     });
     const data = await res.json();
     if(data.valid){
+      if(!localStorage.getItem(ACCOUNT_UID_KEY)) await adoptAccountScope(token, true, data.uid);
       await showLoggedInUi(data.name, token, data.inputMode, data.displaySettings, data.avatar, data.titles);
     } else {
       clearSessionToken();
@@ -2781,6 +2829,12 @@ async function handleLoginResponse(loginBody){
         ok: true,
         after: async () => {
           setSessionToken(regData.token);
+          await adoptAccountScope(regData.token, regData.imported);
+          if(regData.imported) clearImportedGuestData();
+          if(!regData.avatar){
+            regData.avatar = avatarToString(DEFAULT_AVATARS[0]);
+            postAvatarToServer(regData.token, regData.avatar).catch(() => {});
+          }
           await showLoggedInUi(regData.name, regData.token, regData.inputMode, regData.displaySettings, regData.avatar, regData.titles);
         }
       };
@@ -3284,6 +3338,12 @@ async function submitAuth(){
         ok: true,
         after: async () => {
           setSessionToken(regData.token);
+          await adoptAccountScope(regData.token, regData.imported);
+          if(regData.imported) clearImportedGuestData();
+          if(!regData.avatar){
+            regData.avatar = avatarToString(DEFAULT_AVATARS[0]);
+            postAvatarToServer(regData.token, regData.avatar).catch(() => {});
+          }
           await showLoggedInUi(regData.name, regData.token, regData.inputMode, regData.displaySettings, regData.avatar, regData.titles);
         }
       };
@@ -4965,7 +5025,7 @@ function ghostAuthFields(){
 
 function pushGhostRef(mode, level, words){
   try{
-    const key = `ghostRef:${mode}:${level}`;
+    const key = ghostStorageKey(`ghostRef:${mode}:${level}`);
     const list = JSON.parse(localStorage.getItem(key) || "[]");
     const next = (Array.isArray(list) ? list : []).concat(words).slice(-GHOST_REF_KEEP);
     localStorage.setItem(key, JSON.stringify(next));
@@ -4974,7 +5034,7 @@ function pushGhostRef(mode, level, words){
 
 function getGhostTarget(){
   try{
-    const list = JSON.parse(localStorage.getItem(`ghostRef:${currentMode}:${currentLevel}`) || "[]");
+    const list = JSON.parse(localStorage.getItem(ghostStorageKey(`ghostRef:${currentMode}:${currentLevel}`)) || "[]");
     if(!Array.isArray(list) || list.length === 0) return 0;
     return Math.round(list.reduce((a, b) => a + b, 0) / list.length);
   }catch(e){
@@ -5174,7 +5234,7 @@ function simulateGhostRun(profile, deck){
 
 function loadMyGhost(mode, level){
   try{
-    const raw = localStorage.getItem(`${GHOST_ME_KEY_PREFIX}${mode}:${level}`);
+    const raw = localStorage.getItem(ghostStorageKey(`${GHOST_ME_KEY_PREFIX}${mode}:${level}`));
     if(!raw) return null;
     const d = JSON.parse(raw);
     if(!d || !Array.isArray(d.w) || !Array.isArray(d.x) || d.w.length === 0) return null;
@@ -5188,7 +5248,7 @@ function saveMyGhost(mode, level, w, x){
   const old = loadMyGhost(mode, level);
   if(old && (old.w.length > w.length || (old.w.length === w.length && old.x.length <= x.length))) return;
   try{
-    localStorage.setItem(`${GHOST_ME_KEY_PREFIX}${mode}:${level}`, JSON.stringify({ w, x, ts: Date.now() }));
+    localStorage.setItem(ghostStorageKey(`${GHOST_ME_KEY_PREFIX}${mode}:${level}`), JSON.stringify({ w, x, ts: Date.now() }));
   }catch(e){}
 }
 
