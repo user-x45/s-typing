@@ -337,6 +337,8 @@
   .play-record-stats{display:flex;gap:14px;font-size:12px;color:var(--ink-soft);}
   .play-records-empty{font-size:13px;color:var(--ink-soft);padding:20px 0;}
 
+  .guest-import{display:flex;align-items:flex-start;gap:6px;text-align:left;font-size:12px;line-height:1.6;margin:0 0 12px;color:var(--ink);cursor:pointer;}
+  .guest-import.hidden{display:none;}
   .login-select-desc{font-size:12px;line-height:1.7;color:var(--ink-soft);margin:0 0 16px;}
   .auth-tabs{display:flex;margin-bottom:16px;border:1px solid var(--rule);border-radius:4px;overflow:hidden;}
   .auth-tab{flex:1;padding:9px 0;background:transparent;border:none;font-size:13px;font-weight:700;color:var(--ink-soft);cursor:pointer;}
@@ -1044,6 +1046,7 @@
     <div class="name-input-message" id="name-input-message">お名前を入力してください（6文字まで）</div>
     <div class="name-input-note">本名など個人を特定できる名前は入力しないでください。<br>不適切な名前は使用できません。</div>
     <input type="text" id="name-input-field" maxlength="6" autocomplete="off" placeholder="GUEST">
+    <label class="guest-import hidden" id="guest-import-row"><input type="checkbox" id="guest-import-check"> ゲストでのプレイデータを引き継ぐ（ハイスコア・プレイ記録・称号・キー入力の記録）</label>
     <div class="name-input-status" id="name-input-status" role="status" aria-live="polite"></div>
     <button class="name-input-btn" id="name-input-btn">登録</button>
   </div>
@@ -1183,6 +1186,8 @@ const nameInputFieldEl = document.getElementById("name-input-field");
 const nameInputBtnEl = document.getElementById("name-input-btn");
 const nameInputStatusEl = document.getElementById("name-input-status");
 let nameInputCallback = null;
+const guestImportRowEl = document.getElementById("guest-import-row");
+const guestImportCheckEl = document.getElementById("guest-import-check");
 let nameInputBusy = false;
 
 function normalizePlayerName(raw){
@@ -1419,7 +1424,35 @@ function setNameInputBusy(busy){
   nameInputBtnEl.disabled = busy;
 }
 
-function showNameInputModal(callback, prefill){
+function collectGuestData(){
+  const highScores = {};
+  for(let i = 0; i < localStorage.length; i++){
+    const key = localStorage.key(i);
+    const score = key && key.startsWith("highScore_") ? parseInt(localStorage.getItem(key), 10) : 0;
+    if(score > 0) highScores[key] = score;
+  }
+  let keyStats = null;
+  try{ keyStats = JSON.parse(localStorage.getItem(GUEST_KEY_STATS_KEY) || "null"); }catch(e){}
+  return { highScores, playRecords: getGuestPlayRecords(), titles: loadGuestTitles(), keyStats };
+}
+
+function hasGuestData(){
+  const data = collectGuestData();
+  return Object.keys(data.highScores).length > 0
+    || data.playRecords.length > 0
+    || data.titles.owned.some(id => Number(id) !== 0)
+    || Object.keys(data.titles.counts || {}).length > 0
+    || Boolean(data.keyStats && data.keyStats.k && Object.keys(data.keyStats.k).length > 0);
+}
+
+function getGuestImportChoice(){
+  return guestImportCheckEl.checked && hasGuestData() ? collectGuestData() : null;
+}
+
+function showNameInputModal(callback, prefill, offerGuestImport){
+  guestImportCheckEl.checked = true;
+  guestImportRowEl.classList.toggle("hidden", !(offerGuestImport && hasGuestData()));
+  if(!offerGuestImport) guestImportCheckEl.checked = false;
   nameInputCallback = callback;
   nameInputFieldEl.value = prefill || "";
   setNameInputStatus("", false);
@@ -2730,7 +2763,7 @@ async function handleLoginResponse(loginBody){
         const regRes = await fetch(`${RANKING_API_URL}/auth`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "register", pendingToken: data.pendingToken, name })
+          body: JSON.stringify({ action: "register", pendingToken: data.pendingToken, name, guest: getGuestImportChoice() })
         });
         regData = await regRes.json();
       }catch(e){
@@ -2746,7 +2779,7 @@ async function handleLoginResponse(loginBody){
           await showLoggedInUi(regData.name, regData.token, regData.inputMode, regData.displaySettings, regData.avatar, regData.titles);
         }
       };
-    }, "");
+    }, "", true);
   } else {
     setSessionToken(data.token);
     await showLoggedInUi(data.name, data.token, data.inputMode, data.displaySettings, data.avatar, data.titles);
@@ -3235,7 +3268,7 @@ async function submitAuth(){
     showNameInputModal(async (name) => {
       let regData;
       try{
-        regData = await postAuth({ action: "register", pendingToken: data.pendingToken, name });
+        regData = await postAuth({ action: "register", pendingToken: data.pendingToken, name, guest: getGuestImportChoice() });
       }catch(e){
         return { ok: false, message: "通信に失敗しました" };
       }
@@ -3249,7 +3282,7 @@ async function submitAuth(){
           await showLoggedInUi(regData.name, regData.token, regData.inputMode, regData.displaySettings, regData.avatar, regData.titles);
         }
       };
-    }, "");
+    }, "", true);
     return;
   }
   if(!data.token){
