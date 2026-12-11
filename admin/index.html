@@ -328,8 +328,8 @@ const presenceMatchingEl = document.getElementById("presence-matching");
 const presenceIdleEl = document.getElementById("presence-idle");
 const presenceModeGridEl = document.getElementById("presence-mode-grid");
 const presenceListEl = document.getElementById("presence-list");
-const ACTIVITY_LABELS = { idle: "メニュー画面", solo: "一人プレイ中", online: "オンライン対戦中", friend: "フレンド対戦中", matching: "対戦相手を待機中" };
-const PLAYING_ACTIVITIES = ["solo", "online", "friend"];
+const ACTIVITY_LABELS = { idle: "メニュー画面", solo: "一人プレイ中", online: "オンライン対戦中", friend: "フレンド対戦中", ghost: "ゴースト対戦中", matching: "対戦相手を待機中" };
+const PLAYING_ACTIVITIES = ["solo", "online", "friend", "ghost"];
 const presenceModeCountEls = {};
 let presenceClients = [];
 let presenceReceivedAt = 0;
@@ -1472,7 +1472,7 @@ function formatDuration(ms){
 
 function buildPresenceModeBoards(){
   presenceModeGridEl.innerHTML = "";
-  MODES.forEach(mode => {
+  [...MODES, "longtext"].forEach(mode => {
     const board = document.createElement("div");
     board.className = "board";
 
@@ -1492,7 +1492,7 @@ function buildPresenceModeBoards(){
     head.appendChild(total);
     board.appendChild(head);
 
-    LEVELS.forEach(level => {
+    (mode === "longtext" ? [] : LEVELS).forEach(level => {
       const row = document.createElement("div");
       row.className = "score-row";
 
