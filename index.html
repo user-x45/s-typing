@@ -338,6 +338,37 @@
   .play-records-empty{font-size:13px;color:var(--ink-soft);padding:20px 0;}
 
   .login-select-desc{font-size:12px;line-height:1.7;color:var(--ink-soft);margin:0 0 16px;}
+  .auth-tabs{display:flex;margin-bottom:16px;border:1px solid var(--rule);border-radius:4px;overflow:hidden;}
+  .auth-tab{flex:1;padding:9px 0;background:transparent;border:none;font-size:13px;font-weight:700;color:var(--ink-soft);cursor:pointer;}
+  .auth-tab.active{background:var(--accent);color:var(--accent-ink);}
+  .auth-label{display:block;text-align:left;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:6px;}
+  .auth-box input[type="text"],.auth-box input[type="password"]{width:100%;padding:10px 12px;background:var(--sheet);border:1.5px solid var(--ink-soft);border-radius:4px;font-size:16px;color:var(--ink);margin-bottom:6px;}
+  .auth-box input[type="text"]:focus,.auth-box input[type="password"]:focus{outline:none;border-color:var(--accent);}
+  .auth-box input:disabled{opacity:0.6;}
+  .auth-hint{text-align:left;font-size:11px;line-height:1.6;color:var(--ink-soft);margin:0 0 14px;}
+  .auth-show-password{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft);margin:0 0 14px;cursor:pointer;}
+  .auth-status{font-size:13px;margin:0 0 12px;color:var(--ink-soft);}
+  .auth-status:empty{display:none;}
+  .auth-status.error{color:var(--miss);}
+  .auth-actions{display:flex;flex-direction:column;align-items:center;gap:10px;}
+  html.auth-open,html.auth-open body{overflow:hidden;}
+  .input-mode-overlay.auth-overlay{overflow:hidden;overscroll-behavior:contain;padding:12px;inset:0 0 auto 0;height:var(--auth-h,100vh);}
+  .auth-box{display:flex;flex-direction:column;overflow:hidden;max-height:calc(var(--auth-h,100vh) - 24px);padding:clamp(12px,calc(var(--auth-h,700px) * 0.028),26px) 22px;}
+  .auth-box .input-mode-modal-title{flex-shrink:0;margin-bottom:clamp(6px,calc(var(--auth-h,700px) * 0.015),16px);}
+  .auth-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -8px;padding:0 8px;}
+  .auth-box .login-select-desc{margin-bottom:clamp(6px,calc(var(--auth-h,700px) * 0.015),16px);}
+  .auth-box .auth-tabs{margin-bottom:clamp(8px,calc(var(--auth-h,700px) * 0.018),16px);}
+  .auth-box .auth-label{margin-bottom:clamp(3px,calc(var(--auth-h,700px) * 0.006),6px);}
+  .auth-box input[type="text"],.auth-box input[type="password"]{padding:clamp(7px,calc(var(--auth-h,700px) * 0.013),10px) 12px;margin-bottom:clamp(4px,calc(var(--auth-h,700px) * 0.008),6px);}
+  .auth-box .auth-hint{margin-bottom:clamp(6px,calc(var(--auth-h,700px) * 0.012),14px);}
+  .auth-box .auth-show-password{margin-bottom:clamp(6px,calc(var(--auth-h,700px) * 0.012),14px);}
+  .auth-box .auth-status{min-height:1.4em;margin-bottom:clamp(6px,calc(var(--auth-h,700px) * 0.012),12px);}
+  .auth-box .auth-status:empty{display:block;}
+  .auth-box .auth-actions{flex-shrink:0;margin-top:clamp(4px,calc(var(--auth-h,700px) * 0.01),10px);gap:clamp(6px,calc(var(--auth-h,700px) * 0.012),10px);}
+  .auth-overlay.auth-short .login-select-desc{display:none;}
+  .auth-overlay.auth-tiny .auth-actions{flex-direction:row;justify-content:center;flex-wrap:wrap;}
+  .auth-overlay.auth-tiny .auth-hint{font-size:10px;line-height:1.4;}
+  .auth-box #auth-submit-btn{display:block;margin:0 auto 14px;}
   .login-provider-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px;}
   .login-provider-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 8px;border:1.5px solid transparent;border-radius:4px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;transition:opacity 0.15s ease;}
   .login-provider-btn i{font-size:20px;}
@@ -1066,10 +1097,27 @@
   </div>
 </div>
 
-<div class="input-mode-overlay" id="login-select-overlay">
-  <div class="input-mode-box">
-    <div class="input-mode-modal-title">ログイン方法を選択</div>
-    <p class="login-select-desc">ログインすると、プレイ記録・ハイスコア・表示設定がアカウントに保存され、別のパソコンでも続きから遊べます。</p>
+<div class="input-mode-overlay auth-overlay" id="login-select-overlay">
+  <div class="input-mode-box auth-box">
+    <div class="input-mode-modal-title">ログイン / 新規登録</div>
+    <div class="auth-scroll">
+    <p class="login-select-desc">メールアドレスは不要です。IDとパスワードだけで登録できます。ログインすると、プレイ記録・ハイスコア・表示設定がアカウントに保存されます。</p>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="auth-tab-login">ログイン</button>
+      <button type="button" class="auth-tab" id="auth-tab-register">新規登録</button>
+    </div>
+    <label class="auth-label" for="auth-id-field">ID</label>
+    <input type="text" id="auth-id-field" maxlength="16" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="例：taro_123">
+    <div class="auth-hint auth-register-only hidden">英語の小文字・数字・_（アンダーバー）で4〜16文字</div>
+    <label class="auth-label" for="auth-password-field">パスワード</label>
+    <input type="password" id="auth-password-field" maxlength="64" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <div class="auth-hint auth-register-only hidden">8文字以上で、大文字・小文字・数字のうち2種類以上を組み合わせてください</div>
+    <label class="auth-label auth-register-only hidden" for="auth-password-confirm-field">パスワード（確認）</label>
+    <input type="password" id="auth-password-confirm-field" class="auth-register-only hidden" maxlength="64" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="もう一度入力">
+    <label class="auth-show-password"><input type="checkbox" id="auth-show-password"> パスワードを表示する</label>
+    <div class="auth-status" id="auth-status" role="status" aria-live="polite"></div>
+    <button class="name-input-btn" id="auth-submit-btn">ログイン</button>
+    <p class="login-select-desc">または外部アカウントでログイン</p>
     <div class="login-provider-list">
       <button class="login-provider-btn google" id="google-login-btn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg> Google</button>
       <button class="login-provider-btn line" id="line-login-btn"><i class="fa-brands fa-line"></i> LINE</button>
@@ -1078,7 +1126,10 @@
       <button class="login-provider-btn discord" id="discord-login-btn"><i class="fa-brands fa-discord"></i> Discord</button>
       <button class="login-provider-btn github" id="github-login-btn"><i class="fa-brands fa-github"></i> GitHub</button>
     </div>
-    <button class="input-mode-close-btn" id="login-select-close-btn">閉じる</button>
+    </div>
+    <div class="auth-actions">
+      <button class="input-mode-close-btn" id="login-select-close-btn">閉じる</button>
+    </div>
   </div>
 </div>
 
@@ -2316,6 +2367,14 @@ const facebookLoginBtnEl = document.getElementById("facebook-login-btn");
 const githubLoginBtnEl = document.getElementById("github-login-btn");
 const loginSelectOverlayEl = document.getElementById("login-select-overlay");
 const loginSelectCloseBtnEl = document.getElementById("login-select-close-btn");
+const authTabLoginEl = document.getElementById("auth-tab-login");
+const authTabRegisterEl = document.getElementById("auth-tab-register");
+const authIdFieldEl = document.getElementById("auth-id-field");
+const authPasswordFieldEl = document.getElementById("auth-password-field");
+const authShowPasswordEl = document.getElementById("auth-show-password");
+const authPasswordConfirmFieldEl = document.getElementById("auth-password-confirm-field");
+const authStatusEl = document.getElementById("auth-status");
+const authSubmitBtnEl = document.getElementById("auth-submit-btn");
 const editNameBtnEl = document.getElementById("edit-name-btn");
 const currentAvatarHolderEl = document.getElementById("current-avatar-holder");
 const editAvatarBtnEl = document.getElementById("edit-avatar-btn");
@@ -2990,12 +3049,207 @@ async function processXAuthRedirect(){
   return true;
 }
 
-loginOpenBtnEl.addEventListener("click", () => {
-  loginSelectOverlayEl.classList.add("visible");
+let authMode = "login";
+let authBusy = false;
+
+function setAuthStatus(text, isError){
+  authStatusEl.textContent = text;
+  authStatusEl.classList.toggle("error", Boolean(isError));
+}
+
+function setAuthBusy(busy){
+  authBusy = busy;
+  authSubmitBtnEl.disabled = busy;
+  authIdFieldEl.disabled = busy;
+  authPasswordFieldEl.disabled = busy;
+  authPasswordConfirmFieldEl.disabled = busy;
+}
+
+function setAuthMode(mode){
+  authMode = mode;
+  const isRegister = mode === "register";
+  authTabLoginEl.classList.toggle("active", !isRegister);
+  authTabRegisterEl.classList.toggle("active", isRegister);
+  authSubmitBtnEl.textContent = isRegister ? "次へ" : "ログイン";
+  authPasswordConfirmFieldEl.value = "";
+  authPasswordFieldEl.autocomplete = isRegister ? "new-password" : "current-password";
+  document.querySelectorAll(".auth-register-only").forEach(el => el.classList.toggle("hidden", !isRegister));
+  setAuthStatus("", false);
+}
+
+function setAuthOverlayVisible(visible){
+  loginSelectOverlayEl.classList.toggle("visible", visible);
+  document.documentElement.classList.toggle("auth-open", visible);
+}
+
+let authLayoutWidth = 0;
+
+function freezeAuthLayout(){
+  const height = window.innerHeight;
+  authLayoutWidth = window.innerWidth;
+  loginSelectOverlayEl.style.setProperty("--auth-h", height + "px");
+  loginSelectOverlayEl.classList.toggle("auth-short", height <= 640);
+  loginSelectOverlayEl.classList.toggle("auth-tiny", height <= 520);
+}
+
+window.addEventListener("resize", () => {
+  if(loginSelectOverlayEl.classList.contains("visible") && window.innerWidth !== authLayoutWidth){
+    freezeAuthLayout();
+  }
 });
 
-loginSelectCloseBtnEl.addEventListener("click", () => {
-  loginSelectOverlayEl.classList.remove("visible");
+function openAuthModal(){
+  authIdFieldEl.value = "";
+  authPasswordFieldEl.value = "";
+  authPasswordConfirmFieldEl.value = "";
+  authShowPasswordEl.checked = false;
+  authPasswordFieldEl.type = "password";
+  authPasswordConfirmFieldEl.type = "password";
+  setAuthBusy(false);
+  setAuthMode("login");
+  freezeAuthLayout();
+  setAuthOverlayVisible(true);
+  if(!window.matchMedia("(pointer: coarse)").matches) authIdFieldEl.focus();
+}
+
+function closeAuthModal(){
+  if(authBusy) return;
+  setAuthOverlayVisible(false);
+  authPasswordFieldEl.value = "";
+  authPasswordConfirmFieldEl.value = "";
+}
+
+function isValidUserIdInput(id){
+  return /^[a-z0-9_]{4,16}$/.test(id);
+}
+
+function isValidPasswordInput(password){
+  if(password.length < 8 || password.length > 64) return false;
+  if(!/^[\x21-\x7e]+$/.test(password)) return false;
+  let kinds = 0;
+  if(/[A-Z]/.test(password)) kinds++;
+  if(/[a-z]/.test(password)) kinds++;
+  if(/[0-9]/.test(password)) kinds++;
+  return kinds >= 2;
+}
+
+function authErrorMessage(data, fallback){
+  if(data && data.error === "locked"){
+    const minutes = Math.max(1, Math.ceil((Number(data.retryAfterSeconds) || 0) / 60));
+    return `試行回数が多すぎます。${minutes}分ほど待ってからもう一度お試しください`;
+  }
+  if(data && data.error === "id_taken") return "このIDはすでに使われています";
+  if(data && data.error === "invalid_id") return "IDは英語の小文字・数字・_で4〜16文字にしてください";
+  if(data && data.error === "invalid_password") return "パスワードは8文字以上で、大文字・小文字・数字のうち2種類以上を組み合わせてください";
+  if(data && data.error === "invalid_credentials") return "IDまたはパスワードが違います";
+  return fallback;
+}
+
+async function postAuth(body){
+  const res = await fetch(`${RANKING_API_URL}/auth`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  let data = {};
+  try{ data = await res.json(); }catch(e){}
+  return data;
+}
+
+async function submitAuth(){
+  if(authBusy) return;
+  const id = authIdFieldEl.value.trim();
+  const password = authPasswordFieldEl.value;
+  if(!isValidUserIdInput(id)){
+    setAuthStatus("IDは英語の小文字・数字・_で4〜16文字にしてください", true);
+    return;
+  }
+  if(authMode === "register"){
+    if(!isValidPasswordInput(password)){
+      setAuthStatus("パスワードは8文字以上で、大文字・小文字・数字のうち2種類以上を組み合わせてください", true);
+      return;
+    }
+    if(password !== authPasswordConfirmFieldEl.value){
+      setAuthStatus("パスワードが一致しません", true);
+      return;
+    }
+  } else if(password.length === 0){
+    setAuthStatus("パスワードを入力してください", true);
+    return;
+  }
+  setAuthBusy(true);
+  setAuthStatus(authMode === "register" ? "確認中..." : "ログイン中...", false);
+  let data;
+  try{
+    data = await postAuth({ action: authMode === "register" ? "idRegisterStart" : "idLogin", id, password });
+  }catch(e){
+    setAuthBusy(false);
+    setAuthStatus("通信に失敗しました", true);
+    return;
+  }
+  if(authMode === "register"){
+    if(!data.pendingToken){
+      setAuthBusy(false);
+      setAuthStatus(authErrorMessage(data, "登録に失敗しました"), true);
+      return;
+    }
+    setAuthBusy(false);
+    setAuthOverlayVisible(false);
+    authPasswordFieldEl.value = "";
+    authPasswordConfirmFieldEl.value = "";
+    showNameInputModal(async (name) => {
+      let regData;
+      try{
+        regData = await postAuth({ action: "register", pendingToken: data.pendingToken, name });
+      }catch(e){
+        return { ok: false, message: "通信に失敗しました" };
+      }
+      if(!regData.token){
+        return { ok: false, message: authErrorMessage(regData, nameErrorMessage(regData, "登録に失敗しました")) };
+      }
+      return {
+        ok: true,
+        after: async () => {
+          setSessionToken(regData.token);
+          await showLoggedInUi(regData.name, regData.token, regData.inputMode, regData.displaySettings, regData.avatar, regData.titles);
+        }
+      };
+    }, "");
+    return;
+  }
+  if(!data.token){
+    setAuthBusy(false);
+    setAuthStatus(authErrorMessage(data, "ログインに失敗しました"), true);
+    return;
+  }
+  setSessionToken(data.token);
+  setAuthBusy(false);
+  setAuthOverlayVisible(false);
+  authPasswordFieldEl.value = "";
+  authPasswordConfirmFieldEl.value = "";
+  await showLoggedInUi(data.name, data.token, data.inputMode, data.displaySettings, data.avatar, data.titles);
+}
+
+loginOpenBtnEl.addEventListener("click", openAuthModal);
+loginSelectCloseBtnEl.addEventListener("click", closeAuthModal);
+authTabLoginEl.addEventListener("click", () => { if(!authBusy) setAuthMode("login"); });
+authTabRegisterEl.addEventListener("click", () => { if(!authBusy) setAuthMode("register"); });
+authSubmitBtnEl.addEventListener("click", submitAuth);
+authShowPasswordEl.addEventListener("change", () => {
+  const type = authShowPasswordEl.checked ? "text" : "password";
+  authPasswordFieldEl.type = type;
+  authPasswordConfirmFieldEl.type = type;
+});
+[authIdFieldEl, authPasswordFieldEl, authPasswordConfirmFieldEl].forEach(el => {
+  el.addEventListener("keydown", (e) => {
+    if(e.key === "Enter"){
+      e.preventDefault();
+      submitAuth();
+    }
+  });
+  el.addEventListener("input", () => {
+    if(authStatusEl.classList.contains("error")) setAuthStatus("", false);
+  });
 });
 
 googleLoginBtnEl.addEventListener("click", () => {
