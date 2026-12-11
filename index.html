@@ -1454,7 +1454,7 @@ function getGuestImportChoice(){
 function showNameInputModal(callback, prefill, offerGuestImport){
   guestImportCheckEl.checked = true;
   const guestName = localStorage.getItem(GUEST_NAME_KEY);
-  const owner = guestName && !["GUEST", "ゲスト"].includes(guestName) ? `「${guestName}」` : "ゲスト";
+  const owner = guestName && guestName !== "GUEST" ? `「${guestName}」` : "ゲスト";
   document.getElementById("guest-import-text").textContent = `${owner}でのプレイデータを引き継ぐ（ハイスコア・プレイ記録・称号・キー入力の記録）`;
   guestImportRowEl.classList.toggle("hidden", !(offerGuestImport && hasGuestData()));
   if(!offerGuestImport) guestImportCheckEl.checked = false;
