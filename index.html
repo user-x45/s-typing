@@ -694,8 +694,7 @@
       <div class="news-banner hidden" id="news-banner">
         <button type="button" class="news-close" id="news-close-btn" aria-label="閉じる">×</button>
         <div class="news-title"><i class="fas fa-bullhorn"></i> お知らせ</div>
-        <p class="news-text">ゴースト対戦を追加しました。ちかい実力のゴーストや、あなたのくせを再現する学習ゴースト、全国トップ10に挑戦できます。記録がなくても、AIゴーストといつでも対戦できます。</p>
-        <button type="button" class="news-try-btn" id="news-try-btn">ゴースト対戦を試す</button>
+        <p class="news-text">オンライン対戦・フレンド対戦・ゴースト対戦の結果が、プレイ記録に残るようになりました。対戦開始前の画面では、「よろしく！」などの定型チャットを相手に送れます。</p>
       </div>
       <div class="mode-tabs">
         <button class="mode-btn active" data-mode="hiragana">ひらがな</button>
@@ -4185,9 +4184,9 @@ function syncUrlHashSilently(){
 document.getElementById("footer-year").textContent = new Date().getFullYear();
 
 (function initNewsBanner(){
-  const NEWS_KEY = "newsGhostDismissed";
-  const NEWS_START_JST = "2026-12-06";
-  const NEWS_END_JST = "2026-12-11";
+  const NEWS_KEY = "newsBattleRecordChatDismissed";
+  const NEWS_START_JST = "2026-12-11";
+  const NEWS_END_JST = "2026-12-16";
   const bannerEl = document.getElementById("news-banner");
   const jstToday = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
   let dismissed = false;
@@ -4197,9 +4196,6 @@ document.getElementById("footer-year").textContent = new Date().getFullYear();
   document.getElementById("news-close-btn").addEventListener("click", () => {
     bannerEl.classList.add("hidden");
     try{ localStorage.setItem(NEWS_KEY, "1"); }catch(e){}
-  });
-  document.getElementById("news-try-btn").addEventListener("click", () => {
-    openGhostMenu();
   });
 })();
 
