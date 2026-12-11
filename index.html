@@ -6330,11 +6330,11 @@ let presenceLastSent = "";
 function computePresenceState(){
   let activity = "idle";
   if(gameEl.classList.contains("visible")){
-    activity = isOnlineMode ? (ghostMatch ? "solo" : friendRole ? "friend" : "online") : "solo";
+    activity = isOnlineMode ? (ghostMatch ? "ghost" : friendRole ? "friend" : "online") : "solo";
   } else if(matchIntroEl.classList.contains("visible")){
-    activity = ghostMatch ? "solo" : friendRole ? "friend" : "online";
+    activity = ghostMatch ? "ghost" : friendRole ? "friend" : "online";
   } else if(countdownEl.classList.contains("visible")){
-    activity = ws ? (friendRole ? "friend" : "online") : "solo";
+    activity = ghostMatch ? "ghost" : ws ? (friendRole ? "friend" : "online") : "solo";
   } else if(
     searchingEl.classList.contains("visible") ||
     lobbySearch ||
