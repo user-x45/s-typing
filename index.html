@@ -576,6 +576,14 @@
   .match-intro-side.me .avatar{border-color:var(--accent);}
   .match-intro-name{max-width:100%;font-size:19px;font-weight:900;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .match-intro-vs{flex-shrink:0;font-family:var(--mincho);font-size:30px;font-weight:700;color:var(--accent);}
+  .match-intro-bubble{min-height:34px;max-width:100%;padding:6px 12px;border-radius:14px;border:1px solid var(--rule);font-size:13px;font-weight:700;color:var(--ink);opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;}
+  .match-intro-side.me .match-intro-bubble{border-color:var(--accent);}
+  .match-intro-bubble.visible{opacity:1;transform:none;}
+  .match-chat{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px;max-width:340px;margin-left:auto;margin-right:auto;}
+  .match-chat.hidden{display:none;}
+  .match-chat-btn{border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;}
+  .match-chat-btn:active{border-color:var(--accent);color:var(--accent);}
+  .match-chat-btn:disabled{opacity:.45;cursor:default;}
   .match-intro-timer{margin-top:24px;font-size:14px;font-weight:700;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
 
   .player-name-block{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;}
@@ -833,11 +841,12 @@
 <div class="online-status" id="match-intro">
       <div class="match-intro-title" id="match-intro-title">対戦相手が見つかりました</div>
       <div class="match-intro-row">
-        <div class="match-intro-side me"><div id="match-intro-me-avatar"></div><div class="match-intro-name" id="match-intro-me-name"></div><div class="player-title-tag" id="match-intro-me-title"></div></div>
+        <div class="match-intro-side me"><div id="match-intro-me-avatar"></div><div class="match-intro-name" id="match-intro-me-name"></div><div class="player-title-tag" id="match-intro-me-title"></div><div class="match-intro-bubble" id="match-intro-me-bubble"></div></div>
         <div class="match-intro-vs">VS</div>
-        <div class="match-intro-side"><div id="match-intro-opp-avatar"></div><div class="match-intro-name" id="match-intro-opp-name"></div><div class="player-title-tag" id="match-intro-opp-title"></div></div>
+        <div class="match-intro-side"><div id="match-intro-opp-avatar"></div><div class="match-intro-name" id="match-intro-opp-name"></div><div class="player-title-tag" id="match-intro-opp-title"></div><div class="match-intro-bubble" id="match-intro-opp-bubble"></div></div>
       </div>
       <div class="ghost-intro-info" id="match-intro-ghost-info"></div>
+      <div class="match-chat" id="match-chat"></div>
       <div class="match-intro-timer" id="match-intro-timer"></div>
     </div>
 
@@ -1423,6 +1432,9 @@ const playRecordsOverlayEl = document.getElementById("play-records-overlay");
 const playRecordsCloseBtnEl = document.getElementById("play-records-close-btn");
 const playRecordsListEl = document.getElementById("play-records-list");
 
+const PLAY_RECORD_TYPE_LABELS = { online: "オンライン対戦", friend: "フレンド対戦", ghost: "ゴースト対戦" };
+const PLAY_RECORD_RESULT_LABELS = { win: "しょうり", lose: "はいせん", draw: "ひきわけ" };
+
 function getGuestPlayRecords(){
   try{
     const raw = localStorage.getItem(GUEST_PLAY_RECORDS_KEY);
@@ -1458,12 +1470,16 @@ function renderPlayRecords(records){
   playRecordsListEl.innerHTML = records.map(r => {
     const modeLabel = modeLabels[r.mode] || r.mode;
     const levelLabel = levelLabels[r.level] || r.level;
+    const typeLabel = PLAY_RECORD_TYPE_LABELS[r.matchType] || "";
+    const resultLabel = PLAY_RECORD_RESULT_LABELS[r.result] || "";
+    const matchLine = typeLabel ? `<div class="play-record-stats"><span>${typeLabel}${r.opponent ? ` vs ${escapeHtml(r.opponent)}` : ""}</span>${resultLabel ? `<span>${resultLabel}</span>` : ""}</div>` : "";
     return `
       <li class="play-record-item">
         <div class="play-record-top">
           <span>${modeLabel}・${levelLabel}</span>
           <span class="play-record-time">${formatPlayRecordTime(r.playedAt)}</span>
         </div>
+        ${matchLine}
         <div class="play-record-stats">
           <span>スコア ${r.score !== undefined ? r.score : "-"}</span>
           <span>正誤率 ${r.accuracy}%</span>
@@ -1497,17 +1513,17 @@ async function openPlayRecords(){
   renderPlayRecords(records);
 }
 
-async function recordPlayResult(mode, level, accuracy, speed, miss, score){
+async function recordPlayResult(mode, level, accuracy, speed, miss, score, extra){
   const isLoggedIn = !logoutBtnEl.classList.contains("hidden");
   if(isLoggedIn){
     const token = getSessionToken();
     await fetchWithRetry(`${RANKING_API_URL}/auth`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "addPlayRecord", token, mode, level, accuracy, speed, miss, score })
+      body: JSON.stringify({ action: "addPlayRecord", token, mode, level, accuracy, speed, miss, score, ...(extra || {}) })
     }, 4);
   } else {
-    addGuestPlayRecord({ mode, level, playedAt: Date.now(), accuracy, speed, miss, score });
+    addGuestPlayRecord({ mode, level, playedAt: Date.now(), accuracy, speed, miss, score, ...(extra || {}) });
   }
 }
 
@@ -5136,12 +5152,63 @@ const matchIntroOppAvatarEl = document.getElementById("match-intro-opp-avatar");
 const matchIntroOppNameEl = document.getElementById("match-intro-opp-name");
 const matchIntroTimerEl = document.getElementById("match-intro-timer");
 const MATCH_INTRO_SECONDS = 5;
+const MATCH_CHAT_PRESETS = ["よろしく！", "がんばろう！", "負けないよ！", "手加減してね", "いい勝負にしよう！", "準備OK！"];
+const MATCH_CHAT_COOLDOWN_MS = 900;
+const MATCH_CHAT_BUBBLE_MS = 3500;
+const matchChatEl = document.getElementById("match-chat");
+const matchIntroMeBubbleEl = document.getElementById("match-intro-me-bubble");
+const matchIntroOppBubbleEl = document.getElementById("match-intro-opp-bubble");
 let matchIntroTimerId = null;
+let matchReadyPending = false;
+let matchChatLastAt = 0;
+let matchBubbleTimers = { me: null, opp: null };
+
+matchChatEl.innerHTML = MATCH_CHAT_PRESETS.map((text, i) => `<button type="button" class="match-chat-btn" data-chat-id="${i}">${escapeHtml(text)}</button>`).join("");
+
+function showMatchBubble(side, id){
+  const el = side === "me" ? matchIntroMeBubbleEl : matchIntroOppBubbleEl;
+  const text = MATCH_CHAT_PRESETS[id];
+  if(!text) return;
+  el.textContent = text;
+  el.classList.add("visible");
+  clearTimeout(matchBubbleTimers[side]);
+  matchBubbleTimers[side] = setTimeout(() => {
+    el.classList.remove("visible");
+  }, MATCH_CHAT_BUBBLE_MS);
+}
+
+function clearMatchBubbles(){
+  for(const side of ["me", "opp"]){
+    clearTimeout(matchBubbleTimers[side]);
+    matchBubbleTimers[side] = null;
+  }
+  matchIntroMeBubbleEl.classList.remove("visible");
+  matchIntroOppBubbleEl.classList.remove("visible");
+  matchIntroMeBubbleEl.textContent = "";
+  matchIntroOppBubbleEl.textContent = "";
+}
+
+matchChatEl.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-chat-id]");
+  if(!btn || ghostMatch) return;
+  if(!ws || ws.readyState !== WebSocket.OPEN) return;
+  const now = Date.now();
+  if(now - matchChatLastAt < MATCH_CHAT_COOLDOWN_MS) return;
+  matchChatLastAt = now;
+  const id = Number(btn.dataset.chatId);
+  try{
+    ws.send(JSON.stringify({ type: "chat", id }));
+  }catch(err){
+    return;
+  }
+  showMatchBubble("me", id);
+});
 
 function cancelMatchIntro(){
   clearInterval(matchIntroTimerId);
   matchIntroTimerId = null;
   matchIntroEl.classList.remove("visible");
+  clearMatchBubbles();
 }
 
 function showMatchIntro(){
@@ -5154,6 +5221,11 @@ function showMatchIntro(){
   matchIntroOppNameEl.textContent = opponentName || "GUEST";
   matchIntroTitleEl.textContent = ghostMatch ? "ゴーストが現れた！" : "対戦相手が見つかりました";
   matchIntroGhostInfoEl.innerHTML = renderGhostIntroInfo();
+  matchChatEl.classList.toggle("hidden", Boolean(ghostMatch));
+  clearMatchBubbles();
+  matchChatLastAt = 0;
+  matchReadyPending = false;
+  if(!ghostMatch) connectToMatch();
   setTitleTag(document.getElementById("match-intro-me-title"), titleState.selected);
   setTitleTag(document.getElementById("match-intro-opp-title"), opponentTitle);
   let left = MATCH_INTRO_SECONDS;
@@ -5167,17 +5239,38 @@ function showMatchIntro(){
       return;
     }
     cancelMatchIntro();
-    if(ghostMatch) startGhostMatch();
-    else connectToMatch();
+    if(ghostMatch){
+      startGhostMatch();
+    }else{
+      sendMatchReady();
+    }
   }, 1000);
+}
+
+function sendMatchReady(){
+  matchReadyPending = true;
+  if(ws && ws.readyState === WebSocket.OPEN){
+    try{
+      ws.send(JSON.stringify({ type: "ready" }));
+    }catch(e){}
+    matchReadyPending = false;
+  }
 }
 
 function connectToMatch(){
   if(ws) ws.close();
-  ws = new WebSocket(`${ONLINE_SERVER_URL}/match/${matchId}?role=${myRole}&mode=${currentMode}&level=${currentLevel}`);
-  ws.onmessage = (event) => {
-    const msg = JSON.parse(event.data);
-    if(msg.type === "start"){
+  const socket = new WebSocket(`${ONLINE_SERVER_URL}/match/${matchId}?role=${myRole}&mode=${currentMode}&level=${currentLevel}`);
+  ws = socket;
+  socket.onopen = () => {
+    if(ws === socket && matchReadyPending) sendMatchReady();
+  };
+  socket.onmessage = (event) => {
+    if(ws !== socket) return;
+    let msg;
+    try{ msg = JSON.parse(event.data); }catch(e){ return; }
+    if(msg.type === "chat"){
+      if(matchIntroEl.classList.contains("visible") && Number.isInteger(msg.id)) showMatchBubble("opp", msg.id);
+    } else if(msg.type === "start"){
       onlineWordDeck = msg.wordDeck;
       startOnlineCountdown();
     } else if(msg.type === "opponentProgress"){
@@ -5186,6 +5279,11 @@ function connectToMatch(){
     } else if(msg.type === "end"){
       finishOnlineGame(msg);
     } else if(msg.type === "opponentLeft"){
+      if(matchIntroEl.classList.contains("visible") || !gameEl.classList.contains("visible") && !countdownEl.classList.contains("visible")){
+        quitToTop();
+        showCustomAlert("相手が退出しました");
+        return;
+      }
       finishOnlineGame({
         you:{score:onlineScore, miss:onlineMiss},
         opponent:{score:opponentScore, miss:0},
@@ -5359,6 +5457,13 @@ function finishOnlineGame(msg){
   renderResultKeyMiss(playKeys);
   const battle = (msg.forfeit || wasGhost) ? null : { friend: !!(friendRole && friendCode), close: Math.abs(you.score - opponent.score) <= 2, win: msg.result === "win" };
   rollTitleDrop({ mode: currentMode, level: currentLevel, accuracy, speed, miss: you.miss, chars: onlineChars, battle, ghost: msg.forfeit ? null : ghostKindInfo });
+  const recordBase = you.score * 100 + speed * 2;
+  const recordScore = Math.max(0, Math.round(recordBase - Math.min(you.miss * 30, recordBase * 0.5)));
+  recordPlayResult(currentMode, currentLevel, accuracy, speed, you.miss, recordScore, {
+    matchType: wasGhost ? "ghost" : (friendRole && friendCode) ? "friend" : "online",
+    result: msg.result === "win" || msg.result === "lose" ? msg.result : "draw",
+    opponent: normalizePlayerName(opponentName || "")
+  }).catch(() => {});
   if(ws){ ws.close(); ws = null; }
   opponentName = "";
   opponentAvatar = "";
@@ -6193,6 +6298,7 @@ document.addEventListener("visibilitychange", () => {
     cancelFriend();
   } else if(matchIntroEl.classList.contains("visible")){
     cancelMatchIntro();
+    if(ws){ ws.close(); ws = null; }
     friendRole = null;
     ghostMatch = null;
     setupEl.classList.remove("hidden");
