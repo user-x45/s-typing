@@ -6039,7 +6039,7 @@ async function startGame(){
   const runId = ++soloRunId;
   primeKeyboard();
   const isLongtext = currentMode === "longtext";
-  if(!isLongtext) logPlay(currentMode, currentLevel, "solo", "");
+  logPlay(currentMode, currentLevel, "solo", "");
   showAppLoadingOverlay();
   if(isLongtext){
     try{
