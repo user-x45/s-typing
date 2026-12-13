@@ -326,6 +326,7 @@
   .link-us-code:focus{outline:none;border-color:var(--accent);}
   .link-us-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px;}
   .link-us-actions .share-btn{cursor:pointer;text-decoration:none;}
+  .link-us-actions .share-btn.copied{background:#2e9e5b;color:#ffffff;border-color:#2e9e5b;}
   .site-footer-links{display:flex;justify-content:center;gap:16px;margin-top:16px;}
   .site-footer-links a{font-size:11px;color:var(--ink-soft);text-decoration:underline;}
   .site-footer-links a:hover{color:var(--accent);}
@@ -2520,8 +2521,32 @@ const linkUsTextCodeEl = document.getElementById("link-us-text-code");
 linkUsBannerCodeEl.value = `<a href="${SITE_URL}" target="_blank" rel="noopener"><img src="${LINK_BANNER_URL}" alt="シンプルタイピング" width="233" height="75"></a>`;
 linkUsTextCodeEl.value = `<a href="${SITE_URL}" target="_blank" rel="noopener">シンプルタイピング</a>`;
 [linkUsBannerCodeEl, linkUsTextCodeEl].forEach(el => el.addEventListener("focus", () => el.select()));
-document.getElementById("link-us-banner-copy").addEventListener("click", () => copyToClipboard(linkUsBannerCodeEl.value));
-document.getElementById("link-us-text-copy").addEventListener("click", () => copyToClipboard(linkUsTextCodeEl.value));
+
+async function copyWithFeedback(btn, field){
+  const original = btn.dataset.label || btn.innerHTML;
+  btn.dataset.label = original;
+  let ok = false;
+  try{
+    await navigator.clipboard.writeText(field.value);
+    ok = true;
+  }catch(err){
+    try{
+      field.focus();
+      field.select();
+      ok = document.execCommand("copy");
+    }catch(e){}
+  }
+  clearTimeout(btn.copyTimerId);
+  btn.classList.toggle("copied", ok);
+  btn.innerHTML = ok ? `<i class="fas fa-check"></i> コピーしました` : `<i class="fas fa-xmark"></i> コピーできませんでした`;
+  btn.copyTimerId = setTimeout(() => {
+    btn.innerHTML = original;
+    btn.classList.remove("copied");
+  }, 1800);
+}
+
+document.getElementById("link-us-banner-copy").addEventListener("click", (e) => copyWithFeedback(e.currentTarget, linkUsBannerCodeEl));
+document.getElementById("link-us-text-copy").addEventListener("click", (e) => copyWithFeedback(e.currentTarget, linkUsTextCodeEl));
 
 shareXBtnEl.href = buildXShareUrl(SITE_SHARE_TEXT);
 shareFacebookBtnEl.href = buildFacebookShareUrl(SITE_SHARE_TEXT);
