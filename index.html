@@ -317,6 +317,15 @@
   .link-exchange-list{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;}
   .link-exchange-list a{display:inline-block;line-height:0;}
   .link-exchange-list img{max-width:100%;height:auto;border:1px solid var(--rule);border-radius:4px;}
+  .link-us{margin:14px auto 6px;max-width:420px;text-align:center;}
+  .link-us summary{display:inline-block;font-size:12px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;}
+  .link-us-body{margin-top:10px;padding:14px;background:var(--sheet-2);border:1px solid var(--rule);border-radius:6px;}
+  .link-us-body img{max-width:100%;height:auto;border:1px solid var(--rule);border-radius:4px;}
+  .link-us-note{font-size:12px;line-height:1.7;color:var(--ink-soft);margin:8px 0;}
+  .link-us-code{display:block;width:100%;min-height:96px;padding:8px 10px;background:var(--sheet);border:1.5px solid var(--ink-soft);border-radius:4px;font-size:12px;line-height:1.5;color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical;box-sizing:border-box;}
+  .link-us-code:focus{outline:none;border-color:var(--accent);}
+  .link-us-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px;}
+  .link-us-actions .share-btn{cursor:pointer;text-decoration:none;}
   .site-footer-links{display:flex;justify-content:center;gap:16px;margin-top:16px;}
   .site-footer-links a{font-size:11px;color:var(--ink-soft);text-decoration:underline;}
   .site-footer-links a:hover{color:var(--accent);}
@@ -877,6 +886,20 @@
             <a href="https://umaii.f5.si/" target="_blank" rel="noopener"><img src="https://umaii.f5.si/img/banner.png" alt="うまいだんごのサイト" width="233" height="75" loading="lazy"></a>
           </div>
         </div>
+
+        <details class="link-us">
+          <summary>当サイトへのリンクについて</summary>
+          <div class="link-us-body">
+            <img src="img/banner.png" alt="シンプルタイピング" width="233" height="75">
+            <p class="link-us-note">リンクフリーです。下のコードをコピーして貼ってください。</p>
+            <div class="link-us-note">バナー</div>
+            <textarea class="link-us-code" id="link-us-banner-code" readonly rows="4"></textarea>
+            <div class="link-us-actions"><button type="button" class="share-btn copy" id="link-us-banner-copy"><i class="fas fa-link"></i> バナーのコードをコピー</button></div>
+            <div class="link-us-note">テキストリンク</div>
+            <textarea class="link-us-code" id="link-us-text-code" readonly rows="2"></textarea>
+            <div class="link-us-actions"><button type="button" class="share-btn copy" id="link-us-text-copy"><i class="fas fa-link"></i> テキストのコードをコピー</button><a class="share-btn" id="link-us-image-download" href="img/banner.png" download="s-typing-banner.png"><i class="fas fa-download"></i> 画像を保存</a></div>
+          </div>
+        </details>
 
         <div class="site-footer-links"><a href="/terms/">利用規約</a><a href="/privacy/">プライバシーポリシー</a></div>
         <div class="site-footer">© <span id="footer-year"></span> シンプルタイピング</div>
@@ -2490,6 +2513,15 @@ async function copyToClipboard(text){
     showCustomAlert("コピーに失敗しました");
   }
 }
+
+const LINK_BANNER_URL = `${SITE_URL}img/banner.png`;
+const linkUsBannerCodeEl = document.getElementById("link-us-banner-code");
+const linkUsTextCodeEl = document.getElementById("link-us-text-code");
+linkUsBannerCodeEl.value = `<a href="${SITE_URL}" target="_blank" rel="noopener"><img src="${LINK_BANNER_URL}" alt="シンプルタイピング" width="233" height="75"></a>`;
+linkUsTextCodeEl.value = `<a href="${SITE_URL}" target="_blank" rel="noopener">シンプルタイピング</a>`;
+[linkUsBannerCodeEl, linkUsTextCodeEl].forEach(el => el.addEventListener("focus", () => el.select()));
+document.getElementById("link-us-banner-copy").addEventListener("click", () => copyToClipboard(linkUsBannerCodeEl.value));
+document.getElementById("link-us-text-copy").addEventListener("click", () => copyToClipboard(linkUsTextCodeEl.value));
 
 shareXBtnEl.href = buildXShareUrl(SITE_SHARE_TEXT);
 shareFacebookBtnEl.href = buildFacebookShareUrl(SITE_SHARE_TEXT);
