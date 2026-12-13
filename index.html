@@ -312,6 +312,11 @@
   .official-x-banner{display:flex;justify-content:center;margin:18px 0 14px;}
   .official-x-link{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;background:#000;border:1px solid #fff;border-radius:4px;font-size:13px;font-weight:700;color:#fff;text-decoration:none;}
   .official-x-link:hover{opacity:0.85;}
+  .link-exchange{margin:18px 0 6px;text-align:center;}
+  .link-exchange-title{font-size:12px;color:var(--ink-soft);margin-bottom:8px;}
+  .link-exchange-list{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;}
+  .link-exchange-list a{display:inline-block;line-height:0;}
+  .link-exchange-list img{max-width:100%;height:auto;border:1px solid var(--rule);border-radius:4px;}
   .site-footer-links{display:flex;justify-content:center;gap:16px;margin-top:16px;}
   .site-footer-links a{font-size:11px;color:var(--ink-soft);text-decoration:underline;}
   .site-footer-links a:hover{color:var(--accent);}
@@ -863,6 +868,13 @@
             <a class="share-btn x" id="footer-share-x-btn" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i> X</a>
             <a class="share-btn facebook" id="footer-share-facebook-btn" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f"></i> Facebook</a>
             <button class="share-btn copy" id="footer-share-copy-btn"><i class="fas fa-link"></i> コピー</button>
+          </div>
+        </div>
+
+        <div class="link-exchange">
+          <div class="link-exchange-title">相互リンク</div>
+          <div class="link-exchange-list">
+            <a href="https://umaii.f5.si/" target="_blank" rel="noopener"><img src="https://umaii.f5.si/img/banner.png" alt="うまいだんごのサイト" width="233" height="75" loading="lazy"></a>
           </div>
         </div>
 
@@ -4265,11 +4277,11 @@ async function submitScoreToRanking(score, mode, level, name){
   const res = await fetchWithRetry(`${RANKING_API_URL}/ranking?mode=${mode}&level=${level}&force=normal`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
+    body: JSON.stringify(Object.assign({
       score,
       name,
       token: getSessionToken()
-    })
+    }, isLoggedInNow() ? {} : { gid: getGhostGuestId() }))
   }, 1);
   if(!res){
     showRankingError();
