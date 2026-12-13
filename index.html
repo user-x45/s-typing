@@ -751,7 +751,7 @@
       <div class="news-banner hidden" id="news-banner">
         <button type="button" class="news-close" id="news-close-btn" aria-label="閉じる">×</button>
         <div class="news-title"><i class="fas fa-bullhorn"></i> お知らせ</div>
-        <p class="news-text">オンライン対戦・フレンド対戦・ゴースト対戦の結果が、プレイ記録に残るようになりました。対戦開始前の画面では、「よろしく！」などの定型チャットを相手に送れます。</p>
+        <p class="news-text">ゴースト対戦で、なまえ・スコア・あたらしい順でゴーストをさがせるようになりました。ランキングは同じ人が1件だけ載るようになり、最後まで遊ばなかったプレイは記録に残りません。</p>
       </div>
       <div class="mode-tabs">
         <button class="mode-btn active" data-mode="hiragana">ひらがな</button>
@@ -4654,9 +4654,9 @@ function syncUrlHashSilently(){
 document.getElementById("footer-year").textContent = new Date().getFullYear();
 
 (function initNewsBanner(){
-  const NEWS_KEY = "newsBattleRecordChatDismissed";
-  const NEWS_START_JST = "2026-12-11";
-  const NEWS_END_JST = "2026-12-16";
+  const NEWS_KEY = "newsGhostSearchDismissed";
+  const NEWS_START_JST = "2026-12-14";
+  const NEWS_END_JST = "2026-12-20";
   const bannerEl = document.getElementById("news-banner");
   const jstToday = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
   let dismissed = false;
