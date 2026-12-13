@@ -406,6 +406,12 @@
   .ghost-row-date{display:none;}
   .ghost-row-score{flex-shrink:0;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;}
   .ghost-empty{padding:10px 0;font-size:13px;color:var(--ink-soft);}
+  .ghost-filter{max-width:380px;margin:0 auto 10px;display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .ghost-filter input,.ghost-filter select{width:100%;min-width:0;padding:8px 10px;background:var(--sheet);border:1.5px solid var(--ink-soft);border-radius:4px;font-size:16px;color:var(--ink);}
+  .ghost-filter input:focus,.ghost-filter select:focus{outline:none;border-color:var(--accent);}
+  .ghost-filter-name{grid-column:1 / -1;}
+  .ghost-list-dated .ghost-row-rank{display:none;}
+  .ghost-list-dated .ghost-row-date{display:block;font-size:11px;font-weight:400;color:var(--ink-soft);}
   .ghost-intro-info{margin-top:18px;font-size:12px;line-height:1.7;color:var(--ink-soft);}
   .ghost-intro-info strong{color:var(--ink);}
   .ghost-menu-busy .start-btn,.ghost-menu-busy .ghost-row{opacity:0.5;pointer-events:none;}
@@ -916,7 +922,15 @@
         <button class="start-btn online-btn" data-ghost-kind="ai-normal">ふつうのAI</button>
         <button class="start-btn online-btn" data-ghost-kind="ai-hard">つよいAI</button>
       </div>
-      <div class="ghost-list-title">全国トップ10に挑戦</div>
+      <div class="ghost-list-title" id="ghost-list-title">全国トップ10に挑戦</div>
+      <div class="ghost-filter">
+        <input type="search" class="ghost-filter-name" id="ghost-filter-name" placeholder="なまえでさがす" maxlength="12" autocomplete="off" enterkeyhint="search">
+        <select id="ghost-filter-sort">
+          <option value="score">スコアが高い順</option>
+          <option value="new">あたらしい順</option>
+        </select>
+        <input type="number" id="ghost-filter-min" placeholder="◯もん以上" min="0" max="1000" inputmode="numeric">
+      </div>
       <div class="ghost-list" id="ghost-list"></div>
       <button class="retry-btn" id="ghost-menu-back-btn">戻る</button>
     </div>
@@ -2228,15 +2242,11 @@ function commitKeyStats(delta){
 }
 
 function startPlayTracking(){
-  commitKeyStats(takePlayKeyDelta());
+  takePlayKeyDelta();
   hideTitleDrop();
   const el = document.getElementById("result-keymiss");
   if(el) el.innerHTML = "";
 }
-
-window.addEventListener("pagehide", () => {
-  commitKeyStats(takePlayKeyDelta());
-});
 
 function renderResultKeyMiss(delta){
   const el = document.getElementById("result-keymiss");
@@ -3988,6 +3998,10 @@ const friendWaitingEl = document.getElementById("friend-waiting");
 const ghostMenuEl = document.getElementById("ghost-menu");
 const ghostListEl = document.getElementById("ghost-list");
 const ghostComboEl = document.getElementById("ghost-menu-combo");
+const ghostListTitleEl = document.getElementById("ghost-list-title");
+const ghostFilterNameEl = document.getElementById("ghost-filter-name");
+const ghostFilterSortEl = document.getElementById("ghost-filter-sort");
+const ghostFilterMinEl = document.getElementById("ghost-filter-min");
 const matchIntroTitleEl = document.getElementById("match-intro-title");
 const matchIntroGhostInfoEl = document.getElementById("match-intro-ghost-info");
 const friendCodeLabelEl = document.getElementById("friend-code-label");
@@ -4830,8 +4844,9 @@ function isInGameFlow(){
 }
 
 function quitToTop(){
-  commitKeyStats(takePlayKeyDelta());
+  takePlayKeyDelta();
   clearInterval(ghostTimerId);
+  clearTimeout(ghostFilterTimerId);
   ghostMatch = null;
   ghostRec = null;
   ghostMenuEl.classList.remove("visible", "ghost-menu-busy");
@@ -5347,12 +5362,58 @@ function renderGhostIntroInfo(){
   return lines.map(line => `<div>${line}</div>`).join("");
 }
 
-function renderGhostList(top){
-  if(!Array.isArray(top) || top.length === 0){
-    ghostListEl.innerHTML = `<div class="ghost-empty">まだゴーストがいません。AIゴーストで遊べます。ひとりで練習すると、あなたのプレイがゴーストとして残ります</div>`;
+let ghostListRequestId = 0;
+let ghostFilterTimerId = null;
+
+function readGhostFilter(){
+  const minRaw = Math.round(Number(ghostFilterMinEl.value));
+  return {
+    q: ghostFilterNameEl.value.trim().slice(0, 12),
+    sort: ghostFilterSortEl.value === "new" ? "new" : "score",
+    minScore: Number.isFinite(minRaw) && minRaw > 0 ? Math.min(minRaw, 1000) : 0
+  };
+}
+
+function resetGhostFilter(){
+  clearTimeout(ghostFilterTimerId);
+  ghostFilterNameEl.value = "";
+  ghostFilterSortEl.value = "score";
+  ghostFilterMinEl.value = "";
+}
+
+function renderGhostList(list, filter){
+  const filtered = Boolean(filter) && (filter.q !== "" || filter.minScore > 0 || filter.sort === "new");
+  ghostListTitleEl.textContent = filtered ? "しぼりこみ結果" : "全国トップ10に挑戦";
+  ghostListEl.classList.toggle("ghost-list-dated", Boolean(filter) && filter.sort === "new");
+  if(!Array.isArray(list) || list.length === 0){
+    ghostListEl.innerHTML = filtered
+      ? `<div class="ghost-empty">条件に合うゴーストが見つかりません</div>`
+      : `<div class="ghost-empty">まだゴーストがいません。AIゴーストで遊べます。ひとりで練習すると、あなたのプレイがゴーストとして残ります</div>`;
     return;
   }
-  ghostListEl.innerHTML = top.map((e, i) => `<button class="ghost-row" data-ghost-id="${escapeHtml(e.id)}"><span class="ghost-row-rank">${i + 1}</span>${avatarHtml(e.avatar || "", 24)}<span class="ghost-row-main"><span class="ghost-row-name">${escapeHtml(e.name)}</span><span class="ghost-row-date">${formatGhostDate(e.ts)}</span></span><span class="ghost-row-score">${e.score}もん</span></button>`).join("");
+  ghostListEl.innerHTML = list.map((e, i) => `<button class="ghost-row" data-ghost-id="${escapeHtml(e.id)}"><span class="ghost-row-rank">${i + 1}</span>${avatarHtml(e.avatar || "", 24)}<span class="ghost-row-main"><span class="ghost-row-name">${escapeHtml(e.name)}</span><span class="ghost-row-date">${formatGhostDate(e.ts)}</span></span><span class="ghost-row-score">${e.score}もん</span></button>`).join("");
+}
+
+async function loadGhostList(){
+  if(!ghostMenuEl.classList.contains("visible")) return;
+  const requestId = ++ghostListRequestId;
+  const mode = currentMode;
+  const level = currentLevel;
+  const filter = readGhostFilter();
+  try{
+    const data = await ghostPost({ action: "list", q: filter.q, sort: filter.sort, minScore: filter.minScore });
+    if(requestId !== ghostListRequestId || !ghostMenuEl.classList.contains("visible") || currentMode !== mode || currentLevel !== level) return;
+    renderGhostList(data.top, filter);
+  }catch(e){
+    if(requestId === ghostListRequestId && ghostMenuEl.classList.contains("visible")){
+      ghostListEl.innerHTML = `<div class="ghost-empty">ゴーストを読み込めませんでした</div>`;
+    }
+  }
+}
+
+function scheduleGhostListLoad(){
+  clearTimeout(ghostFilterTimerId);
+  ghostFilterTimerId = setTimeout(loadGhostList, 350);
 }
 
 async function openGhostMenu(){
@@ -5362,21 +5423,15 @@ async function openGhostMenu(){
   ghostMenuEl.classList.remove("ghost-menu-busy");
   ghostMenuEl.classList.add("visible");
   ghostComboEl.textContent = `${modeLabels[currentMode] || ""}・${levelLabels[currentLevel] || ""}`;
+  resetGhostFilter();
+  ghostListTitleEl.textContent = "全国トップ10に挑戦";
+  ghostListEl.classList.remove("ghost-list-dated");
   ghostListEl.innerHTML = `<div class="ghost-empty">読み込み中…</div>`;
-  const mode = currentMode;
-  const level = currentLevel;
-  try{
-    const data = await ghostPost({ action: "list" });
-    if(!ghostMenuEl.classList.contains("visible") || currentMode !== mode || currentLevel !== level) return;
-    renderGhostList(data.top);
-  }catch(e){
-    if(ghostMenuEl.classList.contains("visible")){
-      ghostListEl.innerHTML = `<div class="ghost-empty">ゴーストを読み込めませんでした</div>`;
-    }
-  }
+  await loadGhostList();
 }
 
 function closeGhostMenu(){
+  clearTimeout(ghostFilterTimerId);
   ghostMenuEl.classList.remove("visible", "ghost-menu-busy");
   setupEl.classList.remove("hidden");
 }
@@ -5514,6 +5569,19 @@ function finishGhostMatch(){
 }
 
 document.getElementById("start-ghost-btn").addEventListener("click", openGhostMenu);
+ghostFilterNameEl.addEventListener("input", scheduleGhostListLoad);
+ghostFilterMinEl.addEventListener("input", scheduleGhostListLoad);
+ghostFilterSortEl.addEventListener("change", () => {
+  clearTimeout(ghostFilterTimerId);
+  loadGhostList();
+});
+ghostFilterNameEl.addEventListener("keydown", (e) => {
+  if(e.key !== "Enter" || e.isComposing) return;
+  e.preventDefault();
+  clearTimeout(ghostFilterTimerId);
+  ghostFilterNameEl.blur();
+  loadGhostList();
+});
 document.getElementById("ghost-menu-back-btn").addEventListener("click", () => {
   if(ghostBusy) return;
   closeGhostMenu();
@@ -5805,7 +5873,7 @@ function finishOnlineGame(msg){
   clearInterval(ghostTimerId);
   if(!msg.forfeit) submitGhostRun(recorded);
   const playKeys = takePlayKeyDelta();
-  commitKeyStats(playKeys);
+  if(!msg.forfeit) commitKeyStats(playKeys);
   hideTitleDrop();
   releaseKeyboard();
   clearInterval(onlineTimerId);
@@ -5838,15 +5906,17 @@ function finishOnlineGame(msg){
   statSpeedEl.textContent = speed;
   statMissEl.textContent = you.miss;
   renderResultKeyMiss(playKeys);
-  const battle = (msg.forfeit || wasGhost) ? null : { friend: !!(friendRole && friendCode), close: Math.abs(you.score - opponent.score) <= 2, win: msg.result === "win" };
-  rollTitleDrop({ mode: currentMode, level: currentLevel, accuracy, speed, miss: you.miss, chars: onlineChars, battle, ghost: msg.forfeit ? null : ghostKindInfo });
-  const recordBase = you.score * 100 + speed * 2;
-  const recordScore = Math.max(0, Math.round(recordBase - Math.min(you.miss * 30, recordBase * 0.5)));
-  recordPlayResult(currentMode, currentLevel, accuracy, speed, you.miss, recordScore, {
-    matchType: wasGhost ? "ghost" : (friendRole && friendCode) ? "friend" : "online",
-    result: msg.result === "win" || msg.result === "lose" ? msg.result : "draw",
-    opponent: normalizePlayerName(opponentName || "")
-  }).catch(() => {});
+  if(!msg.forfeit){
+    const battle = wasGhost ? null : { friend: !!(friendRole && friendCode), close: Math.abs(you.score - opponent.score) <= 2, win: msg.result === "win" };
+    rollTitleDrop({ mode: currentMode, level: currentLevel, accuracy, speed, miss: you.miss, chars: onlineChars, battle, ghost: ghostKindInfo });
+    const recordBase = you.score * 100 + speed * 2;
+    const recordScore = Math.max(0, Math.round(recordBase - Math.min(you.miss * 30, recordBase * 0.5)));
+    recordPlayResult(currentMode, currentLevel, accuracy, speed, you.miss, recordScore, {
+      matchType: wasGhost ? "ghost" : (friendRole && friendCode) ? "friend" : "online",
+      result: msg.result === "win" || msg.result === "lose" ? msg.result : "draw",
+      opponent: normalizePlayerName(opponentName || "")
+    }).catch(() => {});
+  }
   if(ws){ ws.close(); ws = null; }
   opponentName = "";
   opponentAvatar = "";
@@ -6517,7 +6587,7 @@ function endGame(isNormalEnd){
   const finishedRec = isNormalEnd && !wasLongtext ? ghostRec : null;
   ghostRec = null;
   const playKeys = takePlayKeyDelta();
-  commitKeyStats(playKeys);
+  if(isNormalEnd) commitKeyStats(playKeys);
   hideTitleDrop();
   releaseKeyboard();
   clearInterval(timerId);
