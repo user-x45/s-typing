@@ -706,6 +706,9 @@
   .ks-insight,.ks-detail{overflow-wrap:anywhere;}
   .ks-insight{margin:0 0 6px;padding:10px 12px;background:var(--sheet-2);border-left:3px solid var(--accent);border-radius:4px;font-size:12px;line-height:1.8;color:var(--ink);}
   .ks-empty{margin:20px 0;font-size:13px;line-height:1.8;color:var(--ink-soft);text-align:center;}
+.rank-chip{margin-left:6px;font-size:12px;font-weight:700;white-space:nowrap}
+.rank-chip:empty{display:none}
+.rank-result{margin-top:8px;font-size:18px;font-weight:700}
 </style>
 </head>
 <body>
@@ -731,7 +734,7 @@
     <div class="menu-auth hidden" id="menu-auth-panel">
       <div class="menu-auth-row">
         <button class="avatar-edit-btn" id="edit-avatar-btn" aria-label="アバターを変更"><span id="current-avatar-holder"></span><span class="avatar-edit-badge"><i class="fas fa-pen"></i></span></button>
-        <span class="player-name-block"><span class="player-name-label" id="current-player-label"></span><button class="title-chip" id="current-title-btn" aria-label="称号を変更"></button></span>
+        <span class="player-name-block"><span class="player-name-label" id="current-player-label"></span><button class="title-chip" id="current-title-btn" aria-label="称号を変更"></button><span id="rank-chip" class="rank-chip"></span></span>
         <button class="edit-name-btn" id="edit-name-btn" aria-label="名前を変更"><i class="fas fa-pen"></i></button>
       </div>
       <button class="switch-player-btn" id="login-open-btn"><i class="fas fa-right-to-bracket"></i> ログイン</button>
@@ -5782,7 +5785,9 @@ function connectToMatch(){
   const socket = new WebSocket(`${ONLINE_SERVER_URL}/match/${matchId}?role=${myRole}&mode=${currentMode}&level=${currentLevel}`);
   ws = socket;
   socket.onopen = () => {
-    if(ws === socket && matchReadyPending) sendMatchReady();
+    if(ws !== socket) return;
+    if(!logoutBtnEl.classList.contains("hidden")) socket.send(JSON.stringify({ type: "auth", token: getSessionToken() }));
+    if(matchReadyPending) sendMatchReady();
   };
   socket.onmessage = (event) => {
     if(ws !== socket) return;
@@ -5799,6 +5804,7 @@ function connectToMatch(){
     } else if(msg.type === "end"){
       finishOnlineGame(msg);
     } else if(msg.type === "opponentLeft"){
+      if(msg.rank) showRank(msg.rank);
       if(matchIntroEl.classList.contains("visible") || !gameEl.classList.contains("visible") && !countdownEl.classList.contains("visible")){
         quitToTop();
         showCustomAlert("相手が退出しました");
@@ -5934,6 +5940,34 @@ function handleOnlineSubmit(typed){
   }
 }
 
+function rankText(r){
+  const name = ["D", "C", "B", "A", "S", "SS"][r.c] + (r.c < 5 ? r.s : "");
+  if(r.promo) return `${name} 昇格戦 ${r.promo.w}勝${r.promo.l}敗`;
+  return `${name} ${r.p}pt`;
+}
+
+function showRank(r){
+  const el = document.getElementById("rank-chip");
+  el.textContent = r ? rankText(r) : "";
+  el.title = r && r.badge ? r.badge : "";
+  if(r && r.badge) el.textContent += ` ★${r.badge}`;
+}
+
+async function refreshRank(){
+  if(logoutBtnEl.classList.contains("hidden")) return showRank(null);
+  try{
+    const res = await fetch(`${RANKING_API_URL}/auth`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "getRank", token: getSessionToken() })
+    });
+    showRank((await res.json()).rank);
+  }catch(e){}
+}
+
+new MutationObserver(refreshRank).observe(document.getElementById(logoutBtnEl.id), { attributes: true, attributeFilter: ["class"] });
+setTimeout(refreshRank, 0);
+
 function finishOnlineGame(msg){
   const recorded = ghostRec;
   ghostRec = null;
@@ -5970,6 +6004,11 @@ function finishOnlineGame(msg){
   const myDisplayName = normalizePlayerName(getPlayerName()) || "GUEST";
   const oppDisplayName = opponentName || "GUEST";
   resultSubEl.innerHTML = `${escapeHtml(`${modeLabel}・${levelLabels[currentLevel]}（${wasGhost ? "ゴースト" : "オンライン"}）/`)} ${avatarHtml(getPlayerAvatar(), 18, "inline")}${escapeHtml(`${myDisplayName} ${you.score}もん`)}・${avatarHtml(opponentAvatar, 18, "inline")}${escapeHtml(`${oppDisplayName} ${opponent.score}もん`)}`;
+  if(msg.rank){
+    showRank(msg.rank);
+    const label = { up: "クラス昇格！", step: "昇格！", promo: "昇格戦へ！", fail: "昇格失敗" }[msg.rank.event] || "";
+    resultSubEl.insertAdjacentHTML("beforeend", `<div class="rank-result">ランク ${rankText(msg.rank)} ${label}</div>`);
+  }
   updateResultShareLinks(`シンプルタイピングの${wasGhost ? "ゴースト対戦" : "オンライン対戦"}で${resultLabel}でした！（${you.score}もん せいかい）`);
   statAccuracyEl.textContent = `${accuracy}%`;
   statSpeedEl.textContent = speed;
