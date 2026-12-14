@@ -708,7 +708,8 @@
   .ks-empty{margin:20px 0;font-size:13px;line-height:1.8;color:var(--ink-soft);text-align:center;}
 .rank-chip:empty{display:none}
 .rank-chip,.rank-result{display:inline-block;margin:2px 4px;vertical-align:middle}
-.menu-auth-row{flex-wrap:wrap}
+.menu-auth-row:has(#rank-chip){flex-wrap:nowrap;max-width:100%}
+.menu-auth-row #rank-chip{flex:0 0 auto;margin:0 0 0 4px}
 .rank-chip .rank-card{gap:9px;padding:5px 12px 5px 5px}
 .rank-chip .rank-emblem{width:42px;height:42px;font-size:19px}
 .rank-chip .rank-info{gap:3px;min-width:116px}
@@ -6076,8 +6077,24 @@ function rankCardHtml(r, label){
   </span>`;
 }
 
+function fitRankChip(){
+  const chip = document.getElementById("rank-chip");
+  const row = chip.parentElement;
+  chip.style.zoom = 1;
+  if(!row.clientWidth || !chip.offsetWidth) return;
+  const width = chip.getBoundingClientRect().width;
+  const last = chip.getBoundingClientRect().right;
+  const limit = Math.min(row.getBoundingClientRect().right, document.documentElement.clientWidth - 8);
+  const over = Math.max(last - limit, row.scrollWidth - row.clientWidth);
+  if(over > 0) chip.style.zoom = Math.max(0.35, (width - over) / width);
+}
+
+new ResizeObserver(() => requestAnimationFrame(fitRankChip)).observe(document.getElementById("rank-chip").parentElement);
+window.addEventListener("resize", fitRankChip);
+
 function showRank(r){
   document.getElementById("rank-chip").innerHTML = r ? rankCardHtml(r, "") : "";
+  requestAnimationFrame(fitRankChip);
 }
 
 function showRankResult(r){
