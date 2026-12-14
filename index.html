@@ -710,6 +710,11 @@
 .rank-chip,.rank-result{display:inline-block;margin:2px 4px;vertical-align:middle}
 .menu-auth-row:has(#rank-chip){flex-wrap:nowrap;max-width:100%}
 .menu-auth-row #rank-chip{flex:0 0 auto;margin:0 0 0 4px}
+#menu-auth-panel{flex-wrap:wrap;max-width:100%;min-width:0;box-sizing:border-box}
+#menu-auth-panel .menu-auth-row{min-width:0;max-width:100%}
+#menu-auth-panel .player-name-block{min-width:0}
+#menu-auth-panel .player-name-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#menu-auth-panel .switch-player-btn{max-width:100%}
 .rank-chip .rank-card{gap:9px;padding:5px 12px 5px 5px}
 .rank-chip .rank-emblem{width:42px;height:42px;font-size:19px}
 .rank-chip .rank-info{gap:3px;min-width:116px}
@@ -6084,7 +6089,8 @@ function fitRankChip(){
   if(!row.clientWidth || !chip.offsetWidth) return;
   const width = chip.getBoundingClientRect().width;
   const last = chip.getBoundingClientRect().right;
-  const limit = Math.min(row.getBoundingClientRect().right, document.documentElement.clientWidth - 8);
+  const panel = row.parentElement.getBoundingClientRect();
+  const limit = Math.min(row.getBoundingClientRect().right, panel.right, document.documentElement.clientWidth - 8);
   const over = Math.max(last - limit, row.scrollWidth - row.clientWidth);
   if(over > 0) chip.style.zoom = Math.max(0.35, (width - over) / width);
 }
