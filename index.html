@@ -706,9 +706,22 @@
   .ks-insight,.ks-detail{overflow-wrap:anywhere;}
   .ks-insight{margin:0 0 6px;padding:10px 12px;background:var(--sheet-2);border-left:3px solid var(--accent);border-radius:4px;font-size:12px;line-height:1.8;color:var(--ink);}
   .ks-empty{margin:20px 0;font-size:13px;line-height:1.8;color:var(--ink-soft);text-align:center;}
-.rank-chip{margin-left:6px;font-size:12px;font-weight:700;white-space:nowrap}
 .rank-chip:empty{display:none}
-.rank-result{margin-top:8px;font-size:18px;font-weight:700}
+.rank-chip,.rank-result{display:inline-block;margin:4px 6px;vertical-align:middle}
+.rank-result{display:block;margin-top:10px}
+.rank-card{--rc:#9aa4b2;display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border:1px solid var(--rc);border-radius:12px;background:linear-gradient(135deg,#1b1f2a,#2b3140);color:#fff;box-shadow:0 0 10px -2px var(--rc);text-align:left;line-height:1.2}
+.rank-c1{--rc:#3ecf8e}.rank-c2{--rc:#4aa8ff}.rank-c3{--rc:#ff5a5f}.rank-c4{--rc:#ffc93c}.rank-c5{--rc:#d27bff}
+.rank-emblem{display:grid;place-items:center;width:46px;height:46px;border-radius:9px;background:linear-gradient(115deg,var(--rc) 40%,#fff 50%,var(--rc) 60%);background-size:300% 100%;animation:rank-shine 3s linear infinite;color:#111;font:italic 900 20px/1 sans-serif}
+.rank-info{display:flex;flex-direction:column;gap:4px;min-width:130px}
+.rank-head{display:flex;justify-content:space-between;gap:8px;font-size:10px;font-weight:700;letter-spacing:2px;color:var(--rc)}
+.rank-head em{font-style:normal;letter-spacing:0;color:#ffd866}
+.rank-gauge{display:block;height:8px;border-radius:4px;background:#0008;overflow:hidden}
+.rank-gauge i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--rc) 0 9px,transparent 9px 11px);transition:width .6s}
+.rank-promo{font-size:13px;font-weight:800;color:#ffd866}
+.rank-foot{display:flex;justify-content:flex-end;gap:8px;font-size:11px}
+.rank-foot b{margin-right:auto;color:#ffd866}
+@keyframes rank-shine{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.rank-emblem{animation:none}}
 </style>
 </head>
 <body>
@@ -1669,6 +1682,7 @@ async function openPlayRecords(){
 }
 
 async function recordPlayResult(mode, level, accuracy, speed, miss, score, extra){
+  if(!extra || extra.matchType !== "online") awardRank({ score, accuracy, result: extra && extra.result });
   const isLoggedIn = !logoutBtnEl.classList.contains("hidden");
   if(isLoggedIn){
     const token = getSessionToken();
@@ -5940,29 +5954,156 @@ function handleOnlineSubmit(typed){
   }
 }
 
-function rankText(r){
-  const name = ["D", "C", "B", "A", "S", "SS"][r.c] + (r.c < 5 ? r.s : "");
-  if(r.promo) return `${name} 昇格戦 ${r.promo.w}勝${r.promo.l}敗`;
-  return `${name} ${r.p}pt`;
+const RANK_CLASSES = ["D", "C", "B", "A", "S", "SS"];
+const RANK_GAIN = [40, 35, 30, 25, 20, 15];
+const RANK_LOSS = [0, 15, 20, 25, 30, 30];
+const RANK_SCORE_LIMIT = 200;
+
+function ensureRank(user){
+  if(user.rank) return user.rank;
+  const scores = Object.keys(user.highScores || {}).length;
+  const plays = (user.playRecords || []).length;
+  const rank = { c: 0, s: 3, p: 0, promo: null, badge: "" };
+  if(scores || plays){
+    rank.c = plays >= 20 || scores >= 5 ? 2 : 1;
+    rank.badge = "初代ドライバー";
+  }
+  user.rank = rank;
+  return rank;
+}
+
+function applyRankResult(rank, result, oppClass){
+  if(result === "draw") return "";
+  const win = result === "win";
+  if(rank.promo){
+    rank.promo[win ? "w" : "l"]++;
+    if(rank.promo.w >= 2){
+      Object.assign(rank, { c: rank.c + 1, s: 3, p: 0, promo: null });
+      return "up";
+    }
+    if(rank.promo.l >= 2){
+      Object.assign(rank, { p: 70, promo: null });
+      return "fail";
+    }
+    return "";
+  }
+  const diff = Math.max(-2, Math.min(2, oppClass - rank.c)) * 5;
+  if(!win){
+    const loss = RANK_LOSS[rank.c];
+    rank.p = Math.max(0, rank.p - (loss ? Math.max(5, loss - diff) : 0));
+    return "";
+  }
+  rank.p += Math.max(5, RANK_GAIN[rank.c] + diff);
+  if(rank.c === 5 || rank.p < 100) return "";
+  if(rank.s > 1){
+    rank.s--;
+    rank.p -= 100;
+    return "step";
+  }
+  rank.p = 100;
+  rank.promo = { w: 0, l: 0 };
+  return "promo";
+}
+
+function applyPracticeResult(rank, play){
+  const score = Number(play.score) || 0;
+  if(score < 10 || score > 1000) return "";
+  const won = play.result === "win";
+  if(rank.promo){
+    const clear = play.result ? won : Number(play.accuracy) >= 90;
+    return clear ? applyRankResult(rank, "win", rank.c) : "";
+  }
+  rank.p += won ? 20 : 10;
+  if(rank.c === 5 || rank.p < 100) return "";
+  if(rank.s > 1){
+    rank.s--;
+    rank.p -= 100;
+    return "step";
+  }
+  rank.p = 100;
+  rank.promo = { w: 0, l: 0 };
+  return "promo";
+}
+
+const GUEST_RANK_KEY = "guestRank";
+
+function isRankLoggedIn(){
+  return !logoutBtnEl.classList.contains("hidden");
+}
+
+function loadGuestRank(){
+  try{
+    const saved = JSON.parse(localStorage.getItem(GUEST_RANK_KEY));
+    if(saved) return saved;
+  }catch(e){}
+  const highScores = {};
+  try{
+    Object.keys(localStorage).filter(k => k.startsWith("highScore_")).forEach(k => highScores[k] = 1);
+  }catch(e){}
+  const rank = ensureRank({ highScores, playRecords: getGuestPlayRecords() });
+  saveGuestRank(rank);
+  return rank;
+}
+
+function saveGuestRank(rank){
+  try{ localStorage.setItem(GUEST_RANK_KEY, JSON.stringify(rank)); }catch(e){}
+}
+
+function rankName(r){
+  return RANK_CLASSES[r.c] + (r.c < 5 ? r.s : "");
+}
+
+function rankCardHtml(r, label){
+  const gauge = r.promo
+    ? `<span class="rank-promo">昇格戦 ${"●".repeat(r.promo.w)}${"○".repeat(2 - r.promo.w)}</span>`
+    : `<span class="rank-gauge"><i style="width:${r.c === 5 ? 100 : Math.min(100, r.p)}%"></i></span>`;
+  return `<span class="rank-card rank-c${r.c}">
+    <span class="rank-emblem">${rankName(r)}</span>
+    <span class="rank-info">
+      <span class="rank-head">RANK${r.badge ? `<em>★${r.badge}</em>` : ""}</span>
+      ${gauge}
+      <span class="rank-foot">${label ? `<b>${label}</b>` : ""}${r.promo ? "" : `${r.p}pt`}</span>
+    </span>
+  </span>`;
 }
 
 function showRank(r){
-  const el = document.getElementById("rank-chip");
-  el.textContent = r ? rankText(r) : "";
-  el.title = r && r.badge ? r.badge : "";
-  if(r && r.badge) el.textContent += ` ★${r.badge}`;
+  document.getElementById("rank-chip").innerHTML = r ? rankCardHtml(r, "") : "";
+}
+
+function showRankResult(r){
+  showRank(r);
+  const label = { up: "CLASS UP!", step: "RANK UP!", promo: "昇格戦へ！", fail: "昇格失敗" }[r.event] || "";
+  resultSubEl.querySelectorAll(".rank-result").forEach(el => el.remove());
+  resultSubEl.insertAdjacentHTML("beforeend", `<div class="rank-result">${rankCardHtml(r, label)}</div>`);
+}
+
+async function rankRequest(body){
+  const res = await fetch(`${RANKING_API_URL}/auth`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...body, token: getSessionToken() })
+  });
+  return (await res.json()).rank;
 }
 
 async function refreshRank(){
-  if(logoutBtnEl.classList.contains("hidden")) return showRank(null);
-  try{
-    const res = await fetch(`${RANKING_API_URL}/auth`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "getRank", token: getSessionToken() })
-    });
-    showRank((await res.json()).rank);
-  }catch(e){}
+  if(!isRankLoggedIn()) return showRank(loadGuestRank());
+  try{ showRank(await rankRequest({ action: "getRank" })); }catch(e){}
+}
+
+async function awardRank(play){
+  if(isRankLoggedIn()){
+    try{
+      const rank = await rankRequest({ action: "rankPlay", play });
+      if(rank) showRankResult(rank);
+    }catch(e){}
+    return;
+  }
+  const rank = loadGuestRank();
+  const event = applyPracticeResult(rank, play);
+  saveGuestRank(rank);
+  showRankResult({ ...rank, event });
 }
 
 new MutationObserver(refreshRank).observe(document.getElementById(logoutBtnEl.id), { attributes: true, attributeFilter: ["class"] });
@@ -6005,9 +6146,12 @@ function finishOnlineGame(msg){
   const oppDisplayName = opponentName || "GUEST";
   resultSubEl.innerHTML = `${escapeHtml(`${modeLabel}・${levelLabels[currentLevel]}（${wasGhost ? "ゴースト" : "オンライン"}）/`)} ${avatarHtml(getPlayerAvatar(), 18, "inline")}${escapeHtml(`${myDisplayName} ${you.score}もん`)}・${avatarHtml(opponentAvatar, 18, "inline")}${escapeHtml(`${oppDisplayName} ${opponent.score}もん`)}`;
   if(msg.rank){
-    showRank(msg.rank);
-    const label = { up: "クラス昇格！", step: "昇格！", promo: "昇格戦へ！", fail: "昇格失敗" }[msg.rank.event] || "";
-    resultSubEl.insertAdjacentHTML("beforeend", `<div class="rank-result">ランク ${rankText(msg.rank)} ${label}</div>`);
+    showRankResult(msg.rank);
+  }else if(!wasGhost && !isRankLoggedIn()){
+    const rank = loadGuestRank();
+    const event = applyRankResult(rank, msg.result, rank.c);
+    saveGuestRank(rank);
+    showRankResult({ ...rank, event });
   }
   updateResultShareLinks(`シンプルタイピングの${wasGhost ? "ゴースト対戦" : "オンライン対戦"}で${resultLabel}でした！（${you.score}もん せいかい）`);
   statAccuracyEl.textContent = `${accuracy}%`;
@@ -6710,6 +6854,7 @@ function endGame(isNormalEnd){
     resultEl.classList.toggle("lt-exam", wasLongtext && longtextExamRun);
     if(wasLongtext){
       renderLongtextResult();
+      awardRank({ score: longtextStats.chars, accuracy: Math.round(longtextStats.ok / Math.max(1, longtextStats.ok + longtextStats.ng) * 100) });
       return;
     }
 
