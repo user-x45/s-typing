@@ -710,32 +710,10 @@
 .rank-chip,.rank-result{display:inline-block;margin:2px 4px;vertical-align:middle}
 .menu-auth-row:has(#rank-chip){flex-wrap:nowrap;max-width:100%}
 .menu-auth-row #rank-chip{flex:0 0 auto;margin:0 0 0 4px}
-#menu-auth-panel{flex-wrap:wrap;max-width:100%;min-width:0;box-sizing:border-box}
-#menu-auth-panel .menu-auth-row{min-width:0;max-width:100%}
-#menu-auth-panel .player-name-block{min-width:0}
-#menu-auth-panel .player-name-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#menu-auth-panel .switch-player-btn{max-width:100%}
-.rank-chip .rank-card{gap:9px;padding:5px 12px 5px 5px}
-.rank-chip .rank-emblem{width:42px;height:42px;font-size:19px}
-.rank-chip .rank-info{gap:3px;min-width:116px}
-.rank-chip .rank-head{font-size:10px}
-.rank-chip .rank-gauge{height:7px}
-.rank-chip .rank-promo{font-size:12px}
-.rank-chip .rank-foot{font-size:11px}
-.rank-result{display:block;margin-top:6px}
-.rank-card{--rc:#9aa4b2;display:inline-flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;border:1px solid var(--rc);border-radius:8px;background:linear-gradient(135deg,#1b1f2a,#2b3140);color:#fff;box-shadow:0 0 10px -2px var(--rc);text-align:left;line-height:1.2}
-.rank-c1{--rc:#3ecf8e}.rank-c2{--rc:#4aa8ff}.rank-c3{--rc:#ff5a5f}.rank-c4{--rc:#ffc93c}.rank-c5{--rc:#d27bff}
-.rank-emblem{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:linear-gradient(115deg,var(--rc) 40%,#fff 50%,var(--rc) 60%);background-size:300% 100%;animation:rank-shine 3s linear infinite;color:#111;font:italic 900 13px/1 sans-serif}
-.rank-info{display:flex;flex-direction:column;gap:2px;min-width:84px}
-.rank-head{display:flex;justify-content:space-between;gap:8px;font-size:8px;font-weight:700;letter-spacing:1px;color:var(--rc)}
-.rank-head em{font-style:normal;letter-spacing:0;color:#ffd866}
-.rank-gauge{display:block;height:8px;border-radius:4px;background:#0008;overflow:hidden}
-.rank-gauge i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--rc) 0 9px,transparent 9px 11px);transition:width .6s}
-.rank-promo{font-size:10px;font-weight:800;color:#ffd866}
-.rank-foot{display:flex;justify-content:flex-end;gap:6px;font-size:9px}
-.rank-foot b{margin-right:auto;color:#ffd866}
-@keyframes rank-shine{from{background-position:100% 0}to{background-position:0 0}}
-@media (prefers-reduced-motion:reduce){.rank-emblem{animation:none}}
+#menu-auth-panel{flex-direction:row;flex-wrap:nowrap;align-items:center;width:max-content;max-width:none;box-sizing:border-box;white-space:nowrap}
+#menu-auth-panel>*{flex:0 0 auto}
+#menu-auth-panel .menu-auth-row{flex:0 0 auto}
+#menu-auth-panel .player-name-label{display:inline-block;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 </style>
 </head>
 <body>
@@ -6083,19 +6061,22 @@ function rankCardHtml(r, label){
 }
 
 function fitRankChip(){
-  const chip = document.getElementById("rank-chip");
-  const row = chip.parentElement;
-  chip.style.zoom = 1;
-  if(!row.clientWidth || !chip.offsetWidth) return;
-  const width = chip.getBoundingClientRect().width;
-  const last = chip.getBoundingClientRect().right;
-  const panel = row.parentElement.getBoundingClientRect();
-  const limit = Math.min(row.getBoundingClientRect().right, panel.right, document.documentElement.clientWidth - 8);
-  const over = Math.max(last - limit, row.scrollWidth - row.clientWidth);
-  if(over > 0) chip.style.zoom = Math.max(0.35, (width - over) / width);
+  const panel = document.getElementById("menu-auth-panel");
+  const header = document.getElementById("site-header");
+  panel.style.zoom = 1;
+  if(!panel.offsetWidth) return;
+  let available = header.clientWidth - 8;
+  if(getComputedStyle(panel).position !== "absolute"){
+    for(const el of header.children){
+      if(el !== panel && el.offsetWidth) available -= el.offsetWidth + 12;
+    }
+  }
+  const width = panel.getBoundingClientRect().width;
+  if(width > available) panel.style.zoom = available / width;
 }
 
-new ResizeObserver(() => requestAnimationFrame(fitRankChip)).observe(document.getElementById("rank-chip").parentElement);
+const rankFitObserver = new ResizeObserver(() => requestAnimationFrame(fitRankChip));
+["site-header", "menu-auth-panel"].forEach(id => rankFitObserver.observe(document.getElementById(id)));
 window.addEventListener("resize", fitRankChip);
 
 function showRank(r){
