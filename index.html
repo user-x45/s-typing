@@ -706,6 +706,19 @@
   .ks-insight,.ks-detail{overflow-wrap:anywhere;}
   .ks-insight{margin:0 0 6px;padding:10px 12px;background:var(--sheet-2);border-left:3px solid var(--accent);border-radius:4px;font-size:12px;line-height:1.8;color:var(--ink);}
   .ks-empty{margin:20px 0;font-size:13px;line-height:1.8;color:var(--ink-soft);text-align:center;}
+
+  .auth-box .auth-method-tabs{margin-bottom:10px;}
+  .auth-box .auth-method-tabs .auth-tab{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-size:13px;padding:10px 4px;}
+  .auth-box .auth-badge{font-size:10px;line-height:1;padding:3px 6px;border-radius:99px;background:#ffd54a;color:#3a2d00;}
+  .auth-box .auth-mode-tabs{border:0;border-bottom:1px solid rgba(128,128,128,.3);border-radius:0;background:none;margin-bottom:12px;}
+  .auth-box .auth-mode-tabs .auth-tab{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--ink-soft);padding:8px 4px;}
+  .auth-box .auth-mode-tabs .auth-tab.active{border-bottom-color:var(--accent);color:var(--accent);}
+  .auth-box #auth-reset-row{text-align:left;justify-content:flex-start;}
+  .auth-box #auth-submit-btn{width:100%;margin:4px 0 0;}
+  .auth-box #auth-social .login-provider-list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .auth-box #auth-social .login-provider-btn{width:100%;min-width:0;padding:9px 4px;font-size:12px;gap:5px;justify-content:center;}
+  .auth-box #auth-social .login-provider-btn svg{width:16px;height:16px;}
+  .auth-box #auth-social .login-provider-btn i{font-size:16px;}
 </style>
 </head>
 <body>
@@ -1158,21 +1171,12 @@
     <div class="input-mode-modal-title">ログイン / 新規登録</div>
     <div class="auth-scroll">
     <p class="login-select-desc">ログインすると、プレイ記録・ハイスコア・表示設定がアカウントに保存されます。IDで登録する場合、メールアドレスは不要です。</p>
-    <div class="login-provider-list">
-      <button class="login-provider-btn google" id="google-login-btn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg> Google</button>
-      <button class="login-provider-btn line" id="line-login-btn"><i class="fa-brands fa-line"></i> LINE</button>
-      <button class="login-provider-btn x" id="x-login-btn"><i class="fa-brands fa-x-twitter"></i> X</button>
-      <button class="login-provider-btn facebook" id="facebook-login-btn"><i class="fa-brands fa-facebook-f"></i> Facebook</button>
-      <button class="login-provider-btn discord" id="discord-login-btn"><i class="fa-brands fa-discord"></i> Discord</button>
-      <button class="login-provider-btn github" id="github-login-btn"><i class="fa-brands fa-github"></i> GitHub</button>
-    </div>
-    <p class="auth-divider">またはパスワードで</p>
-    <div class="auth-tabs">
-      <button type="button" class="auth-tab active" id="auth-method-email">メールアドレス（おすすめ）</button>
+    <div class="auth-tabs auth-method-tabs">
+      <button type="button" class="auth-tab active" id="auth-method-email">メールアドレス<span class="auth-badge">おすすめ</span></button>
       <button type="button" class="auth-tab" id="auth-method-id">ID</button>
     </div>
     <div id="auth-form">
-    <div class="auth-tabs">
+    <div class="auth-tabs auth-mode-tabs">
       <button type="button" class="auth-tab active" id="auth-tab-login">ログイン</button>
       <button type="button" class="auth-tab" id="auth-tab-register">新規登録</button>
     </div>
@@ -1191,7 +1195,7 @@
     <label class="auth-label auth-register-only hidden" for="auth-password-confirm-field">パスワード（確認）</label>
     <input type="password" id="auth-password-confirm-field" class="auth-register-only hidden" maxlength="64" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="もう一度入力">
     <label class="auth-show-password"><input type="checkbox" id="auth-show-password"> パスワードを表示する</label>
-    <label class="auth-show-password auth-email-only" id="auth-reset-row"><input type="checkbox" id="auth-reset"> パスワードを忘れた（新しいパスワードを設定）</label>
+    <label class="auth-show-password auth-email-only" id="auth-reset-row"><input type="checkbox" id="auth-reset"> パスワードを忘れた（再設定する）</label>
     </div>
     <div id="auth-code-step" class="hidden">
     <div class="auth-hint">入力されたアドレスにメールを送りました。6桁の認証コードを入力してください。届かない場合は、迷惑メールフォルダも確認してください。</div>
@@ -1201,6 +1205,17 @@
     </div>
     <div class="auth-status" id="auth-status" role="status" aria-live="polite"></div>
     <button class="name-input-btn" id="auth-submit-btn">ログイン</button>
+    <div id="auth-social">
+    <p class="auth-divider">または他のアカウントで</p>
+    <div class="login-provider-list">
+      <button class="login-provider-btn google" id="google-login-btn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg> Google</button>
+      <button class="login-provider-btn line" id="line-login-btn"><i class="fa-brands fa-line"></i> LINE</button>
+      <button class="login-provider-btn x" id="x-login-btn"><i class="fa-brands fa-x-twitter"></i> X</button>
+      <button class="login-provider-btn facebook" id="facebook-login-btn"><i class="fa-brands fa-facebook-f"></i> Facebook</button>
+      <button class="login-provider-btn discord" id="discord-login-btn"><i class="fa-brands fa-discord"></i> Discord</button>
+      <button class="login-provider-btn github" id="github-login-btn"><i class="fa-brands fa-github"></i> GitHub</button>
+    </div>
+    </div>
     </div>
     <div class="auth-actions">
       <button class="input-mode-close-btn" id="login-select-close-btn">閉じる</button>
@@ -3268,6 +3283,7 @@ function refreshAuthView(){
   document.getElementById("auth-reset-row").classList.toggle("hidden", !byEmail || isRegister);
   document.getElementById("auth-form").classList.toggle("hidden", inCode);
   document.getElementById("auth-code-step").classList.toggle("hidden", !inCode);
+  document.getElementById("auth-social").classList.toggle("hidden", inCode);
   authPasswordFieldEl.autocomplete = isRegister || reset ? "new-password" : "current-password";
   authSubmitBtnEl.textContent = inCode ? "認証する" : byEmail && (isRegister || reset) ? "認証コードを送る" : isRegister ? "次へ" : "ログイン";
 }
