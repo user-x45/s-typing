@@ -719,6 +719,20 @@
   .auth-box #auth-social .login-provider-btn{width:100%;min-width:0;padding:9px 4px;font-size:12px;gap:5px;justify-content:center;}
   .auth-box #auth-social .login-provider-btn svg{width:16px;height:16px;}
   .auth-box #auth-social .login-provider-btn i{font-size:16px;}
+  #login-select-overlay .auth-box{width:min(760px,calc(100vw - 24px));max-width:760px;}
+  .auth-box .auth-columns{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;}
+  .auth-box .auth-col-title{font-size:12px;font-weight:700;color:var(--ink-soft);text-align:center;margin:0 0 8px;}
+  .auth-box #auth-social .login-provider-list{grid-template-columns:repeat(2,1fr);margin:0;}
+  .auth-box .auth-main .auth-label{margin-top:0;}
+  .auth-box .auth-main input[type="email"],.auth-box .auth-main input[type="text"],.auth-box .auth-main input[type="password"]{padding:7px 10px;margin-bottom:6px;}
+  .auth-box .auth-main .auth-tab{padding-top:6px;padding-bottom:6px;}
+  .auth-box .auth-main .auth-show-password{margin-bottom:6px;}
+  @media (min-width:640px){
+    .auth-box .auth-columns{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start;}
+    .auth-box #auth-social{align-self:stretch;border-right:1px solid rgba(128,128,128,.3);padding-right:24px;}
+    .auth-box #auth-social .login-provider-btn{padding-top:13px;padding-bottom:13px;}
+    .auth-box #auth-social.hidden + .auth-main{grid-column:1/-1;}
+  }
 </style>
 </head>
 <body>
@@ -1171,6 +1185,20 @@
     <div class="input-mode-modal-title">ログイン / 新規登録</div>
     <div class="auth-scroll">
     <p class="login-select-desc">ログインすると、プレイ記録・ハイスコア・表示設定がアカウントに保存されます。IDで登録する場合、メールアドレスは不要です。</p>
+    <div class="auth-columns">
+    <div id="auth-social">
+    <p class="auth-col-title">外部アカウントで</p>
+    <div class="login-provider-list">
+      <button class="login-provider-btn google" id="google-login-btn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg> Google</button>
+      <button class="login-provider-btn line" id="line-login-btn"><i class="fa-brands fa-line"></i> LINE</button>
+      <button class="login-provider-btn x" id="x-login-btn"><i class="fa-brands fa-x-twitter"></i> X</button>
+      <button class="login-provider-btn facebook" id="facebook-login-btn"><i class="fa-brands fa-facebook-f"></i> Facebook</button>
+      <button class="login-provider-btn discord" id="discord-login-btn"><i class="fa-brands fa-discord"></i> Discord</button>
+      <button class="login-provider-btn github" id="github-login-btn"><i class="fa-brands fa-github"></i> GitHub</button>
+    </div>
+    </div>
+    <div class="auth-main">
+    <p class="auth-col-title">またはパスワードで</p>
     <div class="auth-tabs auth-method-tabs">
       <button type="button" class="auth-tab active" id="auth-method-email">メールアドレス<span class="auth-badge">おすすめ</span></button>
       <button type="button" class="auth-tab" id="auth-method-id">ID</button>
@@ -1205,15 +1233,6 @@
     </div>
     <div class="auth-status" id="auth-status" role="status" aria-live="polite"></div>
     <button class="name-input-btn" id="auth-submit-btn">ログイン</button>
-    <div id="auth-social">
-    <p class="auth-divider">または他のアカウントで</p>
-    <div class="login-provider-list">
-      <button class="login-provider-btn google" id="google-login-btn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg> Google</button>
-      <button class="login-provider-btn line" id="line-login-btn"><i class="fa-brands fa-line"></i> LINE</button>
-      <button class="login-provider-btn x" id="x-login-btn"><i class="fa-brands fa-x-twitter"></i> X</button>
-      <button class="login-provider-btn facebook" id="facebook-login-btn"><i class="fa-brands fa-facebook-f"></i> Facebook</button>
-      <button class="login-provider-btn discord" id="discord-login-btn"><i class="fa-brands fa-discord"></i> Discord</button>
-      <button class="login-provider-btn github" id="github-login-btn"><i class="fa-brands fa-github"></i> GitHub</button>
     </div>
     </div>
     </div>
