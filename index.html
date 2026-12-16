@@ -361,8 +361,8 @@
   .auth-tab{flex:1;padding:9px 0;background:transparent;border:none;font-size:13px;font-weight:700;color:var(--ink-soft);cursor:pointer;}
   .auth-tab.active{background:var(--accent);color:var(--accent-ink);}
   .auth-label{display:block;text-align:left;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:6px;}
-  .auth-box input[type="text"],.auth-box input[type="password"]{width:100%;padding:10px 12px;background:var(--sheet);border:1.5px solid var(--ink-soft);border-radius:4px;font-size:16px;color:var(--ink);margin-bottom:6px;}
-  .auth-box input[type="text"]:focus,.auth-box input[type="password"]:focus{outline:none;border-color:var(--accent);}
+  .auth-box input[type="text"],.auth-box input[type="email"],.auth-box input[type="password"]{width:100%;padding:10px 12px;background:var(--sheet);border:1.5px solid var(--ink-soft);border-radius:4px;font-size:16px;color:var(--ink);margin-bottom:6px;}
+  .auth-box input[type="text"]:focus,.auth-box input[type="email"]:focus,.auth-box input[type="password"]:focus{outline:none;border-color:var(--accent);}
   .auth-box input:disabled{opacity:0.6;}
   .auth-hint{text-align:left;font-size:11px;line-height:1.6;color:var(--ink-soft);margin:0 0 14px;}
   .auth-show-password{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft);margin:0 0 14px;cursor:pointer;}
@@ -378,7 +378,7 @@
   .auth-box .login-select-desc{margin-bottom:clamp(6px,calc(var(--auth-h,700px) * 0.015),16px);}
   .auth-box .auth-tabs{margin-bottom:clamp(8px,calc(var(--auth-h,700px) * 0.018),16px);}
   .auth-box .auth-label{margin-bottom:clamp(3px,calc(var(--auth-h,700px) * 0.006),6px);}
-  .auth-box input[type="text"],.auth-box input[type="password"]{padding:clamp(7px,calc(var(--auth-h,700px) * 0.013),10px) 12px;margin-bottom:clamp(4px,calc(var(--auth-h,700px) * 0.008),6px);}
+  .auth-box input[type="text"],.auth-box input[type="email"],.auth-box input[type="password"]{padding:clamp(7px,calc(var(--auth-h,700px) * 0.013),10px) 12px;margin-bottom:clamp(4px,calc(var(--auth-h,700px) * 0.008),6px);}
   .auth-box .auth-hint{margin-bottom:clamp(6px,calc(var(--auth-h,700px) * 0.012),14px);}
   .auth-box .auth-show-password{margin-bottom:clamp(6px,calc(var(--auth-h,700px) * 0.012),14px);}
   .auth-box .auth-status{min-height:1.4em;margin-bottom:clamp(6px,calc(var(--auth-h,700px) * 0.012),12px);}
@@ -1157,7 +1157,7 @@
   <div class="input-mode-box auth-box">
     <div class="input-mode-modal-title">ログイン / 新規登録</div>
     <div class="auth-scroll">
-    <p class="login-select-desc">ログインすると、プレイ記録・ハイスコア・表示設定がアカウントに保存されます。IDで登録する場合も、メールアドレスは不要です。</p>
+    <p class="login-select-desc">ログインすると、プレイ記録・ハイスコア・表示設定がアカウントに保存されます。IDで登録する場合、メールアドレスは不要です。</p>
     <div class="login-provider-list">
       <button class="login-provider-btn google" id="google-login-btn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg> Google</button>
       <button class="login-provider-btn line" id="line-login-btn"><i class="fa-brands fa-line"></i> LINE</button>
@@ -1166,20 +1166,39 @@
       <button class="login-provider-btn discord" id="discord-login-btn"><i class="fa-brands fa-discord"></i> Discord</button>
       <button class="login-provider-btn github" id="github-login-btn"><i class="fa-brands fa-github"></i> GitHub</button>
     </div>
-    <p class="auth-divider">またはIDとパスワードで</p>
+    <p class="auth-divider">またはパスワードで</p>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="auth-method-email">メールアドレス（おすすめ）</button>
+      <button type="button" class="auth-tab" id="auth-method-id">ID</button>
+    </div>
+    <div id="auth-form">
     <div class="auth-tabs">
       <button type="button" class="auth-tab active" id="auth-tab-login">ログイン</button>
       <button type="button" class="auth-tab" id="auth-tab-register">新規登録</button>
     </div>
+    <div class="auth-email-only">
+    <label class="auth-label" for="auth-email-field">メールアドレス</label>
+    <input type="email" id="auth-email-field" maxlength="254" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="auth-id-only hidden">
     <label class="auth-label" for="auth-id-field">ID</label>
     <input type="text" id="auth-id-field" maxlength="16" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="例：taro_123">
     <div class="auth-hint auth-register-only hidden">英語の小文字・数字・_（アンダーバー）で4〜16文字</div>
+    </div>
     <label class="auth-label" for="auth-password-field">パスワード</label>
     <input type="password" id="auth-password-field" maxlength="64" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
     <div class="auth-hint auth-register-only hidden">8文字以上で、大文字・小文字・数字のうち2種類以上を組み合わせてください</div>
     <label class="auth-label auth-register-only hidden" for="auth-password-confirm-field">パスワード（確認）</label>
     <input type="password" id="auth-password-confirm-field" class="auth-register-only hidden" maxlength="64" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="もう一度入力">
     <label class="auth-show-password"><input type="checkbox" id="auth-show-password"> パスワードを表示する</label>
+    <label class="auth-show-password auth-email-only" id="auth-reset-row"><input type="checkbox" id="auth-reset"> パスワードを忘れた（新しいパスワードを設定）</label>
+    </div>
+    <div id="auth-code-step" class="hidden">
+    <div class="auth-hint">入力されたアドレスにメールを送りました。6桁の認証コードを入力してください。届かない場合は、迷惑メールフォルダも確認してください。</div>
+    <label class="auth-label" for="auth-code-field">認証コード</label>
+    <input type="text" id="auth-code-field" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+    <button type="button" class="auth-tab" id="auth-code-back">入力し直す</button>
+    </div>
     <div class="auth-status" id="auth-status" role="status" aria-live="polite"></div>
     <button class="name-input-btn" id="auth-submit-btn">ログイン</button>
     </div>
@@ -3229,7 +3248,47 @@ function setAuthStatus(text, isError){
   authStatusEl.classList.toggle("error", Boolean(isError));
 }
 
+const authEmailFieldEl = document.getElementById("auth-email-field");
+const authCodeFieldEl = document.getElementById("auth-code-field");
+const authResetEl = document.getElementById("auth-reset");
+let authMethod = "email";
+let authVerifyToken = "";
+
+function refreshAuthView(){
+  const byEmail = authMethod === "email";
+  const isRegister = authMode === "register";
+  const reset = byEmail && !isRegister && authResetEl.checked;
+  const inCode = Boolean(authVerifyToken);
+  document.getElementById("auth-method-email").classList.toggle("active", byEmail);
+  document.getElementById("auth-method-id").classList.toggle("active", !byEmail);
+  document.querySelectorAll(".auth-email-only").forEach(el => el.classList.toggle("hidden", !byEmail));
+  document.querySelectorAll(".auth-id-only").forEach(el => el.classList.toggle("hidden", byEmail));
+  document.querySelectorAll(".auth-register-only").forEach(el => el.classList.toggle("hidden", !(isRegister || reset)));
+  if(!isRegister && !byEmail) document.querySelectorAll(".auth-register-only").forEach(el => el.classList.add("hidden"));
+  document.getElementById("auth-reset-row").classList.toggle("hidden", !byEmail || isRegister);
+  document.getElementById("auth-form").classList.toggle("hidden", inCode);
+  document.getElementById("auth-code-step").classList.toggle("hidden", !inCode);
+  authPasswordFieldEl.autocomplete = isRegister || reset ? "new-password" : "current-password";
+  authSubmitBtnEl.textContent = inCode ? "認証する" : byEmail && (isRegister || reset) ? "認証コードを送る" : isRegister ? "次へ" : "ログイン";
+}
+
+function resetAuthStep(){
+  authVerifyToken = "";
+  authCodeFieldEl.value = "";
+  refreshAuthView();
+  setAuthStatus("", false);
+}
+
+function setAuthMethod(method){
+  if(authBusy) return;
+  authMethod = method;
+  resetAuthStep();
+}
+
 function setAuthBusy(busy){
+  authEmailFieldEl.disabled = busy;
+  authCodeFieldEl.disabled = busy;
+  authResetEl.disabled = busy;
   authBusy = busy;
   authSubmitBtnEl.disabled = busy;
   authIdFieldEl.disabled = busy;
@@ -3242,11 +3301,9 @@ function setAuthMode(mode){
   const isRegister = mode === "register";
   authTabLoginEl.classList.toggle("active", !isRegister);
   authTabRegisterEl.classList.toggle("active", isRegister);
-  authSubmitBtnEl.textContent = isRegister ? "次へ" : "ログイン";
   authPasswordConfirmFieldEl.value = "";
-  authPasswordFieldEl.autocomplete = isRegister ? "new-password" : "current-password";
-  document.querySelectorAll(".auth-register-only").forEach(el => el.classList.toggle("hidden", !isRegister));
-  setAuthStatus("", false);
+  authResetEl.checked = false;
+  resetAuthStep();
 }
 
 function setAuthOverlayVisible(visible){
@@ -3272,6 +3329,8 @@ window.addEventListener("resize", () => {
 
 function openAuthModal(){
   authIdFieldEl.value = "";
+  authEmailFieldEl.value = "";
+  authMethod = "email";
   authPasswordFieldEl.value = "";
   authPasswordConfirmFieldEl.value = "";
   authShowPasswordEl.checked = false;
@@ -3335,6 +3394,15 @@ function isWeakPassword(password, id){
 }
 
 function authErrorMessage(data, fallback){
+  const emailErrors = {
+    invalid_email: "メールアドレスの形式が正しくありません",
+    email_taken: "このメールアドレスはすでに登録されています",
+    invalid_code: "認証コードが違います",
+    code_expired: "認証コードが無効になりました。入力し直してください",
+    mail_failed: "メールを送信できませんでした。時間をおいてお試しください",
+    mail_limit: "本日のメール送信数が上限に達しました。明日以降にお試しください"
+  };
+  if(data && emailErrors[data.error]) return emailErrors[data.error];
   if(data && data.error === "weak_password") return "簡単すぎるパスワードです。連続した文字、同じ文字の繰り返し、よくある単語、IDを含むものは避けてください";
   if(data && data.error === "locked"){
     const minutes = Math.max(1, Math.ceil((Number(data.retryAfterSeconds) || 0) / 60));
@@ -3358,55 +3426,15 @@ async function postAuth(body){
   return data;
 }
 
-async function submitAuth(){
-  if(authBusy) return;
-  const id = authIdFieldEl.value.trim();
-  const password = authPasswordFieldEl.value;
-  if(!isValidUserIdInput(id)){
-    setAuthStatus("IDは英語の小文字・数字・_で4〜16文字にしてください", true);
-    return;
-  }
-  if(authMode === "register"){
-    if(!isValidPasswordInput(password)){
-      setAuthStatus("パスワードは8文字以上で、大文字・小文字・数字のうち2種類以上を組み合わせてください", true);
-      return;
-    }
-    if(isWeakPassword(password, id)){
-      setAuthStatus("簡単すぎるパスワードです。連続した文字、同じ文字の繰り返し、よくある単語、IDを含むものは避けてください", true);
-      return;
-    }
-    if(password !== authPasswordConfirmFieldEl.value){
-      setAuthStatus("パスワードが一致しません", true);
-      return;
-    }
-  } else if(password.length === 0){
-    setAuthStatus("パスワードを入力してください", true);
-    return;
-  }
-  setAuthBusy(true);
-  setAuthStatus(authMode === "register" ? "確認中..." : "ログイン中...", false);
-  let data;
-  try{
-    data = await postAuth({ action: authMode === "register" ? "idRegisterStart" : "idLogin", id, password });
-  }catch(e){
-    setAuthBusy(false);
-    setAuthStatus("通信に失敗しました", true);
-    return;
-  }
-  if(authMode === "register"){
-    if(!data.pendingToken){
-      setAuthBusy(false);
-      setAuthStatus(authErrorMessage(data, "登録に失敗しました"), true);
-      return;
-    }
-    setAuthBusy(false);
-    setAuthOverlayVisible(false);
-    authPasswordFieldEl.value = "";
-    authPasswordConfirmFieldEl.value = "";
+function finishAuthRegister(pendingToken){
+  setAuthBusy(false);
+  setAuthOverlayVisible(false);
+  authPasswordFieldEl.value = "";
+  authPasswordConfirmFieldEl.value = "";
     showNameInputModal(async (name) => {
       let regData;
       try{
-        regData = await postAuth({ action: "register", pendingToken: data.pendingToken, name, guest: getGuestImportChoice() });
+        regData = await postAuth({ action: "register", pendingToken: pendingToken, name, guest: getGuestImportChoice() });
       }catch(e){
         return { ok: false, message: "通信に失敗しました" };
       }
@@ -3427,13 +3455,9 @@ async function submitAuth(){
         }
       };
     }, "", true);
-    return;
-  }
-  if(!data.token){
-    setAuthBusy(false);
-    setAuthStatus(authErrorMessage(data, "ログインに失敗しました"), true);
-    return;
-  }
+}
+
+async function finishAuthLogin(data){
   setSessionToken(data.token);
   setAuthBusy(false);
   setAuthOverlayVisible(false);
@@ -3441,6 +3465,105 @@ async function submitAuth(){
   authPasswordConfirmFieldEl.value = "";
   await showLoggedInUi(data.name, data.token, data.inputMode, data.displaySettings, data.avatar, data.titles);
 }
+
+async function requestAuth(body, busyText){
+  setAuthBusy(true);
+  setAuthStatus(busyText, false);
+  try{
+    return await postAuth(body);
+  }catch(e){
+    setAuthBusy(false);
+    setAuthStatus("通信に失敗しました", true);
+    return null;
+  }
+}
+
+function failAuth(data, fallback){
+  setAuthBusy(false);
+  setAuthStatus(authErrorMessage(data, fallback), true);
+}
+
+async function submitAuthCode(){
+  const code = authCodeFieldEl.value.normalize("NFKC").trim();
+  if(!/^[0-9]{6}$/.test(code)){
+    setAuthStatus("6桁の数字を入力してください", true);
+    return;
+  }
+  const data = await requestAuth({ action: "emailVerify", verifyToken: authVerifyToken, code }, "確認中...");
+  if(!data) return;
+  if(data.pendingToken){
+    resetAuthStep();
+    finishAuthRegister(data.pendingToken);
+  } else if(data.token){
+    resetAuthStep();
+    await finishAuthLogin(data);
+  } else {
+    failAuth(data, "認証に失敗しました");
+  }
+}
+
+async function submitAuth(){
+  if(authBusy) return;
+  if(authVerifyToken) return submitAuthCode();
+  const byEmail = authMethod === "email";
+  const isRegister = authMode === "register";
+  const reset = byEmail && !isRegister && authResetEl.checked;
+  const id = authIdFieldEl.value.trim();
+  const email = authEmailFieldEl.value.trim().toLowerCase();
+  const password = authPasswordFieldEl.value;
+  if(byEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    setAuthStatus("メールアドレスの形式が正しくありません", true);
+    return;
+  }
+  if(!byEmail && !isValidUserIdInput(id)){
+    setAuthStatus("IDは英語の小文字・数字・_で4〜16文字にしてください", true);
+    return;
+  }
+  if(isRegister || reset){
+    if(!isValidPasswordInput(password)){
+      setAuthStatus("パスワードは8文字以上で、大文字・小文字・数字のうち2種類以上を組み合わせてください", true);
+      return;
+    }
+    const local = email.split("@")[0];
+    if(isWeakPassword(password, byEmail ? (local.length >= 4 ? local : "") : id)){
+      setAuthStatus("簡単すぎるパスワードです。連続した文字、同じ文字の繰り返し、よくある単語、IDやメールアドレスを含むものは避けてください", true);
+      return;
+    }
+    if(password !== authPasswordConfirmFieldEl.value){
+      setAuthStatus("パスワードが一致しません", true);
+      return;
+    }
+  } else if(password.length === 0){
+    setAuthStatus("パスワードを入力してください", true);
+    return;
+  }
+  const action = byEmail
+    ? (isRegister ? "emailRegisterStart" : reset ? "emailResetStart" : "emailLogin")
+    : (isRegister ? "idRegisterStart" : "idLogin");
+  const body = byEmail ? { action, email, password } : { action, id, password };
+  const data = await requestAuth(body, isRegister || reset ? "確認中..." : "ログイン中...");
+  if(!data) return;
+  if(data.verifyToken){
+    authVerifyToken = data.verifyToken;
+    setAuthBusy(false);
+    refreshAuthView();
+    setAuthStatus("", false);
+    authCodeFieldEl.focus();
+  } else if(data.pendingToken){
+    finishAuthRegister(data.pendingToken);
+  } else if(data.token){
+    await finishAuthLogin(data);
+  } else if(byEmail && data.error === "invalid_credentials"){
+    failAuth(null, "メールアドレスまたはパスワードが違います");
+  } else {
+    failAuth(data, isRegister ? "登録に失敗しました" : "ログインに失敗しました");
+  }
+}
+
+document.getElementById("auth-method-email").addEventListener("click", () => setAuthMethod("email"));
+document.getElementById("auth-method-id").addEventListener("click", () => setAuthMethod("id"));
+document.getElementById("auth-code-back").addEventListener("click", () => { if(!authBusy) resetAuthStep(); });
+authResetEl.addEventListener("change", () => { refreshAuthView(); setAuthStatus("", false); });
 
 loginOpenBtnEl.addEventListener("click", openAuthModal);
 loginSelectCloseBtnEl.addEventListener("click", closeAuthModal);
@@ -3452,7 +3575,7 @@ authShowPasswordEl.addEventListener("change", () => {
   authPasswordFieldEl.type = type;
   authPasswordConfirmFieldEl.type = type;
 });
-[authIdFieldEl, authPasswordFieldEl, authPasswordConfirmFieldEl].forEach(el => {
+[authEmailFieldEl, authCodeFieldEl, authIdFieldEl, authPasswordFieldEl, authPasswordConfirmFieldEl].forEach(el => {
   el.addEventListener("keydown", (e) => {
     if(e.key === "Enter"){
       e.preventDefault();
