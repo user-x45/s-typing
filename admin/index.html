@@ -85,6 +85,7 @@
   .user-name-line{display:flex;align-items:center;gap:8px;min-width:0;}
   .user-badge{flex-shrink:0;padding:1px 8px;border-radius:999px;border:1px solid var(--rule);background:var(--sheet-2);font-size:10px;font-weight:700;color:var(--ink-soft);}
   .user-badge.id{border-color:var(--teal);color:var(--teal);}
+  .user-sub{overflow-wrap:anywhere;}
   .user-search{width:100%;padding:10px 14px;margin-bottom:6px;background:var(--sheet);border:1.5px solid var(--ink-soft);border-radius:4px;font-size:15px;color:var(--ink);}
   .user-search:focus{outline:none;border-color:var(--accent);}
   .user-count{font-size:12px;color:var(--ink-soft);margin-bottom:8px;}
@@ -179,7 +180,7 @@
       <button class="back-btn" id="user-back-btn">戻る</button>
       <button class="refresh-btn" id="user-refresh-btn">再読み込み</button>
     </div>
-    <input type="text" class="user-search" id="user-search-input" placeholder="名前またはIDで検索" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <input type="text" class="user-search" id="user-search-input" placeholder="名前・ID・メールアドレスで検索" autocomplete="off" autocapitalize="none" spellcheck="false">
     <div class="user-count" id="user-count"></div>
     <div class="user-list" id="user-list"></div>
   </div>
@@ -777,7 +778,10 @@ function avatarHtml(value, size, extraClass){
 }
 
 const ACCOUNT_TYPES = [
+  { prefix: "email:", label: "メール", isId: false },
   { prefix: "id:", label: "ID", isId: true },
+  { prefix: "x:", label: "X", isId: false },
+  { prefix: "facebook:", label: "Facebook", isId: false },
   { prefix: "google:", label: "Google", isId: false },
   { prefix: "line:", label: "LINE", isId: false },
   { prefix: "discord:", label: "Discord", isId: false },
@@ -809,6 +813,7 @@ function renderUserRows(){
     const account = describeAccount(user.sub);
     return String(user.name || "").toLowerCase().includes(query)
       || account.accountId.toLowerCase().includes(query)
+      || String(user.email || "").toLowerCase().includes(query)
       || account.label.toLowerCase().includes(query);
   });
   userCountEl.textContent = query
@@ -860,7 +865,7 @@ function renderUserRows(){
 
     const sub = document.createElement("div");
     sub.className = "user-sub";
-    sub.textContent = account.isId ? `ID：${account.accountId}` : user.sub;
+    sub.textContent = user.email ? `メール：${user.email}` : account.isId ? `ID：${account.accountId}` : user.sub;
 
     const scoreKeys = Object.keys(user.highScores || {});
     const scores = document.createElement("div");
@@ -877,7 +882,7 @@ function renderUserRows(){
     delBtn.className = "user-delete-btn";
     delBtn.textContent = "削除";
     delBtn.addEventListener("click", async () => {
-      const label = account.isId ? `${user.name || "GUEST"}（ID：${account.accountId}）` : (user.name || "GUEST");
+      const label = user.email ? `${user.name || "GUEST"}（${user.email}）` : account.isId ? `${user.name || "GUEST"}（ID：${account.accountId}）` : (user.name || "GUEST");
       if(!confirm(`ユーザー「${label}」を削除しますか？この操作は取り消せません`)) return;
       showOnly(loadingPanelEl);
       try{
