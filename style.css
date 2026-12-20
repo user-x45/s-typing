@@ -652,7 +652,7 @@
 
   body{background-color:var(--paper);background-image:radial-gradient(900px 520px at 8% -8%,color-mix(in srgb,var(--accent) 16%,transparent),transparent),radial-gradient(760px 460px at 100% 0,color-mix(in srgb,var(--accent-2) 13%,transparent),transparent);background-attachment:fixed;}
   .panel,.custom-alert-box,.name-input-box,.input-mode-box,.play-records-box{border:1px solid var(--rule);border-radius:20px;box-shadow:var(--shadow);}
-  .panel{padding:30px;}
+  .panel{padding:32px;}
   .menu-bar{border-bottom:1px solid var(--rule);padding-bottom:14px;}
   .menu-title{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
   .menu-auth{border-radius:16px;box-shadow:var(--shadow);}
@@ -674,16 +674,13 @@
   .start-btn.online-btn:hover{background:var(--accent);color:#fff;}
   .timer-track{height:8px;border-radius:999px;background:var(--sheet-2);}
   .timer-fill{border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent-2));}
-  .word-frame{background:var(--sheet-2);border-radius:20px;padding:clamp(14px,3vh,28px) 16px;}
   #word-display{letter-spacing:.06em;}
-  .romaji-display{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:10px 14px;}
   .countdown-number{background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
   .result-score{background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:900;}
-  .stat-grid{border:none;background:var(--sheet-2);border-radius:16px;overflow:hidden;}
   .result-rank-badge,.new-record-badge{border-radius:999px;}
   .result-rank-badge{background:linear-gradient(135deg,var(--accent),var(--accent-2));}
-  .ranking-box,.info-box{border-top:none;margin-top:24px;padding:20px;background:var(--sheet-2);border-radius:18px;}
-  .ranking-tab{border-radius:999px;border-color:transparent;background:var(--sheet);}
+  .ranking-box,.info-box{border-top:1px solid var(--rule);margin-top:28px;padding:22px 0 0;background:none;border-radius:0;}
+  .ranking-tab{border-radius:999px;border-color:var(--rule);background:transparent;}
   .ranking-tab.active{background:var(--accent);border-color:var(--accent);color:#fff;}
   .ranking-item{border-bottom-color:var(--rule);}
   .auth-tab{border-radius:10px;}
