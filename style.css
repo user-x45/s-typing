@@ -1,4 +1,4 @@
-  :root{
+:root{
     --paper:#eef1f4;--sheet:#fbfcfd;--sheet-2:#f0f3f6;--ink:#2b2a2e;--ink-soft:#7a7680;--rule:#d3dae2;
     --accent:#e0563f;--accent-ink:#ffffff;--miss:#c4432e;
     --ui:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",Meiryo,"メイリオ",sans-serif;
@@ -208,6 +208,13 @@
   .ranking-item .score{font-weight:700;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;}
   .info-list{margin:0;padding:0 0 0 1.2em;font-size:13px;line-height:1.8;color:var(--ink-soft);}
   .info-list li{margin-bottom:4px;}
+  .env-list{margin:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+  .env-row{display:grid;grid-template-columns:88px 1fr;align-items:center;gap:10px;padding:10px 12px;}
+  .env-row + .env-row{border-top:1px solid var(--rule);}
+  .env-row dt{font-size:13px;font-weight:900;color:var(--ink);}
+  .env-row dd{display:flex;flex-wrap:wrap;gap:6px;margin:0;min-width:0;}
+  .env-chip{padding:3px 10px;background:var(--sheet-2);border:1px solid var(--rule);border-radius:4px;font-size:13px;color:var(--ink);white-space:nowrap;}
+  @media (max-width:360px){.env-row{grid-template-columns:1fr;gap:6px;}}
   .about-section{margin-top:22px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;line-height:1.9;color:var(--ink-soft);}
   .about-section h2{font-size:15px;font-weight:900;color:var(--ink);margin:0 0 10px;}
   .about-section h3{font-size:13px;font-weight:700;color:var(--ink);margin:16px 0 4px;}
