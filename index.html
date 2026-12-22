@@ -129,7 +129,6 @@
   <div class="panel">
 
     <div class="setup" id="setup">
-      <div class="env-warning hidden" id="env-warning" role="alert"><i class="fas fa-triangle-exclamation"></i><span class="env-warning-text"></span></div>
       <div class="match-wait-banner hidden" id="match-wait-banner">
         <div class="match-wait-title">まだ対戦相手が見つかっていません</div>
         <p class="match-wait-text">対戦相手が見つかりしだい、オンライン対戦に移行します。それまでの間にプレイするモードと難易度を選んで、ひとりで練習できます。</p>
@@ -239,30 +238,6 @@
           <li>ランキングは総合スコアをもとに集計され、不正な行為が確認された場合は登録内容を削除する場合があります。</li>
           <li>名前は6文字まで登録できます。不適切な名前は運営により変更・削除される場合があります。</li>
         </ul>
-
-        <div class="info-title"><i class="fas fa-display"></i> 推奨環境</div>
-        <dl class="env-list">
-          <div class="env-row">
-            <dt>Windows</dt>
-            <dd><span class="env-chip">Windows 11</span></dd>
-          </div>
-          <div class="env-row">
-            <dt>Mac</dt>
-            <dd><span class="env-chip">macOS Golden Gate 27</span><span class="env-chip">macOS Tahoe 26</span><span class="env-chip">macOS Sequoia 15</span></dd>
-          </div>
-          <div class="env-row">
-            <dt>ChromeOS</dt>
-            <dd><span class="env-chip">ChromeOS（最新の安定版）</span></dd>
-          </div>
-          <div class="env-row">
-            <dt>iOS</dt>
-            <dd><span class="env-chip">iOS 27</span><span class="env-chip">iOS 26</span><span class="env-chip">iOS 18</span></dd>
-          </div>
-          <div class="env-row">
-            <dt>Android</dt>
-            <dd><span class="env-chip">Android 17</span><span class="env-chip">Android 16</span><span class="env-chip">Android 15</span></dd>
-          </div>
-        </dl>
 
         <section class="about-section" id="about">
           <h2>シンプルタイピングについて</h2>
@@ -655,71 +630,6 @@
 </div>
 
 <input type="text" id="realtime-capture" class="realtime-capture" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="タイピング入力" tabindex="-1">
-<script>
-(function(){
-  var box = document.getElementById("env-warning");
-  if(!box) return;
-  var text = box.querySelector(".env-warning-text");
-  var ua = navigator.userAgent || "";
-  var uad = navigator.userAgentData;
-  function warn(name){
-    text.textContent = "お使いの環境（" + name + "）は推奨環境ではありません。正常に動作しない場合があります。下の「推奨環境」をご確認ください。";
-    box.classList.remove("hidden");
-  }
-  function major(v){
-    var n = parseInt(String(v || "").split(".")[0], 10);
-    return isNaN(n) ? null : n;
-  }
-  function highVersion(cb){
-    if(uad && uad.getHighEntropyValues){
-      uad.getHighEntropyValues(["platformVersion"]).then(function(r){ cb(major(r.platformVersion)); }, function(){ cb(null); });
-    }else{
-      cb(null);
-    }
-  }
-  var m;
-  if(/CrOS/.test(ua)){
-    return;
-  }
-  if(/Android/.test(ua)){
-    m = ua.match(/Android (\d+)/);
-    var uaVer = m ? parseInt(m[1], 10) : null;
-    if(uaVer === 10 && /Chrome\//.test(ua)) uaVer = null;
-    if(uad && uad.platform === "Android"){
-      highVersion(function(v){
-        var ver = v !== null ? v : uaVer;
-        if(ver !== null && ver < 15) warn("Android " + ver);
-      });
-    }else if(uaVer !== null && uaVer < 15){
-      warn("Android " + uaVer);
-    }
-    return;
-  }
-  if(/iPhone|iPad|iPod/.test(ua)){
-    m = ua.match(/OS (\d+)[_.]/);
-    if(m && parseInt(m[1], 10) < 18) warn("iOS " + m[1]);
-    return;
-  }
-  if(/Windows NT/.test(ua) && !/Windows Phone/.test(ua)){
-    m = ua.match(/Windows NT (\d+)/);
-    if(m && parseInt(m[1], 10) < 10){
-      warn("Windows 10より前のバージョン");
-    }else{
-      highVersion(function(v){
-        if(v !== null && v < 13) warn("Windows 10");
-      });
-    }
-    return;
-  }
-  if(/Macintosh|Mac OS X/.test(ua)){
-    highVersion(function(v){
-      if(v !== null && v < 15) warn("macOS " + v);
-    });
-    return;
-  }
-  warn((uad && uad.platform) ? uad.platform : "このOS");
-})();
-</script>
 <script src="typing-jp.js"></script>
 <script src="script.js"></script>
 </body>
