@@ -655,3 +655,5 @@
     #login-select-overlay #auth-social,#login-select-overlay .auth-main{min-height:0;overflow-y:auto;overscroll-behavior:contain;}
     #login-select-overlay .auth-main{padding-right:8px;scrollbar-gutter:stable;}
   }
+  .env-warning{display:flex;align-items:flex-start;gap:10px;margin-bottom:18px;padding:12px 14px;background:var(--sheet-2);border-left:3px solid var(--miss);border-radius:4px;font-size:13px;font-weight:700;line-height:1.7;color:var(--ink);overflow-wrap:anywhere;}
+  .env-warning i{flex-shrink:0;margin-top:0.35em;color:var(--miss);}
