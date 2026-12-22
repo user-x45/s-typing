@@ -684,6 +684,7 @@
   if(/Android/.test(ua)){
     m = ua.match(/Android (\d+)/);
     var uaVer = m ? parseInt(m[1], 10) : null;
+    if(uaVer === 10 && /Chrome\//.test(ua)) uaVer = null;
     if(uad && uad.platform === "Android"){
       highVersion(function(v){
         var ver = v !== null ? v : uaVer;
