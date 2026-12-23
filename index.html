@@ -323,16 +323,11 @@
     <div class="online-status" id="friend-menu">
       <div class="status-title">フレンド対戦</div>
       <div class="friend-menu-row">
+        <button class="start-btn online-btn" id="friend-nearby-open-btn">同じネットワークの人を探す</button>
         <button class="start-btn online-btn" id="friend-create-btn">招待コードを作成する</button>
         <button class="start-btn online-btn" id="friend-join-open-btn">招待コードで参加する</button>
       </div>
-      <div class="friend-nearby" id="friend-nearby">
-        <div class="friend-nearby-head">
-          <span class="friend-nearby-title">同じネットワークの部屋</span>
-          <button class="retry-btn friend-nearby-refresh" id="friend-nearby-refresh-btn" type="button">更新</button>
-        </div>
-        <div class="friend-nearby-list" id="friend-nearby-list"></div>
-      </div>
+      <label class="friend-nearby-opt"><input type="checkbox" id="friend-nearby-visible-check" checked><span>作成した部屋を同じネットワークの人に表示する</span></label>
       <button class="retry-btn" id="friend-menu-back-btn">戻る</button>
     </div>
 
@@ -381,6 +376,14 @@
         <button class="start-btn online-btn" id="friend-join-submit-btn">参加する</button>
       </div>
       <button class="retry-btn" id="friend-join-cancel-btn">キャンセル</button>
+    </div>
+
+    <div class="online-status" id="friend-nearby">
+      <div class="status-title">同じネットワークの人</div>
+      <div class="friend-nearby-note">同じWi-Fiなどから部屋を作っている人が表示されます</div>
+      <div class="friend-nearby-list" id="friend-nearby-list"></div>
+      <button class="retry-btn" id="friend-nearby-refresh-btn">更新</button>
+      <button class="retry-btn" id="friend-nearby-back-btn">戻る</button>
     </div>
 
     <div class="online-status" id="friend-waiting">
@@ -639,6 +642,5 @@
 <input type="text" id="realtime-capture" class="realtime-capture" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="タイピング入力" tabindex="-1">
 <script src="typing-jp.js"></script>
 <script src="script.js"></script>
-<script src="friend-nearby.js"></script>
 </body>
 </html>
