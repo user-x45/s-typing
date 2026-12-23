@@ -3984,7 +3984,7 @@ function openFriendNearby(){
   friendNearbyListEl.innerHTML = `<div class="ghost-empty">さがしています…</div>`;
   refreshFriendNearby();
   clearInterval(friendNearbyTimerId);
-  friendNearbyTimerId = setInterval(refreshFriendNearby, 4000);
+  friendNearbyTimerId = setInterval(refreshFriendNearby, 2000);
 }
 
 function closeFriendNearby(){
