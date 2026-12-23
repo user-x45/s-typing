@@ -2993,6 +2993,11 @@ const matchIntroTitleEl = document.getElementById("match-intro-title");
 const matchIntroGhostInfoEl = document.getElementById("match-intro-ghost-info");
 const friendCodeLabelEl = document.getElementById("friend-code-label");
 const friendCodeInputEl = document.getElementById("friend-code-input");
+const friendNearbyEl = document.getElementById("friend-nearby");
+const friendNearbyListEl = document.getElementById("friend-nearby-list");
+const friendNearbyVisibleEl = document.getElementById("friend-nearby-visible-check");
+let friendNearbyTimerId = null;
+let friendNearbyRequestId = 0;
 friendCodeInputEl.addEventListener("input", () => {
   friendCodeInputEl.value = friendCodeInputEl.value.replace(/[^0-9]/g, "");
 });
@@ -3824,6 +3829,7 @@ function isInGameFlow(){
     matchIntroEl.classList.contains("visible") ||
     searchingEl.classList.contains("visible") ||
     friendMenuEl.classList.contains("visible") ||
+    friendNearbyEl.classList.contains("visible") ||
     friendCreateEl.classList.contains("visible") ||
     friendWaitingEl.classList.contains("visible") ||
     friendJoinEl.classList.contains("visible") ||
@@ -3855,6 +3861,7 @@ function quitToTop(){
   countdownEl.classList.remove("visible");
   searchingEl.classList.remove("visible");
   friendMenuEl.classList.remove("visible");
+  closeFriendNearby();
   friendCreateEl.classList.remove("visible");
   friendWaitingEl.classList.remove("visible");
   friendJoinEl.classList.remove("visible");
@@ -3873,7 +3880,8 @@ function connectFriendRoom(code, role){
   const myName = encodeURIComponent(normalizePlayerName(getPlayerName()));
   const myAvatar = encodeURIComponent(getPlayerAvatar());
   friendRole = role;
-  friendWs = new WebSocket(`${ONLINE_SERVER_URL}/friend/${code}?role=${role}&mode=${currentMode}&level=${currentLevel}&name=${myName}&avatar=${myAvatar}&title=${titleState.selected}`);
+  const nearbyFlag = role === "host" && friendNearbyVisibleEl.checked ? 1 : 0;
+  friendWs = new WebSocket(`${ONLINE_SERVER_URL}/friend/${code}?role=${role}&mode=${currentMode}&level=${currentLevel}&name=${myName}&avatar=${myAvatar}&title=${titleState.selected}&nearby=${nearbyFlag}`);
   friendWs.onmessage = (event) => {
     const msg = JSON.parse(event.data);
     if(msg.type === "matched"){
@@ -3944,7 +3952,61 @@ function copyFriendCode(){
   showCustomAlert("コードをコピーしました");
 }
 
+function renderFriendNearby(rooms){
+  if(rooms.length === 0){
+    friendNearbyListEl.innerHTML = `<div class="ghost-empty">同じネットワークに部屋を作っている人はいません</div>`;
+    return;
+  }
+  friendNearbyListEl.innerHTML = rooms.map(r => `<button class="ghost-row" data-friend-code="${escapeHtml(r.code)}">${avatarHtml(r.avatar || "", 28)}<span class="ghost-row-main"><span class="ghost-row-name">${escapeHtml(r.name || "GUEST")}</span><span class="friend-nearby-meta">${escapeHtml(modeLabels[r.mode] || "")}・${escapeHtml(levelLabels[r.level] || "")}</span></span><span class="ghost-row-score">参加</span></button>`).join("");
+}
+
+async function refreshFriendNearby(){
+  if(!friendNearbyEl.classList.contains("visible")){
+    closeFriendNearby();
+    return;
+  }
+  const requestId = ++friendNearbyRequestId;
+  try{
+    const res = await fetch(`${RANKING_API_URL}/friend-nearby`, { cache: "no-store" });
+    if(!res.ok) throw new Error("failed");
+    const data = await res.json();
+    if(requestId !== friendNearbyRequestId || !friendNearbyEl.classList.contains("visible")) return;
+    renderFriendNearby(Array.isArray(data.rooms) ? data.rooms : []);
+  }catch(e){
+    if(requestId !== friendNearbyRequestId || !friendNearbyEl.classList.contains("visible")) return;
+    friendNearbyListEl.innerHTML = `<div class="ghost-empty">取得できませんでした。更新してもう一度お試しください</div>`;
+  }
+}
+
+function openFriendNearby(){
+  friendMenuEl.classList.remove("visible");
+  friendNearbyEl.classList.add("visible");
+  friendNearbyListEl.innerHTML = `<div class="ghost-empty">さがしています…</div>`;
+  refreshFriendNearby();
+  clearInterval(friendNearbyTimerId);
+  friendNearbyTimerId = setInterval(refreshFriendNearby, 4000);
+}
+
+function closeFriendNearby(){
+  clearInterval(friendNearbyTimerId);
+  friendNearbyTimerId = null;
+  friendNearbyRequestId++;
+  friendNearbyEl.classList.remove("visible");
+}
+
+function joinNearbyRoom(code){
+  if(currentMode === "longtext") return;
+  if(!/^[0-9]{6}$/.test(code)) return;
+  closeFriendNearby();
+  primeKeyboard();
+  friendCode = code;
+  friendMatched = false;
+  friendWaitingEl.classList.add("visible");
+  connectFriendRoom(code, "guest");
+}
+
 function cancelFriend(){
+  closeFriendNearby();
   leaveFriendRoom();
   releaseKeyboard();
   if(friendWs){ friendWs.close(); friendWs = null; }
@@ -3962,6 +4024,20 @@ document.getElementById("start-friend-btn").addEventListener("click", () => {
 document.getElementById("friend-menu-back-btn").addEventListener("click", () => {
   friendMenuEl.classList.remove("visible");
   setupEl.classList.remove("hidden");
+});
+document.getElementById("friend-nearby-open-btn").addEventListener("click", openFriendNearby);
+document.getElementById("friend-nearby-refresh-btn").addEventListener("click", () => {
+  friendNearbyListEl.innerHTML = `<div class="ghost-empty">さがしています…</div>`;
+  refreshFriendNearby();
+});
+document.getElementById("friend-nearby-back-btn").addEventListener("click", () => {
+  closeFriendNearby();
+  friendMenuEl.classList.add("visible");
+});
+friendNearbyListEl.addEventListener("click", (event) => {
+  const row = event.target.closest("[data-friend-code]");
+  if(!row) return;
+  joinNearbyRoom(row.getAttribute("data-friend-code"));
 });
 document.getElementById("friend-create-btn").addEventListener("click", startFriendCreate);
 document.getElementById("friend-create-cancel-btn").addEventListener("click", cancelFriend);
@@ -5734,7 +5810,7 @@ document.addEventListener("visibilitychange", () => {
   if(document.visibilityState !== "hidden") return;
   if(searchingEl.classList.contains("visible")){
     cancelSearch();
-  } else if(friendCreateEl.classList.contains("visible") || friendWaitingEl.classList.contains("visible")){
+  } else if(friendCreateEl.classList.contains("visible") || friendWaitingEl.classList.contains("visible") || friendNearbyEl.classList.contains("visible")){
     cancelFriend();
   } else if(matchIntroEl.classList.contains("visible")){
     cancelMatchIntro();
@@ -5784,6 +5860,7 @@ function computePresenceState(){
     lobbySearch ||
     friendCreateEl.classList.contains("visible") ||
     friendWaitingEl.classList.contains("visible") ||
+    friendNearbyEl.classList.contains("visible") ||
     friendJoinEl.classList.contains("visible")
   ){
     activity = "matching";
