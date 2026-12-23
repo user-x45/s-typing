@@ -309,6 +309,12 @@
   .friend-menu-row{display:flex;flex-direction:column;align-items:stretch;gap:10px;max-width:320px;margin:0 auto 20px;}
   .friend-code{font-family:var(--mono);font-size:40px;font-weight:700;letter-spacing:0.15em;color:var(--accent);margin-bottom:16px;}
   .friend-copy-btn{margin-bottom:20px;}
+  .friend-nearby-opt{display:flex;align-items:flex-start;justify-content:center;gap:6px;max-width:320px;margin:-8px auto 16px;font-size:12px;line-height:1.6;text-align:left;color:var(--ink-soft);cursor:pointer;}
+  .friend-nearby-opt input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--accent);}
+  .friend-nearby-note{font-size:13px;color:var(--ink-soft);margin:-8px 0 16px;}
+  .friend-nearby-list{display:flex;flex-direction:column;gap:6px;max-width:320px;margin:0 auto 16px;}
+  .friend-nearby-meta{font-size:11px;font-weight:400;color:var(--ink-soft);}
+  #friend-nearby .retry-btn{margin:0 4px;}
   .friend-code-input{max-width:220px;font-size:18px;letter-spacing:0.15em;}
   .start-row .ghost-btn{grid-column:1 / -1;}
   .ghost-sub{font-size:13px;color:var(--ink-soft);margin:-8px 0 16px;}
