@@ -72,6 +72,9 @@
   var m = new Date().getMonth() + 1;
   var season = m >= 3 && m <= 5 ? "spring" : m >= 6 && m <= 8 ? "summer" : m >= 9 && m <= 11 ? "autumn" : "winter";
   document.documentElement.setAttribute("data-season", season);
+  var jst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  var xmas = jst.getUTCMonth() === 11 && jst.getUTCDate() <= 25;
+  if(xmas) document.documentElement.setAttribute("data-event", "christmas");
   var colors = {
     spring: ["#f7eef1", "#1a1215"],
     summer: ["#e8f4f7", "#0d161a"],
@@ -80,7 +83,7 @@
   };
   var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
   var meta = document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.setAttribute("content", colors[season][dark ? 1 : 0]);
+  if(meta) meta.setAttribute("content", xmas ? (dark ? "#0b1a16" : "#eef4f2") : colors[season][dark ? 1 : 0]);
 })();
 </script>
 <script>
