@@ -5988,8 +5988,11 @@ setInterval(() => {
   });
 })();
 
-(function initSnow(){
-  if(document.documentElement.getAttribute("data-event") !== "christmas") return;
+(function initEventEffect(){
+  const EVENT_GLYPHS = { newyear: ["🎍", "🪁", "✨"], setsubun: ["🫘"], valentine: ["💗", "🍫"], hinamatsuri: ["🌸", "🎎"], sakura: ["🌸"], kodomo: ["🎏"], tanabata: ["⭐", "🎋"], matsuri: ["🏮", "🎆"], tsukimi: ["🌕", "🍡", "🍂"], halloween: ["🎃", "🦇", "👻"], christmas: [] };
+  const eventName = document.documentElement.getAttribute("data-event");
+  const glyphs = EVENT_GLYPHS[eventName];
+  if(!glyphs) return;
   if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const canvas = document.createElement("canvas");
   canvas.id = "snow-layer";
@@ -6004,7 +6007,8 @@ setInterval(() => {
 
   function createFlake(y){
     const r = 1 + Math.random() * 2.5;
-    return { x: Math.random() * width, y, r, speed: 15 + r * 12, phase: Math.random() * Math.PI * 2 };
+    const glyph = glyphs[Math.floor(Math.random() * glyphs.length)];
+    return { x: Math.random() * width, y, r, glyph, speed: 15 + r * 12, phase: Math.random() * Math.PI * 2 };
   }
 
   function resize(){
@@ -6016,7 +6020,7 @@ setInterval(() => {
     canvas.height = height * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     if(width !== oldWidth){
-      flakes = Array.from({ length: Math.min(110, Math.round(width / 10)) }, () => createFlake(Math.random() * height));
+      flakes = Array.from({ length: glyphs.length ? Math.min(28, Math.round(width / 45)) : Math.min(110, Math.round(width / 10)) }, () => createFlake(Math.random() * height));
     }
   }
 
@@ -6032,10 +6036,15 @@ setInterval(() => {
       const f = flakes[i];
       f.y += f.speed * dt;
       f.x += Math.sin(now / 1200 + f.phase) * 12 * dt;
-      if(f.y > height + f.r) flakes[i] = createFlake(-f.r);
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fill();
+      if(f.y > height + 30) flakes[i] = createFlake(-30);
+      if(f.glyph){
+        ctx.font = `${10 + f.r * 4}px sans-serif`;
+        ctx.fillText(f.glyph, f.x, f.y);
+      }else{
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     requestAnimationFrame(draw);
   }
