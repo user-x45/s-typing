@@ -659,7 +659,18 @@ html[data-event="christmas"]{--paper:#eef4f2;--sheet:#fdfefd;--sheet-2:#edf4f0;-
 @media (prefers-color-scheme: dark){
   html[data-event="christmas"]{--paper:#0b1a16;--sheet:#11241f;--sheet-2:#183029;--ink:#f1f6f3;--ink-soft:#9db8ad;--rule:#28463c;--accent:#e4495a;--miss:#f2a15f;}
 }
-html[data-event="christmas"] .menu-bar{border-bottom:none;}
-html[data-event="christmas"] .menu-bar::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:12px;background:radial-gradient(circle 4px at 12px 7px,#d9344a 98%,transparent) 0 0/72px 12px,radial-gradient(circle 4px at 36px 7px,#e8b339 98%,transparent) 0 0/72px 12px,radial-gradient(circle 4px at 60px 7px,#2f9e6e 98%,transparent) 0 0/72px 12px,linear-gradient(var(--ink-soft),var(--ink-soft)) 0 2px/100% 1px no-repeat;pointer-events:none;}
-html[data-event="christmas"] .panel{border-top:6px solid #1f6b4f;}
+html[data-event] .menu-bar{border-bottom:none;}
+html[data-event] .menu-bar::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:12px;background:radial-gradient(circle 4px at 12px 7px,var(--deco-1) 98%,transparent) 0 0/72px 12px,radial-gradient(circle 4px at 36px 7px,var(--deco-2) 98%,transparent) 0 0/72px 12px,radial-gradient(circle 4px at 60px 7px,var(--deco-3) 98%,transparent) 0 0/72px 12px,linear-gradient(var(--ink-soft),var(--ink-soft)) 0 2px/100% 1px no-repeat;pointer-events:none;}
+html[data-event] .panel{border-top:6px solid var(--deco-3);}
 #snow-layer{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:900;}
+html[data-event="christmas"]{--deco-1:#d9344a;--deco-2:#e8b339;--deco-3:#2f9e6e;}
+html[data-event="newyear"]{--accent:#c8322b;--deco-1:#c8322b;--deco-2:#d4a62a;--deco-3:#2f7d4f;}
+html[data-event="setsubun"]{--accent:#b8452f;--deco-1:#c8322b;--deco-2:#e8b339;--deco-3:#3b6fb5;}
+html[data-event="valentine"]{--accent:#c73866;--deco-1:#c73866;--deco-2:#f08aa8;--deco-3:#8a4b32;}
+html[data-event="hinamatsuri"]{--accent:#d6537a;--deco-1:#f08aa8;--deco-2:#d9d4cc;--deco-3:#7fb85a;}
+html[data-event="sakura"]{--accent:#d94f73;--deco-1:#f4a6bd;--deco-2:#f9cdd9;--deco-3:#d94f73;}
+html[data-event="kodomo"]{--accent:#2f78c4;--deco-1:#2f78c4;--deco-2:#e0563f;--deco-3:#4caf6a;}
+html[data-event="tanabata"]{--accent:#5b5fc7;--deco-1:#5b5fc7;--deco-2:#e8b339;--deco-3:#2f9e6e;}
+html[data-event="matsuri"]{--accent:#d9542b;--deco-1:#d9542b;--deco-2:#f2b230;--deco-3:#2a7fb8;}
+html[data-event="tsukimi"]{--accent:#a8741a;--deco-1:#e8b339;--deco-2:#a8741a;--deco-3:#8a7a5c;}
+html[data-event="halloween"]{--accent:#d96a12;--deco-1:#e8761c;--deco-2:#7a4bb0;--deco-3:#4f8f3a;}
