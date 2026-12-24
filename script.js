@@ -5987,3 +5987,60 @@ setInterval(() => {
     });
   });
 })();
+
+(function initSnow(){
+  if(document.documentElement.getAttribute("data-event") !== "christmas") return;
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const canvas = document.createElement("canvas");
+  canvas.id = "snow-layer";
+  canvas.setAttribute("aria-hidden", "true");
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+  const dark = window.matchMedia("(prefers-color-scheme: dark)");
+  let width = 0;
+  let height = 0;
+  let flakes = [];
+  let last = performance.now();
+
+  function createFlake(y){
+    const r = 1 + Math.random() * 2.5;
+    return { x: Math.random() * width, y, r, speed: 15 + r * 12, phase: Math.random() * Math.PI * 2 };
+  }
+
+  function resize(){
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const oldWidth = width;
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if(width !== oldWidth){
+      flakes = Array.from({ length: Math.min(110, Math.round(width / 10)) }, () => createFlake(Math.random() * height));
+    }
+  }
+
+  function draw(now){
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    ctx.clearRect(0, 0, width, height);
+    const playing = document.body.classList.contains("game-active");
+    const count = playing ? Math.ceil(flakes.length / 3) : flakes.length;
+    ctx.fillStyle = dark.matches ? "#ffffff" : "#8fb4d9";
+    ctx.globalAlpha = playing ? 0.35 : 0.75;
+    for(let i = 0; i < count; i++){
+      const f = flakes[i];
+      f.y += f.speed * dt;
+      f.x += Math.sin(now / 1200 + f.phase) * 12 * dt;
+      if(f.y > height + f.r) flakes[i] = createFlake(-f.r);
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+  requestAnimationFrame(draw);
+})();
