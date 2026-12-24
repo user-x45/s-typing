@@ -73,8 +73,14 @@
   var season = m >= 3 && m <= 5 ? "spring" : m >= 6 && m <= 8 ? "summer" : m >= 9 && m <= 11 ? "autumn" : "winter";
   document.documentElement.setAttribute("data-season", season);
   var jst = new Date(Date.now() + 9 * 60 * 60 * 1000);
-  var xmas = jst.getUTCMonth() === 11 && jst.getUTCDate() <= 25;
-  if(xmas) document.documentElement.setAttribute("data-event", "christmas");
+  var events = [["newyear",101,107],["setsubun",201,203],["valentine",208,214],["hinamatsuri",301,303],["sakura",325,410],["kodomo",501,505],["tanabata",701,707],["matsuri",801,816],["tsukimi",915,930],["halloween",1015,1031],["christmas",1201,1225]];
+  var md = (jst.getUTCMonth() + 1) * 100 + jst.getUTCDate();
+  var found = events.filter(function(e){ return md >= e[1] && md <= e[2]; })[0];
+  var preview = new URLSearchParams(window.location.search).get("event");
+  var forced = events.filter(function(e){ return e[0] === preview; })[0];
+  var eventName = (forced || found || [""])[0];
+  if(eventName) document.documentElement.setAttribute("data-event", eventName);
+  var xmas = eventName === "christmas";
   var colors = {
     spring: ["#f7eef1", "#1a1215"],
     summer: ["#e8f4f7", "#0d161a"],
