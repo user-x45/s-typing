@@ -2,139 +2,136 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="シンプルタイピングの利用規約です。">
 <link rel="canonical" href="https://s-typing.f5.si/terms/">
-<meta content="https://s-typing.f5.si/terms/" property="og:url">
-<meta content="利用規約｜シンプルタイピング" property="og:title">
-<meta content="シンプルタイピングの利用規約です。" property="og:description">
-<meta content="website" property="og:type">
-<meta content="シンプルタイピング" property="og:site_name">
+<meta property="og:url" content="https://s-typing.f5.si/terms/">
+<meta property="og:title" content="利用規約｜シンプルタイピング">
+<meta property="og:description" content="シンプルタイピングの利用規約です。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="シンプルタイピング">
+<meta property="og:image" content="https://s-typing.f5.si/ogp.png">
 <title>利用規約｜シンプルタイピング</title>
 <link href="../favicon/32.png" rel="icon" sizes="32x32" type="image/png">
 <link href="../favicon/96.png" rel="icon" sizes="96x96" type="image/png">
 <link href="../favicon/144.png" rel="icon" sizes="144x144" type="image/png">
 <link href="../favicon/180.png" rel="apple-touch-icon" type="image/png">
-<link href="../favicon/152.png" rel="apple-touch-icon-precomposed" type="image/png">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org/",
-  "@type": "WebPage",
-  "name": "利用規約｜シンプルタイピング",
-  "url": "https://s-typing.f5.si/terms/",
-  "isPartOf": {
-    "@type": "WebSite",
-    "name": "シンプルタイピング",
-    "url": "https://s-typing.f5.si/"
-  }
-}
-</script>
+<meta name="theme-color" content="#eef1f4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Shippori+Mincho:wght@500;700&display=swap">
+<script>
+(function(){
+  var m = new Date().getMonth() + 1;
+  var season = m >= 3 && m <= 5 ? "spring" : m >= 6 && m <= 8 ? "summer" : m >= 9 && m <= 11 ? "autumn" : "winter";
+  document.documentElement.setAttribute("data-season", season);
+  var jst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  var events = [["newyear",101,107],["setsubun",201,203],["valentine",208,214],["hinamatsuri",301,303],["sakura",325,410],["kodomo",501,505],["tanabata",701,707],["matsuri",801,816],["tsukimi",915,930],["halloween",1015,1031],["christmas",1201,1225]];
+  var md = (jst.getUTCMonth() + 1) * 100 + jst.getUTCDate();
+  var found = events.filter(function(e){ return md >= e[1] && md <= e[2]; })[0];
+  var preview = new URLSearchParams(window.location.search).get("event");
+  var forced = events.filter(function(e){ return e[0] === preview; })[0];
+  var eventName = (forced || found || [""])[0];
+  if(eventName) document.documentElement.setAttribute("data-event", eventName);
+  var xmas = eventName === "christmas";
+  var colors = {
+    spring: ["#f7eef1", "#1a1215"],
+    summer: ["#e8f4f7", "#0d161a"],
+    autumn: ["#f5eee4", "#17120e"],
+    winter: ["#eaeff7", "#0e121b"]
+  };
+  var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content", xmas ? (dark ? "#0b1a16" : "#eef4f2") : colors[season][dark ? 1 : 0]);
+})();
+</script>
+<link rel="stylesheet" href="../style.css">
 <style>
-  :root{
-    --paper:#eef1f4;--sheet:#fbfcfd;--ink:#2b2a2e;--ink-soft:#7a7680;--rule:#d3dae2;--accent:#e0563f;
-    --ui:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",Meiryo,"メイリオ",sans-serif;
-    --mincho:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{--paper:#0f1318;--sheet:#171c23;--ink:#f0eee9;--ink-soft:#a29d97;--rule:#2b343e;--accent:#e8724f;}
-  }
-  *{box-sizing:border-box;}
-  button,input,select,textarea{font-family:inherit;}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:var(--ui);line-height:1.9;display:flex;justify-content:center;padding:40px 16px;}
-  .stage{width:100%;max-width:720px;}
-  .panel{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:32px 28px;}
-  h1{margin:0 0 8px;padding-bottom:14px;font-family:var(--mincho);font-size:26px;font-weight:700;letter-spacing:0.04em;color:var(--ink);border-bottom:2px solid var(--ink);}
-  .updated{font-size:13px;color:var(--ink-soft);margin:0 0 28px;}
-  h2{font-size:16px;font-weight:900;margin:30px 0 8px;color:var(--ink);}
-  p,li{font-size:14.5px;color:var(--ink-soft);}
-  ul,ol{padding-left:1.4em;margin:8px 0;}
-  li{margin-bottom:6px;}
-  a{color:var(--accent);}
-  .back-link{display:inline-block;margin-top:28px;padding:10px 24px;background:transparent;border:1.5px solid var(--ink);border-radius:4px;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;}
-  .back-link:hover{background:var(--ink);color:var(--paper);}
-  @media (max-width:480px){
-    body{padding:24px 10px;}
-    .panel{padding:22px 16px;}
-    h1{font-size:22px;}
-  }
+.legal h2{margin:0;font-size:22px;font-weight:900;}
+.legal-date{margin:2px 0 20px;font-size:12px;color:var(--ink-soft);}
+.legal-summary{background:var(--sheet-2);border-radius:8px;padding:16px 18px;}
+.legal-summary ul{margin:8px 0 0;}
+.legal-toc{margin:18px 0 8px;font-size:13px;}
+.legal-toc summary{cursor:pointer;font-weight:700;}
+.legal h3{margin:30px 0 8px;padding-bottom:6px;font-size:15px;font-weight:900;border-bottom:1px solid var(--rule);}
+.legal section{scroll-margin-top:12px;}
+.legal p,.legal li{font-size:14px;line-height:1.9;overflow-wrap:anywhere;}
+.legal ul,.legal ol{padding-left:1.3em;margin:8px 0;}
+.legal a{color:var(--accent);}
+.legal-back{display:block;margin:32px auto 0;}
+.legal .site-footer-links a{color:var(--ink-soft);}
 </style>
 </head>
 <body>
 <div class="stage">
-  <div class="panel">
-    <h1>利用規約</h1>
-    <p class="updated">最終更新日：2026年8月3日</p>
-
-    <p>この利用規約（以下「本規約」といいます）は、シンプルタイピング（以下「本サービス」といいます）の利用条件を定めるものです。利用者の皆様（以下「ユーザー」といいます）には、本規約に同意の上、本サービスをご利用いただきます。</p>
-
-    <h2>第1条（適用）</h2>
-    <p>本規約は、ユーザーと本サービス運営者（以下「運営者」といいます）との間の本サービスの利用に関わる一切の関係に適用されるものとします。</p>
-
-    <h2>第2条（サービス内容）</h2>
-    <p>本サービスは、ひらがな・文章タイピングの練習、オンライン対戦機能（ランダムマッチングによる対戦およびフレンド対戦）を無料で提供するウェブサービスです。運営者は、ユーザーへの事前の通知なく、本サービスの内容を変更、追加、または停止することができるものとします。</p>
-
-    <h2>第3条（アカウント・ログイン）</h2>
-    <ol>
-      <li>本サービスの一部機能（オンライン対戦、ランキング登録等）を利用する場合、Google アカウントによるログインが必要となることがあります。</li>
-      <li>ユーザーは、自己の責任においてログイン情報を管理するものとし、第三者に利用させてはならないものとします。</li>
-      <li>ログインに関連して取得する情報の取り扱いについては、別途定めるプライバシーポリシーに従うものとします。</li>
-    </ol>
-
-    <h2>第4条（禁止事項）</h2>
-    <p>ユーザーは、本サービスの利用にあたり、以下の行為をしてはならないものとします。</p>
-    <ul>
-      <li>法令または公序良俗に違反する行為</li>
-      <li>運営者または第三者の知的財産権、肖像権、プライバシー等の権利を侵害する行為</li>
-      <li>本サービスのサーバーやネットワークの機能を破壊・妨害する行為</li>
-      <li>不正なプログラムやツール（自動入力・不正操作プログラム等）を利用して対戦・ランキングの結果を操作する行為</li>
-      <li>フレンド対戦の招待コードを不特定多数に公開し、または対戦相手以外の第三者に不正に使用させる行為</li>
-      <li>他のユーザーに対する嫌がらせ、誹謗中傷その他の迷惑行為</li>
-      <li>複数のアカウントを不正に作成・使用する行為</li>
-      <li>運営者が不適切と判断するその他の行為</li>
-    </ul>
-
-    <h2>第5条（対戦・ランキング機能について）</h2>
-    <ol>
-      <li>オンライン対戦機能（ランダムマッチングおよびフレンド対戦）は、他のユーザーとの通信環境によりマッチングや通信が不安定になる場合があります。運営者は、通信障害等により生じた結果について責任を負わないものとします。</li>
-      <li>フレンド対戦の招待コードは、発行から一定時間が経過した場合、または対戦成立後には自動的に無効となります。運営者は、不正利用等が確認された招待コードについて、事前の通知なく無効化することができるものとします。</li>
-      <li>招待コードの管理はユーザーの責任において行うものとし、招待コードの流出等により生じた損害について、運営者は責任を負わないものとします。</li>
-      <li>ランキングに登録された表示名およびスコアは、本サービス内で他のユーザーに公開される場合があります。</li>
-      <li>運営者は、不正行為が確認された場合、当該ユーザーのランキング記録を削除し、または本サービスの利用を制限することができるものとします。</li>
-    </ol>
-
-    <h2>第6条（本サービスの提供の停止等）</h2>
-    <p>運営者は、以下のいずれかの事由があると判断した場合、ユーザーに事前に通知することなく本サービスの全部または一部の提供を停止または中断することができるものとします。</p>
-    <ul>
-      <li>本サービスにかかるシステムの保守点検または更新を行う場合</li>
-      <li>地震、落雷、火災、停電または天災などの不可抗力により、本サービスの提供が困難となった場合</li>
-      <li>コンピュータまたは通信回線等が事故により停止した場合</li>
-      <li>その他、運営者が本サービスの提供が困難と判断した場合</li>
-    </ul>
-
-    <h2>第7条（保証の否認および免責事項）</h2>
-    <ol>
-      <li>本サービスは、現状有姿で提供されるものであり、運営者は本サービスに事実上または法律上の瑕疵がないことを明示的にも黙示的にも保証しません。</li>
-      <li>運営者は、本サービスに起因してユーザーに生じたあらゆる損害について、運営者の故意または重過失による場合を除き、一切の責任を負わないものとします。</li>
-    </ol>
-
-    <h2>第8条（利用制限および登録抹消）</h2>
-    <p>運営者は、ユーザーが本規約のいずれかの条項に違反した場合、事前の通知なく、当該ユーザーに対して本サービスの全部もしくは一部の利用を制限し、またはアカウントを削除することができるものとします。</p>
-
-    <h2>第9条（知的財産権）</h2>
-    <p>本サービスに含まれるコンテンツ（文章、画像、プログラム等）に関する著作権その他の知的財産権は、運営者または正当な権利を有する第三者に帰属します。</p>
-
-    <h2>第10条（利用規約の変更）</h2>
-    <p>運営者は、必要と判断した場合には、ユーザーへの事前の通知なくいつでも本規約を変更できるものとします。変更後の規約は、本サービス上に掲載した時点より効力を生じるものとします。</p>
-
-    <h2>第11条（準拠法・裁判管轄）</h2>
-    <p>本規約の解釈にあたっては、日本法を準拠法とします。本サービスに関して紛争が生じた場合には、運営者の所在地を管轄する裁判所を専属的合意管轄とします。</p>
-
-    <button class="back-link" onclick="if(location.hash === '#google'){window.close();}else{location.href='/';}">戻る</button>
-  </div>
+<header class="menu-bar">
+<a href="/" class="menu-brand">
+<img src="../logo.svg" alt="" class="menu-logo" width="28" height="28">
+<span class="menu-title">シンプルタイピング</span>
+</a>
+</header>
+<main class="panel legal">
+<h2>利用規約</h2>
+<p class="legal-date">改定日：2026年12月25日</p>
+<div class="legal-summary">
+<div class="info-title">かんたんまとめ</div>
+<ul><li>無料で、多くの機能は登録なしで使えます。</li><li>名前やスコアは他の利用者に表示されます。本名は使わないでください。</li><li>プレイはゴーストとして他の利用者の対戦相手になることがあります。</li><li>ツールによる不正やなりすましは禁止です。違反すると記録やアカウントを削除することがあります。</li><li>サービスは変更や終了をすることがあります。</li></ul>
 </div>
+<details class="legal-toc">
+<summary>目次</summary>
+<ol><li><a href="#s1">このサービスについて</a></li><li><a href="#s2">できること</a></li><li><a href="#s3">アカウント</a></li><li><a href="#s4">名前と公開される内容</a></li><li><a href="#s5">禁止していること</a></li><li><a href="#s6">変更・中断・終了</a></li><li><a href="#s7">権利の扱い</a></li><li><a href="#s8">保証と責任</a></li><li><a href="#s9">規約の改定</a></li><li><a href="#s10">準拠法と裁判所</a></li></ol>
+</details>
+<section id="s1">
+<h3>1. このサービスについて</h3>
+<p>シンプルタイピング（以下「本サービス」）は、運営者が無料で提供するタイピング練習ゲームです。この利用規約は、本サービスを使うすべての方と運営者との間の約束ごとを定めます。本サービスを利用した時点で、この規約に同意したものとします。</p><p>未成年の方は、保護者の同意を得て利用してください。</p>
+</section>
+<section id="s2">
+<h3>2. できること</h3>
+<p>ひとりでの練習、オンライン対戦、フレンド対戦、ゴースト対戦、ランキング、記録や称号の保存などを利用できます。多くの機能は登録なしで使えます。通信にかかる料金は利用者の負担です。</p>
+</section>
+<section id="s3">
+<h3>3. アカウント</h3>
+<ul><li>ログインには、ID、メールアドレス、または対応する外部サービスのアカウントを使います。</li><li>パスワードなどのログイン情報は、ご自身で管理してください。他人に使わせたり、譲ったりしないでください。</li><li>IDで登録した場合、IDやパスワードを忘れても再設定できません。</li><li>アカウントの削除を希望するときは、<a href="https://x.com/simple_typing" target="_blank" rel="noopener">公式X（@simple_typing）</a>のDMでご連絡ください。本人確認をお願いすることがあります。</li></ul>
+</section>
+<section id="s4">
+<h3>4. 名前と公開される内容</h3>
+<ul><li>名前は6文字までです。本名など、個人が特定できる名前は避けてください。</li><li>名前、アバター、称号、スコアは、ランキングや対戦で他の利用者に表示されます。</li><li>「ひとりで練習」などのプレイは、入力の間合いを再現したゴーストとして、他の利用者の対戦相手になることがあります。</li><li>不適切な名前や記録は、運営者が予告なく変更または削除することがあります。</li></ul>
+</section>
+<section id="s5">
+<h3>5. 禁止していること</h3>
+<ul><li>自動入力ツールや通信の改ざんなどで、スコアや対戦結果を操作すること</li><li>サーバーに過度な負荷をかけること、不正にアクセスすること、動作を妨げること</li><li>他人になりすますこと、他人のアカウントを使うこと</li><li>他の利用者や第三者を傷つける名前を使うなどの迷惑行為</li><li>招待コードを不特定多数に広めて、他の利用者の利用を妨げること</li><li>法令や公序良俗に反すること、運営者や第三者の権利を侵害すること</li></ul><p>違反があった場合、運営者は予告なく、記録の削除、アカウントの停止や削除、利用の制限を行うことがあります。</p>
+</section>
+<section id="s6">
+<h3>6. 変更・中断・終了</h3>
+<p>運営者は、保守、障害、災害、外部サービスの停止などの事情により、本サービスの内容を変えたり、一時的に止めたり、終了したりすることがあります。その場合、保存された記録が失われることがあります。</p>
+</section>
+<section id="s7">
+<h3>7. 権利の扱い</h3>
+<p>本サービスのプログラム、デザイン、画像、問題文などの権利は、運営者または正当な権利者にあります。無断で複製や再配布をしないでください。トップページへのリンクや、ご自身の結果の共有は自由にできます。</p>
+</section>
+<section id="s8">
+<h3>8. 保証と責任</h3>
+<p>運営者は、本サービスに誤りや中断がないこと、特定の目的に役立つこと、記録が失われないことを保証しません。</p><p>本サービスの利用で生じた損害について、運営者は故意または重大な過失がある場合を除き、責任を負いません。ただし、消費者契約法などの法令で認められない範囲では、この定めは適用されません。</p>
+</section>
+<section id="s9">
+<h3>9. 規約の改定</h3>
+<p>運営者は、法令の範囲内でこの規約を改定することがあります。改定するときは、内容と効力が生じる日を本サービス上でお知らせします。</p>
+</section>
+<section id="s10">
+<h3>10. 準拠法と裁判所</h3>
+<p>この規約には日本法が適用されます。本サービスに関する紛争は、運営者の所在地を管轄する地方裁判所を第一審の専属的合意管轄裁判所とします。</p>
+</section>
+<button type="button" class="retry-btn legal-back" id="back-btn">戻る</button>
+<div class="site-footer-links"><a href="/privacy/">プライバシーポリシー</a></div>
+<div class="site-footer">© <span id="footer-year">2026</span> シンプルタイピング</div>
+</main>
+</div>
+<script>
+document.getElementById("footer-year").textContent = new Date().getFullYear();
+document.getElementById("back-btn").addEventListener("click", function(){
+  if(location.hash === "#google") window.close();
+  else location.href = "/";
+});
+</script>
 </body>
 </html>
