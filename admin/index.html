@@ -123,6 +123,7 @@
     h1{font-size:23px;}
     .period-tab{padding:9px 10px;font-size:12px;}
   }
+  .contact-message{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;}
 </style>
 </head>
 <body>
@@ -154,6 +155,7 @@
       <button class="menu-btn" id="menu-users-btn">ユーザー管理</button>
       <button class="menu-btn" id="menu-invite-btn">招待コード管理</button>
       <button class="menu-btn" id="menu-playlog-btn">プレイログ</button>
+      <button class="menu-btn" id="menu-contact-btn">お問い合わせ</button>
       <button class="menu-btn" id="menu-presence-btn">リアルタイム状況</button>
       <button class="menu-btn" id="menu-event-btn">イベントモード</button>
       <button class="menu-btn" id="menu-passkey-btn">パスキー管理</button>
@@ -213,6 +215,15 @@
       </div>
     </div>
     <div class="user-list" id="playlog-list"></div>
+  </div>
+
+  <div id="contact-dashboard" class="hidden">
+    <div class="top-actions">
+      <button class="back-btn" id="contact-back-btn">戻る</button>
+      <button class="refresh-btn" id="contact-refresh-btn">再読み込み</button>
+    </div>
+    <div class="user-count" id="contact-count"></div>
+    <div class="user-list" id="contact-list"></div>
   </div>
 
   <div id="presence-dashboard" class="hidden">
@@ -353,9 +364,13 @@ const eventArchiveMonthInputEl = document.getElementById("event-archive-month-in
 const eventArchiveLoadBtnEl = document.getElementById("event-archive-load-btn");
 const eventArchiveGridEl = document.getElementById("event-archive-grid");
 
+const contactDashboardEl = document.getElementById("contact-dashboard");
+const contactListEl = document.getElementById("contact-list");
+const contactCountEl = document.getElementById("contact-count");
+
 function showOnly(el){
   if(el !== presenceDashboardEl) stopPresenceStream();
-  [loginPanelEl, loadingPanelEl, menuPanelEl, rankingDashboardEl, userDashboardEl, inviteDashboardEl, playlogDashboardEl, eventDashboardEl, passkeyDashboardEl, presenceDashboardEl].forEach(node => {
+  [loginPanelEl, loadingPanelEl, menuPanelEl, rankingDashboardEl, userDashboardEl, inviteDashboardEl, playlogDashboardEl, contactDashboardEl, eventDashboardEl, passkeyDashboardEl, presenceDashboardEl].forEach(node => {
     if(node === el){
       node.classList.remove("hidden");
     } else {
@@ -1218,6 +1233,71 @@ menuEventBtnEl.addEventListener("click", loadEventDashboard);
 eventBackBtnEl.addEventListener("click", () => showOnly(menuPanelEl));
 eventRefreshBtnEl.addEventListener("click", loadEventDashboard);
 
+const CONTACT_TYPE_LABELS = { opinion: "ご意見・ご要望", bug: "不具合の報告", delete: "削除の依頼", other: "その他" };
+
+function renderContacts(contacts){
+  contactListEl.innerHTML = "";
+  contactCountEl.textContent = `${contacts.length}件`;
+  if(contacts.length === 0){
+    const empty = document.createElement("div");
+    empty.className = "empty-text";
+    empty.textContent = "お問い合わせはありません";
+    contactListEl.appendChild(empty);
+    return;
+  }
+
+  contacts.forEach(entry => {
+    const row = document.createElement("div");
+    row.className = "user-row";
+    const info = document.createElement("div");
+    info.className = "user-info";
+    const add = (className, text) => {
+      const el = document.createElement("div");
+      el.className = className;
+      el.textContent = text;
+      info.appendChild(el);
+    };
+
+    add("user-name", CONTACT_TYPE_LABELS[entry.type] || entry.type);
+    add("user-scores", new Date(entry.time).toLocaleString("ja-JP"));
+    add("contact-message", entry.message);
+    if(entry.name) add("user-sub", `名前: ${entry.name}`);
+    if(entry.login) add("user-sub", `ログイン方法: ${entry.login}`);
+    if(entry.account) add("user-sub", `ID・メール: ${entry.account}`);
+    if(entry.email) add("user-sub", `返信先: ${entry.email}`);
+
+    const del = document.createElement("button");
+    del.className = "clear-btn";
+    del.textContent = "削除";
+    del.addEventListener("click", async () => {
+      if(!confirm("このお問い合わせを削除しますか？")) return;
+      showOnly(loadingPanelEl);
+      try{
+        await callAdmin("deleteContact", { id: entry.id });
+        await loadContactDashboard();
+      }catch(e){
+        handleSessionExpired();
+      }
+    });
+
+    row.appendChild(info);
+    row.appendChild(del);
+    contactListEl.appendChild(row);
+  });
+}
+
+async function loadContactDashboard(){
+  showOnly(loadingPanelEl);
+  try{
+    const data = await callAdmin("listContacts", {});
+    renderContacts(data.contacts || []);
+    if(!data.contacts) contactCountEl.textContent = "読み込みに失敗しました。Workerの設定を確認してください。";
+    showOnly(contactDashboardEl);
+  }catch(e){
+    handleSessionExpired();
+  }
+}
+
 async function loadPlayLogDashboard(){
   showOnly(loadingPanelEl);
   try{
@@ -1431,6 +1511,9 @@ menuRankingBtnEl.addEventListener("click", loadRankingDashboard);
 menuUsersBtnEl.addEventListener("click", loadUserDashboard);
 menuInviteBtnEl.addEventListener("click", loadInviteDashboard);
 menuPlaylogBtnEl.addEventListener("click", loadPlayLogDashboard);
+document.getElementById("menu-contact-btn").addEventListener("click", loadContactDashboard);
+document.getElementById("contact-back-btn").addEventListener("click", () => showOnly(menuPanelEl));
+document.getElementById("contact-refresh-btn").addEventListener("click", loadContactDashboard);
 
 logoutBtnEl.addEventListener("click", () => {
   adminToken = "";
