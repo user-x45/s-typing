@@ -2,133 +2,140 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="シンプルタイピングのプライバシーポリシーです。">
 <link rel="canonical" href="https://s-typing.f5.si/privacy/">
-<meta content="https://s-typing.f5.si/privacy/" property="og:url">
-<meta content="プライバシーポリシー｜シンプルタイピング" property="og:title">
-<meta content="シンプルタイピングのプライバシーポリシーです。" property="og:description">
-<meta content="website" property="og:type">
-<meta content="シンプルタイピング" property="og:site_name">
+<meta property="og:url" content="https://s-typing.f5.si/privacy/">
+<meta property="og:title" content="プライバシーポリシー｜シンプルタイピング">
+<meta property="og:description" content="シンプルタイピングのプライバシーポリシーです。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="シンプルタイピング">
+<meta property="og:image" content="https://s-typing.f5.si/ogp.png">
 <title>プライバシーポリシー｜シンプルタイピング</title>
 <link href="../favicon/32.png" rel="icon" sizes="32x32" type="image/png">
 <link href="../favicon/96.png" rel="icon" sizes="96x96" type="image/png">
 <link href="../favicon/144.png" rel="icon" sizes="144x144" type="image/png">
 <link href="../favicon/180.png" rel="apple-touch-icon" type="image/png">
-<link href="../favicon/152.png" rel="apple-touch-icon-precomposed" type="image/png">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org/",
-  "@type": "WebPage",
-  "name": "プライバシーポリシー｜シンプルタイピング",
-  "url": "https://s-typing.f5.si/privacy/",
-  "isPartOf": {
-    "@type": "WebSite",
-    "name": "シンプルタイピング",
-    "url": "https://s-typing.f5.si/"
-  }
-}
-</script>
+<meta name="theme-color" content="#eef1f4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Shippori+Mincho:wght@500;700&display=swap">
+<script>
+(function(){
+  var m = new Date().getMonth() + 1;
+  var season = m >= 3 && m <= 5 ? "spring" : m >= 6 && m <= 8 ? "summer" : m >= 9 && m <= 11 ? "autumn" : "winter";
+  document.documentElement.setAttribute("data-season", season);
+  var jst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  var events = [["newyear",101,107],["setsubun",201,203],["valentine",208,214],["hinamatsuri",301,303],["sakura",325,410],["kodomo",501,505],["tanabata",701,707],["matsuri",801,816],["tsukimi",915,930],["halloween",1015,1031],["christmas",1201,1225]];
+  var md = (jst.getUTCMonth() + 1) * 100 + jst.getUTCDate();
+  var found = events.filter(function(e){ return md >= e[1] && md <= e[2]; })[0];
+  var preview = new URLSearchParams(window.location.search).get("event");
+  var forced = events.filter(function(e){ return e[0] === preview; })[0];
+  var eventName = (forced || found || [""])[0];
+  if(eventName) document.documentElement.setAttribute("data-event", eventName);
+  var xmas = eventName === "christmas";
+  var colors = {
+    spring: ["#f7eef1", "#1a1215"],
+    summer: ["#e8f4f7", "#0d161a"],
+    autumn: ["#f5eee4", "#17120e"],
+    winter: ["#eaeff7", "#0e121b"]
+  };
+  var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content", xmas ? (dark ? "#0b1a16" : "#eef4f2") : colors[season][dark ? 1 : 0]);
+})();
+</script>
+<link rel="stylesheet" href="../style.css">
 <style>
-  :root{
-    --paper:#eef1f4;--sheet:#fbfcfd;--ink:#2b2a2e;--ink-soft:#7a7680;--rule:#d3dae2;--accent:#e0563f;
-    --ui:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",Meiryo,"メイリオ",sans-serif;
-    --mincho:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{--paper:#0f1318;--sheet:#171c23;--ink:#f0eee9;--ink-soft:#a29d97;--rule:#2b343e;--accent:#e8724f;}
-  }
-  *{box-sizing:border-box;}
-  button,input,select,textarea{font-family:inherit;}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:var(--ui);line-height:1.9;display:flex;justify-content:center;padding:40px 16px;}
-  .stage{width:100%;max-width:720px;}
-  .panel{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:32px 28px;}
-  h1{margin:0 0 8px;padding-bottom:14px;font-family:var(--mincho);font-size:26px;font-weight:700;letter-spacing:0.04em;color:var(--ink);border-bottom:2px solid var(--ink);}
-  .updated{font-size:13px;color:var(--ink-soft);margin:0 0 28px;}
-  h2{font-size:16px;font-weight:900;margin:30px 0 8px;color:var(--ink);}
-  p,li{font-size:14.5px;color:var(--ink-soft);}
-  ul,ol{padding-left:1.4em;margin:8px 0;}
-  li{margin-bottom:6px;}
-  a{color:var(--accent);}
-  .back-link{display:inline-block;margin-top:28px;padding:10px 24px;background:transparent;border:1.5px solid var(--ink);border-radius:4px;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;}
-  .back-link:hover{background:var(--ink);color:var(--paper);}
-  @media (max-width:480px){
-    body{padding:24px 10px;}
-    .panel{padding:22px 16px;}
-    h1{font-size:22px;}
-  }
+.legal h2{margin:0;font-size:22px;font-weight:900;}
+.legal-date{margin:2px 0 20px;font-size:12px;color:var(--ink-soft);}
+.legal-summary{background:var(--sheet-2);border-radius:8px;padding:16px 18px;}
+.legal-summary ul{margin:8px 0 0;}
+.legal-toc{margin:18px 0 8px;font-size:13px;}
+.legal-toc summary{cursor:pointer;font-weight:700;}
+.legal h3{margin:30px 0 8px;padding-bottom:6px;font-size:15px;font-weight:900;border-bottom:1px solid var(--rule);}
+.legal section{scroll-margin-top:12px;}
+.legal p,.legal li{font-size:14px;line-height:1.9;overflow-wrap:anywhere;}
+.legal ul,.legal ol{padding-left:1.3em;margin:8px 0;}
+.legal a{color:var(--accent);}
+.legal-back{display:block;margin:32px auto 0;}
+.legal .site-footer-links a{color:var(--ink-soft);}
 </style>
 </head>
 <body>
 <div class="stage">
-  <div class="panel">
-    <h1>プライバシーポリシー</h1>
-    <p class="updated">最終更新日：2026年8月3日</p>
-
-    <p>シンプルタイピング（以下「本サービス」といいます）は、ユーザーの皆様の個人情報を適切に取り扱うため、本プライバシーポリシー（以下「本ポリシー」といいます）を定めます。</p>
-
-    <h2>第1条（取得する情報）</h2>
-    <p>本サービスは、ユーザーが本サービスを利用するにあたり、以下の情報を取得することがあります。</p>
-    <ul>
-      <li>Google アカウントによるログインを行った場合の、Google アカウントに登録されたメールアドレス、表示名、プロフィール画像等の情報</li>
-      <li>ユーザーが設定した表示名およびタイピングゲームの成績（正解数、ミス数、スコア、対戦結果等）</li>
-      <li>フレンド対戦機能の利用時に発行される招待コード、および当該対戦に関する情報（モード、レベル等）</li>
-      <li>本サービスの利用状況に関するログ情報（アクセス日時、利用機能等）</li>
-      <li>Google アナリティクスを通じて取得される、ブラウザの種類、利用端末、おおよその地域等のアクセス解析情報</li>
-    </ul>
-
-    <h2>第2条（利用目的）</h2>
-    <p>取得した情報は、以下の目的のために利用します。</p>
-    <ul>
-      <li>本サービスの提供、維持、および機能改善のため</li>
-      <li>オンライン対戦機能（ランダムマッチングおよびフレンド対戦）におけるマッチングおよび対戦相手との情報共有のため</li>
-      <li>ランキング機能における表示名およびスコアの表示のため</li>
-      <li>不正行為やなりすまし等の防止、利用制限の判断のため</li>
-      <li>本サービスの利用状況を把握し、改善に役立てるための統計分析のため</li>
-    </ul>
-
-    <h2>第3条（Googleログインについて）</h2>
-    <ol>
-      <li>本サービスでは、Googleが提供するログイン機能（Google Identity Services）を利用しています。</li>
-      <li>ログインに際して取得する情報の範囲は、Google アカウントの基本的なプロフィール情報（メールアドレス、表示名、プロフィール画像等）に限られます。</li>
-      <li>Google側での情報の取り扱いについては、<a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener noreferrer">Googleのプライバシーポリシー</a>が適用されます。</li>
-    </ol>
-
-    <h2>第4条（Google アナリティクスの利用）</h2>
-    <p>本サービスは、アクセス状況を把握するためにGoogle アナリティクスを利用しています。Google アナリティクスは、Cookieを利用してユーザーの識別を行いますが、個人を特定する情報は含まれません。この情報は、<a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener noreferrer">Googleのプライバシーポリシー</a>に基づき収集・処理されます。</p>
-
-    <h2>第5条（Cookieの利用）</h2>
-    <p>本サービスは、ログイン状態の維持やアクセス解析のためにCookieを使用することがあります。ユーザーはブラウザの設定によりCookieの利用を拒否することができますが、その場合、本サービスの一部機能が正常に動作しない場合があります。</p>
-
-    <h2>第6条（フレンド対戦の招待コードについて）</h2>
-    <ol>
-      <li>フレンド対戦機能をご利用の場合、対戦相手を招待するための招待コードが発行されます。招待コードは、対戦の成立または一定時間の経過により自動的に無効となり、その後は保存されません。</li>
-      <li>運営者は、不正利用の防止等を目的として、発行中の招待コードの状況（コード、モード、レベル、有効期限）を確認し、必要と判断した場合には当該招待コードを無効化することがあります。</li>
-    </ol>
-
-    <h2>第7条（情報の保存）</h2>
-    <p>ユーザーの表示名、成績、ランキング情報等は、本サービスを提供するサーバー上に保存されます。運営者は、情報の漏えい、滅失、毀損の防止のため、必要かつ適切な安全管理措置を講じます。</p>
-
-    <h2>第8条（第三者提供）</h2>
-    <p>運営者は、以下の場合を除き、あらかじめユーザーの同意を得ることなく、第三者に個人情報を提供することはありません。</p>
-    <ul>
-      <li>法令に基づく場合</li>
-      <li>人の生命、身体または財産の保護のために必要がある場合であって、本人の同意を得ることが困難であるとき</li>
-      <li>国の機関等が法令の定める事務を遂行することに対して協力する必要がある場合であって、本人の同意を得ることにより当該事務の遂行に支障を及ぼすおそれがあるとき</li>
-    </ul>
-
-    <h2>第9条（オンライン対戦・ランキングにおける表示について）</h2>
-    <p>オンライン対戦機能（ランダムマッチングおよびフレンド対戦）をご利用の場合、ユーザーが設定した表示名は対戦相手に表示されます。また、ランキング機能をご利用の場合、表示名およびスコアは本サービス内で他のユーザーに公開されます。実名やメールアドレス等、個人が特定される可能性のある文字列を表示名として設定しないようご注意ください。</p>
-
-    <h2>第10条（プライバシーポリシーの変更）</h2>
-    <p>運営者は、必要と判断した場合には、ユーザーへの事前の通知なく本ポリシーの内容を変更することができるものとします。変更後のポリシーは、本サービス上に掲載した時点より効力を生じるものとします。</p>
-
-    <button class="back-link" onclick="if(location.hash === '#google'){window.close();}else{location.href='/';}">戻る</button>
-  </div>
+<header class="menu-bar">
+<a href="/" class="menu-brand">
+<img src="../logo.svg" alt="" class="menu-logo" width="28" height="28">
+<span class="menu-title">シンプルタイピング</span>
+</a>
+</header>
+<main class="panel legal">
+<h2>プライバシーポリシー</h2>
+<p class="legal-date">改定日：2026年12月25日</p>
+<div class="legal-summary">
+<div class="info-title">かんたんまとめ</div>
+<ul><li>パスワードは読めない形にして保存します。</li><li>外部ログインでは、アカウントを見分けるIDだけを保存します。</li><li>プレイ時のIPアドレスとブラウザ情報を記録します。</li><li>名前やスコア、ゴーストは他の利用者に表示されます。</li><li>アクセス解析にGoogle アナリティクスを使います。情報は販売しません。</li><li>削除などの依頼は公式XのDMで受け付けます。</li></ul>
 </div>
+<details class="legal-toc">
+<summary>目次</summary>
+<ol><li><a href="#s1">基本の考え方</a></li><li><a href="#s2">端末に保存する情報</a></li><li><a href="#s3">アカウントの情報</a></li><li><a href="#s4">プレイ・接続の情報</a></li><li><a href="#s5">他の利用者に見える情報</a></li><li><a href="#s6">使いみち</a></li><li><a href="#s7">外部のサービス</a></li><li><a href="#s8">第三者への提供</a></li><li><a href="#s9">安全管理と保存期間</a></li><li><a href="#s10">確認・訂正・削除の依頼</a></li><li><a href="#s11">改定</a></li></ol>
+</details>
+<section id="s1">
+<h3>1. 基本の考え方</h3>
+<p>シンプルタイピング（以下「本サービス」）の運営者は、ゲームを動かすために必要な範囲で情報を扱い、個人情報保護法などの法令を守ります。</p>
+</section>
+<section id="s2">
+<h3>2. 端末に保存する情報</h3>
+<p>ログインしていない場合、名前、アバター、記録、称号、ミスキーの傾向、表示や音の設定などは、お使いのブラウザ（ローカルストレージ）に保存されます。ブラウザのデータを消すと、これらも消えます。ログイン中は、ログイン状態を保つための認証情報もブラウザに保存します。</p>
+</section>
+<section id="s3">
+<h3>3. アカウントの情報</h3>
+<ul><li>名前、アバター、ハイスコア、プレイ記録、称号、ミスキーの傾向、設定をサーバーに保存します。</li><li>IDで登録した場合はIDを、メールアドレスで登録した場合はメールアドレスを保存します。パスワードは、元に戻せない形（ハッシュ）に変換して保存します。</li><li>Google、LINE、X、Facebook、Discord、GitHubでログインした場合は、アカウントを見分けるためのIDを保存します。外部サービスのパスワードは受け取りません。</li><li>ログイン状態の有効期間は最長400日です。</li></ul>
+</section>
+<section id="s4">
+<h3>4. プレイ・接続の情報</h3>
+<ul><li>プレイを始めるときなどに、名前、モード、レベル、遊び方、対戦相手の名前、日時、IPアドレス、ブラウザの情報（ユーザーエージェント）を記録します。この記録は新しいものから約500件を残し、古いものは順次削除します。</li><li>サイトを開いている間は、名前、IPアドレス、ブラウザの情報、プレイの状況を、運営者が確認できます。</li><li>不正なログインや大量の登録を防ぐため、IPアドレスと試行回数を一時的に記録します。</li><li>フレンド対戦の「同じネットワークの人を探す」では、IPアドレスから作った照合用の値を使います。部屋の情報は一時的なものです。</li></ul>
+</section>
+<section id="s5">
+<h3>5. 他の利用者に見える情報</h3>
+<ul><li>ランキング：名前、スコアなど</li><li>対戦：名前、アバター、称号、スコア、選んだ定型のあいさつ</li><li>ゴースト：名前、アバター、称号、スコアと、入力の間合いやミスの傾向を再現した内容。ログインしていない場合は、区別のためのランダムなIDも使います（このIDは表示しません）。</li></ul>
+</section>
+<section id="s6">
+<h3>6. 使いみち</h3>
+<ul><li>ゲーム、対戦、ランキング、記録の保存を提供するため</li><li>ログインの確認と、認証コードのメールを送るため</li><li>不正や迷惑行為を防ぎ、調査するため</li><li>不具合を直し、サービスを改善するため</li><li>お問い合わせに対応するため</li></ul>
+</section>
+<section id="s7">
+<h3>7. 外部のサービス</h3>
+<ul><li>Cloudflare：サイトとサーバーの運用</li><li>Brevo：認証コードのメール送信（送り先のメールアドレスを渡します）</li><li>Google アナリティクス：利用状況の分析。Cookieなどを使い、閲覧ページや端末の情報がGoogleに送られます</li><li>Google Fonts、cdnjs：文字やアイコンの読み込み（接続時にIPアドレスなどが送られます）</li><li>各ログインサービス：選んだ場合の本人確認</li></ul><p>Google アナリティクスを使われたくない場合は、ブラウザのCookie設定や、<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener">Googleのオプトアウトアドオン</a>を利用できます。Googleでの扱いは<a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener">Googleのプライバシーポリシー</a>をご覧ください。これらの事業者は、日本国外のサーバーで情報を処理することがあります。</p>
+</section>
+<section id="s8">
+<h3>8. 第三者への提供</h3>
+<p>本人の同意がある場合と、法令で認められる場合を除き、個人情報を第三者に提供しません。サービスの運用を事業者に任せる場合は、必要な範囲にとどめます。情報は販売しません。</p>
+</section>
+<section id="s9">
+<h3>9. 安全管理と保存期間</h3>
+<p>通信の暗号化、パスワードのハッシュ化、管理画面の利用制限などで情報を守ります。アカウントの情報は削除するまで保存します。ランキングやゴーストは、順位や件数に応じて入れ替わります。</p>
+</section>
+<section id="s10">
+<h3>10. 確認・訂正・削除の依頼</h3>
+<p>ご自身の情報の開示、訂正、削除などを希望するときは、<a href="https://x.com/simple_typing" target="_blank" rel="noopener">公式X（@simple_typing）</a>のDMでご連絡ください。本人確認のうえ、法令に従って対応します。DMにパスワードは書かないでください。</p>
+</section>
+<section id="s11">
+<h3>11. 改定</h3>
+<p>このポリシーを改定するときは、このページに掲載し、改定日を更新します。大切な変更は、本サービス上でもお知らせします。</p>
+</section>
+<button type="button" class="retry-btn legal-back" id="back-btn">戻る</button>
+<div class="site-footer-links"><a href="/terms/">利用規約</a></div>
+<div class="site-footer">© <span id="footer-year">2026</span> シンプルタイピング</div>
+</main>
+</div>
+<script>
+document.getElementById("footer-year").textContent = new Date().getFullYear();
+document.getElementById("back-btn").addEventListener("click", function(){
+  if(location.hash === "#google") window.close();
+  else location.href = "/";
+});
+</script>
 </body>
 </html>
