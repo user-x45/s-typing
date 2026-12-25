@@ -1274,7 +1274,7 @@ const resultShareFacebookBtnEl = document.getElementById("result-share-facebook-
 const resultShareCopyBtnEl = document.getElementById("result-share-copy-btn");
 
 const SITE_URL = "https://s-typing.f5.si/";
-const SITE_SHARE_TEXT = "シンプルタイピング｜ひらがな・カタカナ・文章タイピング練習ゲーム";
+const SITE_SHARE_TEXT = "シンプルタイピング｜登録不要の無料タイピング練習・オンライン対戦";
 
 const SHARE_HASHTAG = "シンプルタイピング";
 
