@@ -136,6 +136,7 @@
   .ghost-entry-name{font-size:13px;font-weight:700;overflow-wrap:anywhere;}
   .ghost-entry-meta{font-size:11px;color:var(--ink-soft);overflow-wrap:anywhere;}
   .ghost-group-empty{padding:12px 2px;color:var(--ink-soft);font-size:12px;}
+  .ghost-search{width:100%;margin-bottom:10px;padding:10px 12px;background:var(--sheet);border:1.5px solid var(--ink-soft);border-radius:4px;font-size:15px;color:var(--ink);}
 </style>
 </head>
 <body>
@@ -244,6 +245,7 @@
       <button class="back-btn" id="ghost-back-btn">戻る</button>
       <button class="refresh-btn" id="ghost-refresh-btn">再読み込み</button>
     </div>
+    <input type="search" class="ghost-search" id="ghost-search" placeholder="プレイヤー名で検索" aria-label="ゴーストをプレイヤー名で検索">
     <div class="user-count" id="ghost-count"></div>
     <div class="ghost-groups" id="ghost-list"></div>
   </div>
@@ -1331,7 +1333,20 @@ async function loadContactDashboard(){
   }
 }
 
+let allGhostEntries = [];
 function renderGhosts(ghosts){
+  if(Array.isArray(ghosts)) allGhostEntries = ghosts.filter(entry => entry.mode !== "longtext");
+  const query = document.getElementById("ghost-search").value.normalize("NFKC").trim().toLocaleLowerCase("ja-JP");
+  const matchingGhosts = allGhostEntries.filter(entry => String(entry.name || "GUEST").normalize("NFKC").toLocaleLowerCase("ja-JP").includes(query));
+  renderGhostGroups(matchingGhosts);
+  ghostCountEl.textContent = `${matchingGhosts.length}件${query ? ` / 全${allGhostEntries.length}件` : ""}`;
+  if(matchingGhosts.length === 0 && allGhostEntries.length > 0){
+    const empty = ghostListEl.querySelector(".empty-text");
+    if(empty) empty.textContent = "一致するプレイヤーはいません";
+  }
+}
+
+function renderGhostGroups(ghosts){
   ghostListEl.innerHTML = "";
   ghostCountEl.textContent = `${ghosts.length}件`;
   if(ghosts.length === 0){
@@ -1342,7 +1357,7 @@ function renderGhosts(ghosts){
     return;
   }
   const groups = new Map();
-  for(const mode of Object.keys(MODE_LABELS)){
+  for(const mode of Object.keys(MODE_LABELS).filter(mode => mode !== "longtext")){
     for(const level of Object.keys(LEVEL_LABELS)){
       groups.set(`${mode}:${level}`, { mode, level, entries: [] });
     }
@@ -1639,6 +1654,7 @@ document.getElementById("contact-refresh-btn").addEventListener("click", loadCon
 document.getElementById("menu-ghost-btn").addEventListener("click", loadGhostDashboard);
 document.getElementById("ghost-back-btn").addEventListener("click", () => showOnly(menuPanelEl));
 document.getElementById("ghost-refresh-btn").addEventListener("click", loadGhostDashboard);
+document.getElementById("ghost-search").addEventListener("input", () => renderGhosts());
 
 logoutBtnEl.addEventListener("click", () => {
   adminToken = "";
