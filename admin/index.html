@@ -156,6 +156,7 @@
       <button class="menu-btn" id="menu-invite-btn">招待コード管理</button>
       <button class="menu-btn" id="menu-playlog-btn">プレイログ</button>
       <button class="menu-btn" id="menu-contact-btn">お問い合わせ</button>
+      <button class="menu-btn" id="menu-ghost-btn">ゴースト管理</button>
       <button class="menu-btn" id="menu-presence-btn">リアルタイム状況</button>
       <button class="menu-btn" id="menu-event-btn">イベントモード</button>
       <button class="menu-btn" id="menu-passkey-btn">パスキー管理</button>
@@ -224,6 +225,15 @@
     </div>
     <div class="user-count" id="contact-count"></div>
     <div class="user-list" id="contact-list"></div>
+  </div>
+
+  <div id="ghost-dashboard" class="hidden">
+    <div class="top-actions">
+      <button class="back-btn" id="ghost-back-btn">戻る</button>
+      <button class="refresh-btn" id="ghost-refresh-btn">再読み込み</button>
+    </div>
+    <div class="user-count" id="ghost-count"></div>
+    <div class="user-list" id="ghost-list"></div>
   </div>
 
   <div id="presence-dashboard" class="hidden">
@@ -367,10 +377,13 @@ const eventArchiveGridEl = document.getElementById("event-archive-grid");
 const contactDashboardEl = document.getElementById("contact-dashboard");
 const contactListEl = document.getElementById("contact-list");
 const contactCountEl = document.getElementById("contact-count");
+const ghostDashboardEl = document.getElementById("ghost-dashboard");
+const ghostListEl = document.getElementById("ghost-list");
+const ghostCountEl = document.getElementById("ghost-count");
 
 function showOnly(el){
   if(el !== presenceDashboardEl) stopPresenceStream();
-  [loginPanelEl, loadingPanelEl, menuPanelEl, rankingDashboardEl, userDashboardEl, inviteDashboardEl, playlogDashboardEl, contactDashboardEl, eventDashboardEl, passkeyDashboardEl, presenceDashboardEl].forEach(node => {
+  [loginPanelEl, loadingPanelEl, menuPanelEl, rankingDashboardEl, userDashboardEl, inviteDashboardEl, playlogDashboardEl, contactDashboardEl, ghostDashboardEl, eventDashboardEl, passkeyDashboardEl, presenceDashboardEl].forEach(node => {
     if(node === el){
       node.classList.remove("hidden");
     } else {
@@ -1260,7 +1273,15 @@ function renderContacts(contacts){
 
     add("user-name", CONTACT_TYPE_LABELS[entry.type] || entry.type);
     add("user-scores", new Date(entry.time).toLocaleString("ja-JP"));
-    add("contact-message", entry.message);
+    const deleteLabels = { account: "アカウント", ranking: "ランキング", ghost: "ゴースト", other: "その他" };
+    const frequencyLabels = { always: "条件を満たすと必ず発生", sometimes: "ときどき発生", once: "一度のみ", unknown: "わからない" };
+    if(entry.deleteTarget) add("user-sub", `削除対象: ${deleteLabels[entry.deleteTarget] || entry.deleteTarget}`);
+    if(entry.device) add("user-sub", `端末: ${entry.device}`);
+    if(entry.bugScreen) add("user-sub", `対象画面: ${entry.bugScreen}`);
+    if(entry.bugType) add("user-sub", `不具合の種類: ${entry.bugType}`);
+    if(entry.bugSituation) add("contact-message", `発生状況・直前の操作: ${entry.bugSituation}`);
+    if(entry.bugFrequency) add("user-sub", `発生頻度: ${frequencyLabels[entry.bugFrequency] || entry.bugFrequency}`);
+    add("contact-message", entry.type === "bug" ? `不具合の詳細: ${entry.bugDetails || entry.message}` : entry.message);
     if(entry.name) add("user-sub", `名前: ${entry.name}`);
     if(entry.login) add("user-sub", `ログイン方法: ${entry.login}`);
     if(entry.account) add("user-sub", `ID・メール: ${entry.account}`);
@@ -1293,6 +1314,57 @@ async function loadContactDashboard(){
     renderContacts(data.contacts || []);
     if(!data.contacts) contactCountEl.textContent = "読み込みに失敗しました。Workerの設定を確認してください。";
     showOnly(contactDashboardEl);
+  }catch(e){
+    handleSessionExpired();
+  }
+}
+
+function renderGhosts(ghosts){
+  ghostListEl.innerHTML = "";
+  ghostCountEl.textContent = `${ghosts.length}件`;
+  if(ghosts.length === 0){
+    const empty = document.createElement("div");
+    empty.className = "empty-text";
+    empty.textContent = "ゴースト記録はありません";
+    ghostListEl.appendChild(empty);
+    return;
+  }
+  ghosts.forEach(entry => {
+    const row = document.createElement("div");
+    row.className = "user-row";
+    const info = document.createElement("div");
+    info.className = "user-info";
+    const title = document.createElement("div");
+    title.className = "user-name";
+    title.textContent = `${entry.name || "GUEST"} ・ ${MODE_LABELS[entry.mode] || entry.mode}・${LEVEL_LABELS[entry.level] || entry.level}`;
+    const meta = document.createElement("div");
+    meta.className = "user-sub";
+    meta.textContent = `スコア ${entry.score}問 / ミス ${entry.miss}回 / ${new Date(entry.ts).toLocaleString("ja-JP")}`;
+    info.append(title, meta);
+    const del = document.createElement("button");
+    del.className = "clear-btn";
+    del.textContent = "削除";
+    del.addEventListener("click", async () => {
+      if(!confirm(`${entry.name || "GUEST"} のゴースト記録を削除しますか？`)) return;
+      showOnly(loadingPanelEl);
+      try{
+        await callAdmin("deleteGhost", { id: entry.id, mode: entry.mode, level: entry.level });
+        await loadGhostDashboard();
+      }catch(e){
+        handleSessionExpired();
+      }
+    });
+    row.append(info, del);
+    ghostListEl.appendChild(row);
+  });
+}
+
+async function loadGhostDashboard(){
+  showOnly(loadingPanelEl);
+  try{
+    const data = await callAdmin("listGhosts", {});
+    renderGhosts(data.ghosts || []);
+    showOnly(ghostDashboardEl);
   }catch(e){
     handleSessionExpired();
   }
@@ -1514,6 +1586,9 @@ menuPlaylogBtnEl.addEventListener("click", loadPlayLogDashboard);
 document.getElementById("menu-contact-btn").addEventListener("click", loadContactDashboard);
 document.getElementById("contact-back-btn").addEventListener("click", () => showOnly(menuPanelEl));
 document.getElementById("contact-refresh-btn").addEventListener("click", loadContactDashboard);
+document.getElementById("menu-ghost-btn").addEventListener("click", loadGhostDashboard);
+document.getElementById("ghost-back-btn").addEventListener("click", () => showOnly(menuPanelEl));
+document.getElementById("ghost-refresh-btn").addEventListener("click", loadGhostDashboard);
 
 logoutBtnEl.addEventListener("click", () => {
   adminToken = "";
