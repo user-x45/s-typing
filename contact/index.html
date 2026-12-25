@@ -62,6 +62,10 @@
 .legal .site-footer-links a{color:var(--ink-soft);}
 .contact-field{display:block;margin:16px 0;font-size:14px;font-weight:700;}
 .contact-field input,.contact-field select,.contact-field textarea{display:block;box-sizing:border-box;width:100%;margin-top:6px;padding:10px;font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:var(--sheet-2);border:1px solid var(--rule);border-radius:6px;}
+.field-meta{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:700;vertical-align:middle;}
+.field-meta.required{color:#a52d24;background:#f8e5e2;}
+.field-meta.optional{color:var(--ink-soft);background:var(--sheet-2);}
+.field-hint{display:block;margin-top:3px;font-size:11px;font-weight:400;line-height:1.5;color:var(--ink-soft);}
 .legal [hidden]{display:none;}
 </style>
 </head>
@@ -75,9 +79,9 @@
 </header>
 <main class="panel legal">
 <h2>お問い合わせ</h2>
-<p>ご意見・ご要望、不具合の報告、削除の依頼を受け付けています。パスワードや認証コードは入力しないでください。入力内容の扱いは<a href="/privacy/">プライバシーポリシー</a>をご覧ください。</p>
+<p>ご意見・ご要望、不具合の報告、削除の依頼を受け付けています。各項目に「必須」または「任意」を表示しています。パスワードや認証コードは入力しないでください。入力内容の扱いは<a href="/privacy/">プライバシーポリシー</a>をご覧ください。</p>
 <form id="contact-form">
-<label class="contact-field">種類
+<label class="contact-field">種類 <span class="field-meta required">必須</span>
 <select name="type" required>
 <option value="opinion">ご意見・ご要望</option>
 <option value="bug">不具合の報告</option>
@@ -85,16 +89,61 @@
 <option value="other">その他</option>
 </select></label>
 <div id="delete-fields" hidden>
-<label class="contact-field">ゲーム内の名前<input name="name" maxlength="20"></label>
-<label class="contact-field">ログイン方法
+<label class="contact-field">削除するもの <span class="field-meta required">必須</span>
+<select name="deleteTarget">
+<option value="">選んでください</option>
+<option value="account">アカウント</option>
+<option value="ranking">ランキング</option>
+<option value="ghost">ゴースト</option>
+<option value="other">その他</option>
+</select></label>
+<label class="contact-field">ゲーム内の名前 <span class="field-meta required">必須</span><input name="name" maxlength="20" autocomplete="off"></label>
+<label class="contact-field">ログイン方法 <span class="field-meta required">必須</span>
 <select name="login">
 <option value="">選んでください</option>
 <option>ID</option><option>メールアドレス</option><option>Google</option><option>LINE</option><option>X</option><option>Facebook</option><option>Discord</option><option>GitHub</option><option>ログインしていない</option>
 </select></label>
-<label class="contact-field">登録したIDまたはメールアドレス（任意）<input name="account" maxlength="100"></label>
+<label class="contact-field">登録したIDまたはメールアドレス <span class="field-meta optional">任意</span><input name="account" maxlength="100" autocomplete="off"></label>
 </div>
-<label class="contact-field">内容<textarea name="message" rows="6" maxlength="2000" required></textarea></label>
-<label class="contact-field"><span id="email-label">返信用メールアドレス（任意）</span><input type="email" name="email" maxlength="100"></label>
+<div id="bug-fields" hidden>
+<label class="contact-field">対象画面 <span class="field-meta optional">任意</span><input name="bugScreen" maxlength="80" placeholder="例：ランキング画面、対戦結果画面"></label>
+<label class="contact-field">使っている端末 <span class="field-meta required">必須</span>
+<select name="device">
+<option value="">選んでください</option>
+<option value="Chromebook">Chromebook</option>
+<option value="iPad">iPad</option>
+<option value="Windows 10 / 11">Windows 10 / 11</option>
+<option value="macOS">macOS</option>
+<option value="iPhone">iPhone</option>
+<option value="Android（スマホ・タブレット）">Android（スマホ・タブレット）</option>
+<option value="その他">その他</option>
+<option value="わからない">わからない</option>
+</select></label>
+<label class="contact-field">どのような不具合か <span class="field-meta required">必須</span>
+<select name="bugType">
+<option value="">選んでください</option>
+<option value="表示されない">画面・内容が表示されない</option>
+<option value="操作できない">ボタンや入力が反応しない</option>
+<option value="遅い・止まる">動作が遅い・止まる</option>
+<option value="表示が崩れる">表示やレイアウトが崩れる</option>
+<option value="記録・ランキング">記録・ランキングがおかしい</option>
+<option value="対戦・ゴースト">対戦・ゴーストがおかしい</option>
+<option value="音">音が出ない・音量がおかしい</option>
+<option value="その他">その他</option>
+</select></label>
+<label class="contact-field">不具合の詳細 <span class="field-meta required">必須</span><span class="field-hint">例：押したボタン、画面に表示された内容、期待した結果と実際の結果</span><textarea name="bugDetails" rows="4" maxlength="2000"></textarea></label>
+<label class="contact-field">発生状況・直前の操作 <span class="field-meta required">必須</span><span class="field-hint">例：どの画面で、何を選んだあとに発生したか</span><textarea name="bugSituation" rows="3" maxlength="1200"></textarea></label>
+<label class="contact-field">発生頻度 <span class="field-meta required">必須</span>
+<select name="bugFrequency">
+<option value="">選んでください</option>
+<option value="always">上記の条件を満たした場合、必ず発生する</option>
+<option value="sometimes">ときどき発生する</option>
+<option value="once">一度しか発生したことがない</option>
+<option value="unknown">わからない</option>
+</select></label>
+</div>
+<label class="contact-field" id="message-field">内容 <span class="field-meta required">必須</span><textarea name="message" rows="6" maxlength="2000" required></textarea></label>
+<label class="contact-field"><span id="email-label">返信用メールアドレス</span> <span class="field-meta optional" id="email-requirement">任意</span><input type="email" name="email" maxlength="100" autocomplete="email"></label>
 <div id="turnstile-box"></div>
 <p id="contact-status" role="status"></p>
 <button type="submit" class="retry-btn legal-back" id="send-btn">送信する</button>
@@ -117,9 +166,23 @@ function onTurnstileLoad(){
 
 function updateFields(){
   const isDelete = form.elements.type.value === "delete";
+  const isBug = form.elements.type.value === "bug";
   document.getElementById("delete-fields").hidden = !isDelete;
-  ["name", "login", "email"].forEach(n => form.elements[n].required = isDelete);
-  document.getElementById("email-label").textContent = isDelete ? "返信用メールアドレス" : "返信用メールアドレス（任意）";
+  document.getElementById("bug-fields").hidden = !isBug;
+  document.getElementById("message-field").hidden = isBug;
+  form.elements.deleteTarget.required = isDelete;
+  ["name", "login"].forEach(n => form.elements[n].required = isDelete);
+  form.elements.email.required = isDelete;
+  form.elements.device.required = isBug;
+  form.elements.bugType.required = isBug;
+  form.elements.bugDetails.required = isBug;
+  form.elements.bugSituation.required = isBug;
+  form.elements.bugFrequency.required = isBug;
+  form.elements.message.required = !isBug;
+  document.getElementById("email-label").textContent = "返信用メールアドレス";
+  const emailRequirement = document.getElementById("email-requirement");
+  emailRequirement.textContent = isDelete ? "必須" : "任意";
+  emailRequirement.className = `field-meta ${isDelete ? "required" : "optional"}`;
 }
 
 form.elements.type.addEventListener("change", updateFields);
@@ -133,7 +196,9 @@ form.addEventListener("submit", async e => {
     return;
   }
   const data = Object.fromEntries(new FormData(form));
-  if(data.type !== "delete") data.name = data.login = data.account = "";
+  if(data.type !== "delete") data.name = data.login = data.account = data.deleteTarget = "";
+  if(data.type !== "bug") data.bugScreen = data.device = data.bugType = data.bugDetails = data.bugSituation = data.bugFrequency = "";
+  if(data.type === "bug") data.message = data.bugDetails;
   data.turnstile = token;
   sendBtn.disabled = true;
   statusText.textContent = "送信中…";
