@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="シンプルタイピングのお問い合わせページです。">
+<link rel="canonical" href="https://s-typing.f5.si/contact/">
+<meta property="og:url" content="https://s-typing.f5.si/contact/">
+<meta property="og:title" content="お問い合わせ｜シンプルタイピング">
+<meta property="og:description" content="シンプルタイピングのお問い合わせページです。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="シンプルタイピング">
+<meta property="og:image" content="https://s-typing.f5.si/ogp.png">
+<title>お問い合わせ｜シンプルタイピング</title>
+<link href="../favicon/32.png" rel="icon" sizes="32x32" type="image/png">
+<link href="../favicon/96.png" rel="icon" sizes="96x96" type="image/png">
+<link href="../favicon/144.png" rel="icon" sizes="144x144" type="image/png">
+<link href="../favicon/180.png" rel="apple-touch-icon" type="image/png">
+<meta name="theme-color" content="#eef1f4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Shippori+Mincho:wght@500;700&display=swap">
+<script>
+(function(){
+  var m = new Date().getMonth() + 1;
+  var season = m >= 3 && m <= 5 ? "spring" : m >= 6 && m <= 8 ? "summer" : m >= 9 && m <= 11 ? "autumn" : "winter";
+  document.documentElement.setAttribute("data-season", season);
+  var jst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  var events = [["newyear",101,107],["setsubun",201,203],["valentine",208,214],["hinamatsuri",301,303],["sakura",325,410],["kodomo",501,505],["tanabata",701,707],["matsuri",801,816],["tsukimi",915,930],["halloween",1015,1031],["christmas",1201,1225]];
+  var md = (jst.getUTCMonth() + 1) * 100 + jst.getUTCDate();
+  var found = events.filter(function(e){ return md >= e[1] && md <= e[2]; })[0];
+  var preview = new URLSearchParams(window.location.search).get("event");
+  var forced = events.filter(function(e){ return e[0] === preview; })[0];
+  var eventName = (forced || found || [""])[0];
+  if(eventName) document.documentElement.setAttribute("data-event", eventName);
+  var xmas = eventName === "christmas";
+  var colors = {
+    spring: ["#f7eef1", "#1a1215"],
+    summer: ["#e8f4f7", "#0d161a"],
+    autumn: ["#f5eee4", "#17120e"],
+    winter: ["#eaeff7", "#0e121b"]
+  };
+  var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content", xmas ? (dark ? "#0b1a16" : "#eef4f2") : colors[season][dark ? 1 : 0]);
+})();
+</script>
+<link rel="stylesheet" href="../style.css">
+<style>
+.legal h2{margin:0;font-size:22px;font-weight:900;}
+.legal-date{margin:2px 0 20px;font-size:12px;color:var(--ink-soft);}
+.legal-summary{background:var(--sheet-2);border-radius:8px;padding:16px 18px;}
+.legal-summary ul{margin:8px 0 0;}
+.legal-toc{margin:18px 0 8px;font-size:13px;}
+.legal-toc summary{cursor:pointer;font-weight:700;}
+.legal h3{margin:30px 0 8px;padding-bottom:6px;font-size:15px;font-weight:900;border-bottom:1px solid var(--rule);}
+.legal section{scroll-margin-top:12px;}
+.legal p,.legal li{font-size:14px;line-height:1.9;overflow-wrap:anywhere;}
+.legal ul,.legal ol{padding-left:1.3em;margin:8px 0;}
+.legal a{color:var(--accent);}
+.legal-back{display:block;margin:32px auto 0;}
+.legal .site-footer-links a{color:var(--ink-soft);}
+.contact-field{display:block;margin:16px 0;font-size:14px;font-weight:700;}
+.contact-field input,.contact-field select,.contact-field textarea{display:block;box-sizing:border-box;width:100%;margin-top:6px;padding:10px;font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:var(--sheet-2);border:1px solid var(--rule);border-radius:6px;}
+.legal [hidden]{display:none;}
+</style>
+</head>
+<body>
+<div class="stage">
+<header class="menu-bar">
+<a href="/" class="menu-brand">
+<img src="../logo.svg" alt="" class="menu-logo" width="28" height="28">
+<span class="menu-title">シンプルタイピング</span>
+</a>
+</header>
+<main class="panel legal">
+<h2>お問い合わせ</h2>
+<p>ご意見・ご要望、不具合の報告、削除の依頼を受け付けています。パスワードや認証コードは入力しないでください。入力内容の扱いは<a href="/privacy/">プライバシーポリシー</a>をご覧ください。</p>
+<form id="contact-form">
+<label class="contact-field">種類
+<select name="type" required>
+<option value="opinion">ご意見・ご要望</option>
+<option value="bug">不具合の報告</option>
+<option value="delete">削除の依頼</option>
+<option value="other">その他</option>
+</select></label>
+<div id="delete-fields" hidden>
+<label class="contact-field">ゲーム内の名前<input name="name" maxlength="20"></label>
+<label class="contact-field">ログイン方法
+<select name="login">
+<option value="">選んでください</option>
+<option>ID</option><option>メールアドレス</option><option>Google</option><option>LINE</option><option>X</option><option>Facebook</option><option>Discord</option><option>GitHub</option><option>ログインしていない</option>
+</select></label>
+<label class="contact-field">登録したIDまたはメールアドレス（任意）<input name="account" maxlength="100"></label>
+</div>
+<label class="contact-field">内容<textarea name="message" rows="6" maxlength="2000" required></textarea></label>
+<label class="contact-field"><span id="email-label">返信用メールアドレス（任意）</span><input type="email" name="email" maxlength="100"></label>
+<div id="turnstile-box"></div>
+<p id="contact-status" role="status"></p>
+<button type="submit" class="retry-btn legal-back" id="send-btn">送信する</button>
+</form>
+<button type="button" class="retry-btn legal-back" id="back-btn">戻る</button>
+<div class="site-footer-links"><a href="/terms/">利用規約</a> <a href="/privacy/">プライバシーポリシー</a></div>
+<div class="site-footer">© <span id="footer-year">2026</span> シンプルタイピング</div>
+</main>
+</div>
+<script>
+const SITE_KEY = "0x4AAAAAAHBY3TQ1GCI5c7vb";
+const form = document.getElementById("contact-form");
+const statusText = document.getElementById("contact-status");
+const sendBtn = document.getElementById("send-btn");
+let widgetId = null;
+
+function onTurnstileLoad(){
+  widgetId = turnstile.render("#turnstile-box", { sitekey: SITE_KEY, action: "contact" });
+}
+
+function updateFields(){
+  const isDelete = form.elements.type.value === "delete";
+  document.getElementById("delete-fields").hidden = !isDelete;
+  ["name", "login", "email"].forEach(n => form.elements[n].required = isDelete);
+  document.getElementById("email-label").textContent = isDelete ? "返信用メールアドレス" : "返信用メールアドレス（任意）";
+}
+
+form.elements.type.addEventListener("change", updateFields);
+updateFields();
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const token = widgetId === null ? "" : turnstile.getResponse(widgetId);
+  if(!token){
+    statusText.textContent = "ロボット確認が終わるまでお待ちください。";
+    return;
+  }
+  const data = Object.fromEntries(new FormData(form));
+  if(data.type !== "delete") data.name = data.login = data.account = "";
+  data.turnstile = token;
+  sendBtn.disabled = true;
+  statusText.textContent = "送信中…";
+  try{
+    const res = await fetch("https://key-onl.user-x45.workers.dev/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    if(res.ok){
+      form.reset();
+      updateFields();
+      statusText.textContent = "送信しました。ありがとうございます。";
+    } else {
+      statusText.textContent = res.status === 429 ? "送信回数が多すぎます。時間をおいてください。" : "送信できませんでした。もう一度お試しください。";
+    }
+  }catch(err){
+    statusText.textContent = "通信に失敗しました。";
+  }
+  sendBtn.disabled = false;
+  turnstile.reset(widgetId);
+});
+
+document.getElementById("footer-year").textContent = new Date().getFullYear();
+document.getElementById("back-btn").addEventListener("click", () => location.href = "/");
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit" async defer></script>
+</body>
+</html>
