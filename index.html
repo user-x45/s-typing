@@ -26,7 +26,7 @@
 <link href="favicon/144.png" rel="icon" sizes="144x144" type="image/png">
 <link href="favicon/180.png" rel="apple-touch-icon" type="image/png">
 <link href="favicon/152.png" rel="apple-touch-icon-precomposed" type="image/png">
-<meta name="theme-color" content="#eef1f4">
+<meta name="theme-color" content="#e0563f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -106,16 +106,18 @@
   var forced = events.filter(function(e){ return e[0] === preview; })[0];
   var eventName = (forced || found || [""])[0];
   if(eventName) document.documentElement.setAttribute("data-event", eventName);
-  var xmas = eventName === "christmas";
-  var colors = {
-    spring: ["#f7eef1", "#1a1215"],
-    summer: ["#e8f4f7", "#0d161a"],
-    autumn: ["#f5eee4", "#17120e"],
-    winter: ["#eaeff7", "#0e121b"]
-  };
-  var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
   var meta = document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.setAttribute("content", xmas ? (dark ? "#0b1a16" : "#eef4f2") : colors[season][dark ? 1 : 0]);
+  var updateThemeColor = function(){
+    var accent = window.getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    if(meta && /^#[0-9a-f]{6}$/i.test(accent)) meta.setAttribute("content", accent);
+  };
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", updateThemeColor, { once: true });
+  else updateThemeColor();
+  if(window.matchMedia){
+    var colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
+    if(colorScheme.addEventListener) colorScheme.addEventListener("change", updateThemeColor);
+    else if(colorScheme.addListener) colorScheme.addListener(updateThemeColor);
+  }
 })();
 </script>
 <script>
