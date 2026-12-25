@@ -124,6 +124,18 @@
     .period-tab{padding:9px 10px;font-size:12px;}
   }
   .contact-message{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;}
+  .ghost-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start;}
+  .ghost-group{min-width:0;background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:14px;}
+  .ghost-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:2px solid var(--ink);}
+  .ghost-group-title{font-size:14px;font-weight:900;}
+  .ghost-group-count{flex:none;padding:2px 8px;border-radius:999px;background:var(--sheet-2);color:var(--ink-soft);font-size:11px;font-weight:700;}
+  .ghost-group-items{max-height:420px;overflow-y:auto;overscroll-behavior:contain;}
+  .ghost-entry{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 2px;border-bottom:1px solid var(--rule);}
+  .ghost-entry:last-child{border-bottom:none;}
+  .ghost-entry-info{min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .ghost-entry-name{font-size:13px;font-weight:700;overflow-wrap:anywhere;}
+  .ghost-entry-meta{font-size:11px;color:var(--ink-soft);overflow-wrap:anywhere;}
+  .ghost-group-empty{padding:12px 2px;color:var(--ink-soft);font-size:12px;}
 </style>
 </head>
 <body>
@@ -233,7 +245,7 @@
       <button class="refresh-btn" id="ghost-refresh-btn">再読み込み</button>
     </div>
     <div class="user-count" id="ghost-count"></div>
-    <div class="user-list" id="ghost-list"></div>
+    <div class="ghost-groups" id="ghost-list"></div>
   </div>
 
   <div id="presence-dashboard" class="hidden">
@@ -1329,34 +1341,72 @@ function renderGhosts(ghosts){
     ghostListEl.appendChild(empty);
     return;
   }
+  const groups = new Map();
+  for(const mode of Object.keys(MODE_LABELS)){
+    for(const level of Object.keys(LEVEL_LABELS)){
+      groups.set(`${mode}:${level}`, { mode, level, entries: [] });
+    }
+  }
   ghosts.forEach(entry => {
-    const row = document.createElement("div");
-    row.className = "user-row";
-    const info = document.createElement("div");
-    info.className = "user-info";
-    const title = document.createElement("div");
-    title.className = "user-name";
-    title.textContent = `${entry.name || "GUEST"} ・ ${MODE_LABELS[entry.mode] || entry.mode}・${LEVEL_LABELS[entry.level] || entry.level}`;
-    const meta = document.createElement("div");
-    meta.className = "user-sub";
-    meta.textContent = `スコア ${entry.score}問 / ミス ${entry.miss}回 / ${new Date(entry.ts).toLocaleString("ja-JP")}`;
-    info.append(title, meta);
-    const del = document.createElement("button");
-    del.className = "clear-btn";
-    del.textContent = "削除";
-    del.addEventListener("click", async () => {
-      if(!confirm(`${entry.name || "GUEST"} のゴースト記録を削除しますか？`)) return;
-      showOnly(loadingPanelEl);
-      try{
-        await callAdmin("deleteGhost", { id: entry.id, mode: entry.mode, level: entry.level });
-        await loadGhostDashboard();
-      }catch(e){
-        handleSessionExpired();
-      }
-    });
-    row.append(info, del);
-    ghostListEl.appendChild(row);
+    const key = `${entry.mode}:${entry.level}`;
+    if(!groups.has(key)) groups.set(key, { mode: entry.mode, level: entry.level, entries: [] });
+    groups.get(key).entries.push(entry);
   });
+
+  for(const group of groups.values()){
+    group.entries.sort((a, b) => b.ts - a.ts);
+    const section = document.createElement("section");
+    section.className = "ghost-group";
+    const head = document.createElement("div");
+    head.className = "ghost-group-head";
+    const title = document.createElement("div");
+    title.className = "ghost-group-title";
+    title.textContent = `${MODE_LABELS[group.mode] || group.mode}・${LEVEL_LABELS[group.level] || group.level}`;
+    const count = document.createElement("span");
+    count.className = "ghost-group-count";
+    count.textContent = `${group.entries.length}件`;
+    head.append(title, count);
+    section.appendChild(head);
+
+    const items = document.createElement("div");
+    items.className = "ghost-group-items";
+    if(group.entries.length === 0){
+      const empty = document.createElement("div");
+      empty.className = "ghost-group-empty";
+      empty.textContent = "ゴースト記録はありません";
+      items.appendChild(empty);
+    }
+    group.entries.forEach(entry => {
+      const row = document.createElement("div");
+      row.className = "ghost-entry";
+      const info = document.createElement("div");
+      info.className = "ghost-entry-info";
+      const name = document.createElement("div");
+      name.className = "ghost-entry-name";
+      name.textContent = entry.name || "GUEST";
+      const meta = document.createElement("div");
+      meta.className = "ghost-entry-meta";
+      meta.textContent = `スコア ${entry.score}問 / ミス ${entry.miss}回 / ${new Date(entry.ts).toLocaleString("ja-JP")}`;
+      info.append(name, meta);
+      const del = document.createElement("button");
+      del.className = "clear-btn";
+      del.textContent = "削除";
+      del.addEventListener("click", async () => {
+        if(!confirm(`${entry.name || "GUEST"} のゴースト記録を削除しますか？`)) return;
+        showOnly(loadingPanelEl);
+        try{
+          await callAdmin("deleteGhost", { id: entry.id, mode: entry.mode, level: entry.level });
+          await loadGhostDashboard();
+        }catch(e){
+          handleSessionExpired();
+        }
+      });
+      row.append(info, del);
+      items.appendChild(row);
+    });
+    section.appendChild(items);
+    ghostListEl.appendChild(section);
+  }
 }
 
 async function loadGhostDashboard(){
