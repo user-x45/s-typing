@@ -45,7 +45,7 @@
   if(meta) meta.setAttribute("content", xmas ? (dark ? "#0b1a16" : "#eef4f2") : colors[season][dark ? 1 : 0]);
 })();
 </script>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=7">
 <style>
 .legal h2{margin:0;font-size:22px;font-weight:900;}
 .legal-date{margin:2px 0 20px;font-size:12px;color:var(--ink-soft);}
@@ -77,56 +77,56 @@
 <div class="info-title">かんたんまとめ</div>
 <ul><li>パスワードは読めない形にして保存します。</li><li>外部ログインでは、アカウントを見分けるIDだけを保存します。</li><li>プレイ時のIPアドレスとブラウザ情報を記録します。</li><li>名前やスコア、ゴーストは他の利用者に表示されます。</li><li>アクセス解析にGoogle アナリティクスを使います。情報は販売しません。</li><li>削除などの依頼はお問い合わせページで受け付けます。</li></ul>
 </div>
-<details class="legal-toc">
+<details class="legal-toc" open>
 <summary>目次</summary>
 <ol><li><a href="#s1">基本の考え方</a></li><li><a href="#s2">端末に保存する情報</a></li><li><a href="#s3">アカウントの情報</a></li><li><a href="#s4">プレイ・接続の情報</a></li><li><a href="#s5">他の利用者に見える情報</a></li><li><a href="#s6">使いみち</a></li><li><a href="#s7">外部のサービス</a></li><li><a href="#s8">お問い合わせ</a></li><li><a href="#s9">第三者への提供</a></li><li><a href="#s10">安全管理と保存期間</a></li><li><a href="#s11">確認・訂正・削除の依頼</a></li><li><a href="#s12">改定</a></li></ol>
 </details>
 <section id="s1">
-<h3>1. 基本の考え方</h3>
+<h3>基本の考え方</h3>
 <p>シンプルタイピング（以下「本サービス」）の運営者は、ゲームを動かすために必要な範囲で情報を扱い、個人情報保護法などの法令を守ります。</p>
 </section>
 <section id="s2">
-<h3>2. 端末に保存する情報</h3>
+<h3>端末に保存する情報</h3>
 <p>ログインしていない場合、名前、アバター、記録、称号、ミスキーの傾向、表示や音の設定などは、お使いのブラウザ（ローカルストレージ）に保存されます。ブラウザのデータを消すと、これらも消えます。ログイン中は、ログイン状態を保つための認証情報もブラウザに保存します。</p>
 </section>
 <section id="s3">
-<h3>3. アカウントの情報</h3>
+<h3>アカウントの情報</h3>
 <ul><li>名前、アバター、ハイスコア、プレイ記録、称号、ミスキーの傾向、設定をサーバーに保存します。</li><li>IDで登録した場合はIDを、メールアドレスで登録した場合はメールアドレスを保存します。パスワードは、元に戻せない形（ハッシュ）に変換して保存します。</li><li>Google、LINE、X、Facebook、Discord、GitHubでログインした場合は、アカウントを見分けるためのIDを保存します。外部サービスのパスワードは受け取りません。</li><li>ログイン状態の有効期間は最長400日です。</li></ul>
 </section>
 <section id="s4">
-<h3>4. プレイ・接続の情報</h3>
+<h3>プレイ・接続の情報</h3>
 <ul><li>プレイを始めるときなどに、名前、モード、レベル、遊び方、対戦相手の名前、日時、IPアドレス、ブラウザの情報（ユーザーエージェント）を記録します。この記録は新しいものから約500件を残し、古いものは順次削除します。</li><li>サイトを開いている間は、名前、IPアドレス、ブラウザの情報、プレイの状況を、運営者が確認できます。</li><li>不正なログインや大量の登録を防ぐため、IPアドレスと試行回数を一時的に記録します。</li><li>フレンド対戦の「同じネットワークの人を探す」では、IPアドレスから作った照合用の値を使います。部屋の情報は一時的なものです。</li></ul>
 </section>
 <section id="s5">
-<h3>5. 他の利用者に見える情報</h3>
+<h3>他の利用者に見える情報</h3>
 <ul><li>ランキング：名前、スコアなど</li><li>対戦：名前、アバター、称号、スコア、選んだ定型のあいさつ</li><li>ゴースト：名前、アバター、称号、スコアと、入力の間合いやミスの傾向を再現した内容。ログインしていない場合は、区別のためのランダムなIDも使います（このIDは表示しません）。</li></ul>
 </section>
 <section id="s6">
-<h3>6. 使いみち</h3>
+<h3>使いみち</h3>
 <ul><li>ゲーム、対戦、ランキング、記録の保存を提供するため</li><li>ログインの確認と、認証コードのメールを送るため</li><li>不正や迷惑行為を防ぎ、調査するため</li><li>不具合を直し、サービスを改善するため</li><li>お問い合わせに対応するため</li></ul>
 </section>
 <section id="s7">
-<h3>7. 外部のサービス</h3>
+<h3>外部のサービス</h3>
 <ul><li>Cloudflare：サイトとサーバーの運用</li><li>Brevo：認証コードのメール送信（送り先のメールアドレスを渡します）</li><li>Google アナリティクス：利用状況の分析。Cookieなどを使い、閲覧ページや端末の情報がGoogleに送られます</li><li>Google Fonts、cdnjs：文字やアイコンの読み込み（接続時にIPアドレスなどが送られます）</li><li>各ログインサービス：選んだ場合の本人確認</li></ul><p>Google アナリティクスを使われたくない場合は、ブラウザのCookie設定や、<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener">Googleのオプトアウトアドオン</a>を利用できます。Googleでの扱いは<a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener">Googleのプライバシーポリシー</a>をご覧ください。これらの事業者は、日本国外のサーバーで情報を処理することがあります。</p>
 </section>
 <section id="s8">
-<h3>8. お問い合わせ</h3>
+<h3>お問い合わせ</h3>
 <p>お問い合わせページで入力された内容、ゲーム内の名前、ログイン方法、アカウント、削除したいもの、使っている端末や不具合の状況、返信用メールアドレスは、対応のためにサーバーに保存し、新しいものから約500件を残します。迷惑投稿を防ぐためにCloudflare Turnstileを使い、IPアドレスやブラウザの情報がCloudflareで処理されます。</p>
 </section>
 <section id="s9">
-<h3>9. 第三者への提供</h3>
+<h3>第三者への提供</h3>
 <p>本人の同意がある場合と、法令で認められる場合を除き、個人情報を第三者に提供しません。サービスの運用を事業者に任せる場合は、必要な範囲にとどめます。情報は販売しません。</p>
 </section>
 <section id="s10">
-<h3>10. 安全管理と保存期間</h3>
+<h3>安全管理と保存期間</h3>
 <p>通信の暗号化、パスワードのハッシュ化、管理画面の利用制限などで情報を守ります。アカウントの情報は削除するまで保存します。ランキングやゴーストは、順位や件数に応じて入れ替わります。</p>
 </section>
 <section id="s11">
-<h3>11. 確認・訂正・削除の依頼</h3>
+<h3>確認・訂正・削除の依頼</h3>
 <p>ご自身の情報の開示、訂正、削除などを希望するときは、<a href="/contact/">お問い合わせページ</a>からご連絡ください。本人確認のうえ、法令に従って対応します。パスワードは書かないでください。</p>
 </section>
 <section id="s12">
-<h3>12. 改定</h3>
+<h3>改定</h3>
 <p>このポリシーを改定するときは、このページに掲載し、改定日を更新します。大切な変更は、本サービス上でもお知らせします。</p>
 </section>
 <button type="button" class="retry-btn legal-back" id="back-btn">戻る</button>
@@ -135,6 +135,7 @@
 </main>
 </div>
 <script>
+if(window.innerWidth < 860) document.querySelector(".legal-toc").open = false;
 document.getElementById("footer-year").textContent = new Date().getFullYear();
 document.getElementById("back-btn").addEventListener("click", function(){
   if(location.hash === "#google") window.close();
