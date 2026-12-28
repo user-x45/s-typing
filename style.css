@@ -117,7 +117,7 @@
   .match-wait-text{margin:0 0 12px;font-size:13px;line-height:1.7;color:var(--ink-soft);}
   .match-wait-banner .search-status{margin-bottom:12px;font-size:14px;color:var(--ink);}
   .match-wait-cancel{padding:7px 18px;font-size:12px;}
-  .setup.waiting-online .start-btn.online-btn,.setup.waiting-online .ranking-box,.setup.waiting-online .info-box{display:none !important;}
+  .setup.waiting-online .start-btn.online-btn,.setup.waiting-online .info-box{display:none !important;}
   .countdown-number{font-family:var(--mincho);font-size:96px;font-weight:700;line-height:1;color:var(--accent);margin:16px 0 24px;}
   .game{display:none;}
   .game.visible{display:block;}
@@ -754,3 +754,18 @@ body .mode-and-mute-row .input-mode-toggle-btn,body .time-limit-btns .level-btn{
 }
 .is-touch body:not(.game-active){padding:0 env(safe-area-inset-right,0px) calc(32px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);}
 .is-touch body:not(.game-active) .menu-bar{padding-top:calc(14px + env(safe-area-inset-top,0px));}
+body .share-btn:not(.x):not(.facebook):not(.copy){background:var(--sheet-2);color:var(--ink);border:1px solid var(--rule);}
+
+body .match-wait-banner .retry-btn{background:var(--sheet);border:1px solid var(--rule);}
+body .input-mode-box,body .play-records-box,body .name-input-box,body .custom-alert-box{border:0;border-top:6px solid var(--accent);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.28);}
+body .input-mode-modal-title{font-size:17px;font-weight:900;}
+body .input-mode-box .auth-tabs{gap:4px;padding:4px;background:var(--sheet-2);border:0;border-radius:999px;}
+body .input-mode-box .auth-tab{border:0;border-radius:999px;}
+body .auth-box .auth-mode-tabs .auth-tab.active{background:var(--sheet);color:var(--accent);}
+body .input-mode-box input[type="text"],body .input-mode-box input[type="email"],body .input-mode-box input[type="password"],body .name-input-box input[type="text"]{border-radius:12px;background:var(--sheet-2);border-color:transparent;}
+body .input-mode-box input:focus,body .name-input-box input:focus{border-color:var(--accent);}
+body .login-provider-btn{border-radius:12px;}
+body .input-mode-box #input-mode-overlay .mode-tabs,body #input-mode-overlay .mode-tabs{gap:4px;padding:4px;background:var(--sheet-2);border:0;border-radius:999px;}
+body #input-mode-overlay .mode-btn{flex:1;border:0;border-radius:999px;white-space:nowrap;}
+body #input-mode-overlay .mode-btn.active{background:var(--accent);color:var(--accent-ink);}
+body .input-mode-box .retry-btn,body .play-records-box .retry-btn,body .name-input-box .retry-btn,body .custom-alert-box .retry-btn{background:var(--sheet-2);border:0;border-radius:999px;}
