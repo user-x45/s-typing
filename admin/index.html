@@ -124,6 +124,8 @@
     .period-tab{padding:9px 10px;font-size:12px;}
   }
   .contact-message{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;}
+  .ghost-filter{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
+  .ghost-filter select,.ghost-filter input{font-size:16px;padding:8px;min-width:0;}
 </style>
 </head>
 <body>
@@ -156,6 +158,7 @@
       <button class="menu-btn" id="menu-invite-btn">招待コード管理</button>
       <button class="menu-btn" id="menu-playlog-btn">プレイログ</button>
       <button class="menu-btn" id="menu-contact-btn">お問い合わせ</button>
+      <button class="menu-btn" id="menu-ghost-btn">ゴースト</button>
       <button class="menu-btn" id="menu-presence-btn">リアルタイム状況</button>
       <button class="menu-btn" id="menu-event-btn">イベントモード</button>
       <button class="menu-btn" id="menu-passkey-btn">パスキー管理</button>
@@ -222,9 +225,31 @@
       <button class="back-btn" id="contact-back-btn">戻る</button>
       <button class="refresh-btn" id="contact-refresh-btn">再読み込み</button>
     </div>
-    <button class="clear-btn" id="ghost-delete-btn">名前を指定してゴーストを削除</button>
     <div class="user-count" id="contact-count"></div>
     <div class="user-list" id="contact-list"></div>
+  </div>
+
+  <div id="ghost-dashboard" class="hidden">
+    <div class="top-actions">
+      <button class="back-btn" id="ghost-back-btn">戻る</button>
+      <button class="refresh-btn" id="ghost-refresh-btn">再読み込み</button>
+    </div>
+    <div class="ghost-filter">
+      <select id="ghost-mode">
+        <option value="hiragana">ひらがな</option>
+        <option value="katakana">カタカナ</option>
+        <option value="sentence">文章</option>
+      </select>
+      <select id="ghost-level">
+        <option value="beginner">初級</option>
+        <option value="intermediate">中級</option>
+        <option value="advanced">上級</option>
+      </select>
+      <input id="ghost-query" placeholder="名前でしぼり込み">
+    </div>
+    <button class="clear-btn" id="ghost-name-delete-btn">名前を指定して全モードから削除</button>
+    <div class="user-count" id="ghost-count"></div>
+    <div class="user-list" id="ghost-list"></div>
   </div>
 
   <div id="presence-dashboard" class="hidden">
@@ -369,9 +394,12 @@ const contactDashboardEl = document.getElementById("contact-dashboard");
 const contactListEl = document.getElementById("contact-list");
 const contactCountEl = document.getElementById("contact-count");
 
+const ghostDashboardEl = document.getElementById("ghost-dashboard");
+let ghostEntries = [];
+
 function showOnly(el){
   if(el !== presenceDashboardEl) stopPresenceStream();
-  [loginPanelEl, loadingPanelEl, menuPanelEl, rankingDashboardEl, userDashboardEl, inviteDashboardEl, playlogDashboardEl, contactDashboardEl, eventDashboardEl, passkeyDashboardEl, presenceDashboardEl].forEach(node => {
+  [loginPanelEl, loadingPanelEl, menuPanelEl, rankingDashboardEl, userDashboardEl, inviteDashboardEl, playlogDashboardEl, contactDashboardEl, ghostDashboardEl, eventDashboardEl, passkeyDashboardEl, presenceDashboardEl].forEach(node => {
     if(node === el){
       node.classList.remove("hidden");
     } else {
@@ -1307,6 +1335,60 @@ async function loadContactDashboard(){
   }
 }
 
+function ghostSelection(){
+  return { mode: document.getElementById("ghost-mode").value, level: document.getElementById("ghost-level").value };
+}
+
+function renderGhosts(){
+  const query = document.getElementById("ghost-query").value.trim().toLowerCase();
+  const list = document.getElementById("ghost-list");
+  const shown = ghostEntries.filter(e => String(e.name).toLowerCase().includes(query));
+  list.innerHTML = "";
+  document.getElementById("ghost-count").textContent = `${shown.length}件`;
+  shown.forEach(entry => {
+    const row = document.createElement("div");
+    row.className = "user-row";
+    const info = document.createElement("div");
+    info.className = "user-info";
+    [["user-name", entry.name], ["user-scores", `スコア ${entry.score} ／ ミス ${entry.miss}`], ["user-sub", new Date(entry.ts).toLocaleString("ja-JP")]].forEach(([className, text]) => {
+      const el = document.createElement("div");
+      el.className = className;
+      el.textContent = text;
+      info.appendChild(el);
+    });
+    const del = document.createElement("button");
+    del.className = "clear-btn";
+    del.textContent = "削除";
+    del.addEventListener("click", async () => {
+      if(!confirm(`「${entry.name}」のこのゴーストを削除しますか？`)) return;
+      const selection = ghostSelection();
+      showOnly(loadingPanelEl);
+      try{
+        await callAdmin("deleteGhost", { ...selection, id: entry.id });
+        await loadGhostDashboard();
+      }catch(e){
+        handleSessionExpired();
+      }
+    });
+    row.appendChild(info);
+    row.appendChild(del);
+    list.appendChild(row);
+  });
+}
+
+async function loadGhostDashboard(){
+  showOnly(loadingPanelEl);
+  try{
+    const data = await callAdmin("listGhosts", ghostSelection());
+    ghostEntries = data.ghosts || [];
+    renderGhosts();
+    if(!data.ghosts) document.getElementById("ghost-count").textContent = "読み込みに失敗しました。Workerを更新してください。";
+    showOnly(ghostDashboardEl);
+  }catch(e){
+    handleSessionExpired();
+  }
+}
+
 async function loadPlayLogDashboard(){
   showOnly(loadingPanelEl);
   try{
@@ -1523,12 +1605,19 @@ menuPlaylogBtnEl.addEventListener("click", loadPlayLogDashboard);
 document.getElementById("menu-contact-btn").addEventListener("click", loadContactDashboard);
 document.getElementById("contact-back-btn").addEventListener("click", () => showOnly(menuPanelEl));
 document.getElementById("contact-refresh-btn").addEventListener("click", loadContactDashboard);
-document.getElementById("ghost-delete-btn").addEventListener("click", async () => {
-  const name = (prompt("削除するゴーストの名前（同じ名前のゴーストはすべて削除されます）") || "").trim();
+document.getElementById("menu-ghost-btn").addEventListener("click", loadGhostDashboard);
+document.getElementById("ghost-back-btn").addEventListener("click", () => showOnly(menuPanelEl));
+document.getElementById("ghost-refresh-btn").addEventListener("click", loadGhostDashboard);
+document.getElementById("ghost-mode").addEventListener("change", loadGhostDashboard);
+document.getElementById("ghost-level").addEventListener("change", loadGhostDashboard);
+document.getElementById("ghost-query").addEventListener("input", renderGhosts);
+document.getElementById("ghost-name-delete-btn").addEventListener("click", async () => {
+  const name = (prompt("削除するゴーストの名前（全モードの同じ名前がすべて削除されます）") || "").trim();
   if(!name || !confirm(`「${name}」のゴーストをすべて削除しますか？`)) return;
   try{
-    const data = await callAdmin("deleteGhost", { name });
+    const data = await callAdmin("deleteGhostByName", { name });
     alert(`${data.removed || 0}件削除しました`);
+    await loadGhostDashboard();
   }catch(e){
     handleSessionExpired();
   }
