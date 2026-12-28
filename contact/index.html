@@ -16,7 +16,7 @@
 <link href="../favicon/96.png" rel="icon" sizes="96x96" type="image/png">
 <link href="../favicon/144.png" rel="icon" sizes="144x144" type="image/png">
 <link href="../favicon/180.png" rel="apple-touch-icon" type="image/png">
-<meta name="theme-color" content="#eef1f4">
+<meta name="theme-color" content="#4f46e5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Shippori+Mincho:wght@500;700&display=swap">
@@ -45,7 +45,22 @@
   if(meta) meta.setAttribute("content", xmas ? (dark ? "#0b1a16" : "#eef4f2") : colors[season][dark ? 1 : 0]);
 })();
 </script>
-<link rel="stylesheet" href="../style.css?v=7">
+<link rel="stylesheet" href="../style.css?v=9">
+<script>
+(function(){
+  var meta = document.querySelector('meta[name="theme-color"]');
+  function apply(){
+    var color = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    if(meta && color) meta.setAttribute("content", color);
+  }
+  apply();
+  new MutationObserver(apply).observe(document.documentElement, { attributes: true });
+  if(window.matchMedia){
+    var query = window.matchMedia("(prefers-color-scheme: dark)");
+    if(query.addEventListener) query.addEventListener("change", apply);
+  }
+})();
+</script>
 <style>
 .legal h2{margin:0;font-size:22px;font-weight:900;}
 .legal-date{margin:2px 0 20px;font-size:12px;color:var(--ink-soft);}
