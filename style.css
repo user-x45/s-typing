@@ -752,3 +752,5 @@ body #setup .mode-tabs .mode-btn,body #setup .levels .level-btn,body .start-row 
 body .start-row .start-btn:first-child{min-height:52px;}
 body .mode-and-mute-row .input-mode-toggle-btn,body .time-limit-btns .level-btn{height:44px;}
 }
+.is-touch body:not(.game-active){padding:0 env(safe-area-inset-right,0px) calc(32px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);}
+.is-touch body:not(.game-active) .menu-bar{padding-top:calc(14px + env(safe-area-inset-top,0px));}
