@@ -769,3 +769,6 @@ body .input-mode-box #input-mode-overlay .mode-tabs,body #input-mode-overlay .mo
 body #input-mode-overlay .mode-btn{flex:1;border:0;border-radius:999px;white-space:nowrap;}
 body #input-mode-overlay .mode-btn.active{background:var(--accent);color:var(--accent-ink);}
 body .input-mode-box .retry-btn,body .play-records-box .retry-btn,body .name-input-box .retry-btn,body .custom-alert-box .retry-btn{background:var(--sheet-2);border:0;border-radius:999px;}
+body .input-mode-tabs{display:flex;gap:4px;padding:4px;margin-bottom:14px;background:var(--sheet-2);border:0;border-radius:999px;}
+body .input-mode-tabs .input-mode-btn{flex:1 1 auto;min-width:0;margin:0;padding:10px 8px;border:0;border-radius:999px;background:transparent;font-size:13px;white-space:nowrap;}
+body .input-mode-tabs .input-mode-btn.active{background:var(--accent);color:var(--accent-ink);}
