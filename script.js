@@ -3577,7 +3577,7 @@ function syncUrlHashSilently(){
 document.getElementById("footer-year").textContent = new Date().getFullYear();
 
 (function initNewsBanner(){
-  const NEWS_KEY = "newsPolicyUpdateDismissed20261226";
+  const NEWS_KEY = "newsPolicyRevisionDismissed";
   const NEWS_START_JST = "2026-12-26";
   const NEWS_END_JST = "2027-01-01";
   const bannerEl = document.getElementById("news-banner");
