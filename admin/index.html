@@ -124,19 +124,6 @@
     .period-tab{padding:9px 10px;font-size:12px;}
   }
   .contact-message{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;}
-  .ghost-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start;}
-  .ghost-group{min-width:0;background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:14px;}
-  .ghost-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:2px solid var(--ink);}
-  .ghost-group-title{font-size:14px;font-weight:900;}
-  .ghost-group-count{flex:none;padding:2px 8px;border-radius:999px;background:var(--sheet-2);color:var(--ink-soft);font-size:11px;font-weight:700;}
-  .ghost-group-items{max-height:420px;overflow-y:auto;overscroll-behavior:contain;}
-  .ghost-entry{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 2px;border-bottom:1px solid var(--rule);}
-  .ghost-entry:last-child{border-bottom:none;}
-  .ghost-entry-info{min-width:0;display:flex;flex-direction:column;gap:2px;}
-  .ghost-entry-name{font-size:13px;font-weight:700;overflow-wrap:anywhere;}
-  .ghost-entry-meta{font-size:11px;color:var(--ink-soft);overflow-wrap:anywhere;}
-  .ghost-group-empty{padding:12px 2px;color:var(--ink-soft);font-size:12px;}
-  .ghost-search{width:100%;margin-bottom:10px;padding:10px 12px;background:var(--sheet);border:1.5px solid var(--ink-soft);border-radius:4px;font-size:15px;color:var(--ink);}
 </style>
 </head>
 <body>
@@ -169,7 +156,6 @@
       <button class="menu-btn" id="menu-invite-btn">招待コード管理</button>
       <button class="menu-btn" id="menu-playlog-btn">プレイログ</button>
       <button class="menu-btn" id="menu-contact-btn">お問い合わせ</button>
-      <button class="menu-btn" id="menu-ghost-btn">ゴースト管理</button>
       <button class="menu-btn" id="menu-presence-btn">リアルタイム状況</button>
       <button class="menu-btn" id="menu-event-btn">イベントモード</button>
       <button class="menu-btn" id="menu-passkey-btn">パスキー管理</button>
@@ -236,18 +222,9 @@
       <button class="back-btn" id="contact-back-btn">戻る</button>
       <button class="refresh-btn" id="contact-refresh-btn">再読み込み</button>
     </div>
+    <button class="clear-btn" id="ghost-delete-btn">名前を指定してゴーストを削除</button>
     <div class="user-count" id="contact-count"></div>
     <div class="user-list" id="contact-list"></div>
-  </div>
-
-  <div id="ghost-dashboard" class="hidden">
-    <div class="top-actions">
-      <button class="back-btn" id="ghost-back-btn">戻る</button>
-      <button class="refresh-btn" id="ghost-refresh-btn">再読み込み</button>
-    </div>
-    <input type="search" class="ghost-search" id="ghost-search" placeholder="プレイヤー名で検索" aria-label="ゴーストをプレイヤー名で検索">
-    <div class="user-count" id="ghost-count"></div>
-    <div class="ghost-groups" id="ghost-list"></div>
   </div>
 
   <div id="presence-dashboard" class="hidden">
@@ -391,13 +368,10 @@ const eventArchiveGridEl = document.getElementById("event-archive-grid");
 const contactDashboardEl = document.getElementById("contact-dashboard");
 const contactListEl = document.getElementById("contact-list");
 const contactCountEl = document.getElementById("contact-count");
-const ghostDashboardEl = document.getElementById("ghost-dashboard");
-const ghostListEl = document.getElementById("ghost-list");
-const ghostCountEl = document.getElementById("ghost-count");
 
 function showOnly(el){
   if(el !== presenceDashboardEl) stopPresenceStream();
-  [loginPanelEl, loadingPanelEl, menuPanelEl, rankingDashboardEl, userDashboardEl, inviteDashboardEl, playlogDashboardEl, contactDashboardEl, ghostDashboardEl, eventDashboardEl, passkeyDashboardEl, presenceDashboardEl].forEach(node => {
+  [loginPanelEl, loadingPanelEl, menuPanelEl, rankingDashboardEl, userDashboardEl, inviteDashboardEl, playlogDashboardEl, contactDashboardEl, eventDashboardEl, passkeyDashboardEl, presenceDashboardEl].forEach(node => {
     if(node === el){
       node.classList.remove("hidden");
     } else {
@@ -1262,6 +1236,8 @@ eventRefreshBtnEl.addEventListener("click", loadEventDashboard);
 
 const CONTACT_TYPE_LABELS = { opinion: "ご意見・ご要望", bug: "不具合の報告", delete: "削除の依頼", other: "その他" };
 
+const CONTACT_TARGET_LABELS = { account: "アカウント", ranking: "ランキングの記録", ghost: "ゴースト", other: "その他" };
+
 function renderContacts(contacts){
   contactListEl.innerHTML = "";
   contactCountEl.textContent = `${contacts.length}件`;
@@ -1287,15 +1263,13 @@ function renderContacts(contacts){
 
     add("user-name", CONTACT_TYPE_LABELS[entry.type] || entry.type);
     add("user-scores", new Date(entry.time).toLocaleString("ja-JP"));
-    const deleteLabels = { account: "アカウント", ranking: "ランキング", ghost: "ゴースト", other: "その他" };
-    const frequencyLabels = { always: "条件を満たすと必ず発生", sometimes: "ときどき発生", once: "一度のみ", unknown: "わからない" };
-    if(entry.deleteTarget) add("user-sub", `削除対象: ${deleteLabels[entry.deleteTarget] || entry.deleteTarget}`);
+    if(entry.targets) add("user-name", `削除対象: ${entry.targets.map(v => CONTACT_TARGET_LABELS[v] || v).join("、")}`);
+    if(entry.screen) add("user-sub", `対象画面: ${entry.screen}`);
     if(entry.device) add("user-sub", `端末: ${entry.device}`);
-    if(entry.bugScreen) add("user-sub", `対象画面: ${entry.bugScreen}`);
-    if(entry.bugType) add("user-sub", `不具合の種類: ${entry.bugType}`);
-    if(entry.bugSituation) add("contact-message", `発生状況・直前の操作: ${entry.bugSituation}`);
-    if(entry.bugFrequency) add("user-sub", `発生頻度: ${frequencyLabels[entry.bugFrequency] || entry.bugFrequency}`);
-    add("contact-message", entry.type === "bug" ? `不具合の詳細: ${entry.bugDetails || entry.message}` : entry.message);
+    if(entry.symptom) add("user-sub", `不具合: ${entry.symptom}`);
+    if(entry.frequency) add("user-sub", `発生頻度: ${entry.frequency}`);
+    if(entry.message) add("contact-message", entry.message);
+    if(entry.situation) add("contact-message", `発生状況・直前の操作:\n${entry.situation}`);
     if(entry.name) add("user-sub", `名前: ${entry.name}`);
     if(entry.login) add("user-sub", `ログイン方法: ${entry.login}`);
     if(entry.account) add("user-sub", `ID・メール: ${entry.account}`);
@@ -1328,108 +1302,6 @@ async function loadContactDashboard(){
     renderContacts(data.contacts || []);
     if(!data.contacts) contactCountEl.textContent = "読み込みに失敗しました。Workerの設定を確認してください。";
     showOnly(contactDashboardEl);
-  }catch(e){
-    handleSessionExpired();
-  }
-}
-
-let allGhostEntries = [];
-function renderGhosts(ghosts){
-  if(Array.isArray(ghosts)) allGhostEntries = ghosts.filter(entry => entry.mode !== "longtext");
-  const query = document.getElementById("ghost-search").value.normalize("NFKC").trim().toLocaleLowerCase("ja-JP");
-  const matchingGhosts = allGhostEntries.filter(entry => String(entry.name || "GUEST").normalize("NFKC").toLocaleLowerCase("ja-JP").includes(query));
-  renderGhostGroups(matchingGhosts);
-  ghostCountEl.textContent = `${matchingGhosts.length}件${query ? ` / 全${allGhostEntries.length}件` : ""}`;
-  if(matchingGhosts.length === 0 && allGhostEntries.length > 0){
-    const empty = ghostListEl.querySelector(".empty-text");
-    if(empty) empty.textContent = "一致するプレイヤーはいません";
-  }
-}
-
-function renderGhostGroups(ghosts){
-  ghostListEl.innerHTML = "";
-  ghostCountEl.textContent = `${ghosts.length}件`;
-  if(ghosts.length === 0){
-    const empty = document.createElement("div");
-    empty.className = "empty-text";
-    empty.textContent = "ゴースト記録はありません";
-    ghostListEl.appendChild(empty);
-    return;
-  }
-  const groups = new Map();
-  for(const mode of Object.keys(MODE_LABELS).filter(mode => mode !== "longtext")){
-    for(const level of Object.keys(LEVEL_LABELS)){
-      groups.set(`${mode}:${level}`, { mode, level, entries: [] });
-    }
-  }
-  ghosts.forEach(entry => {
-    const key = `${entry.mode}:${entry.level}`;
-    if(!groups.has(key)) groups.set(key, { mode: entry.mode, level: entry.level, entries: [] });
-    groups.get(key).entries.push(entry);
-  });
-
-  for(const group of groups.values()){
-    group.entries.sort((a, b) => b.ts - a.ts);
-    const section = document.createElement("section");
-    section.className = "ghost-group";
-    const head = document.createElement("div");
-    head.className = "ghost-group-head";
-    const title = document.createElement("div");
-    title.className = "ghost-group-title";
-    title.textContent = `${MODE_LABELS[group.mode] || group.mode}・${LEVEL_LABELS[group.level] || group.level}`;
-    const count = document.createElement("span");
-    count.className = "ghost-group-count";
-    count.textContent = `${group.entries.length}件`;
-    head.append(title, count);
-    section.appendChild(head);
-
-    const items = document.createElement("div");
-    items.className = "ghost-group-items";
-    if(group.entries.length === 0){
-      const empty = document.createElement("div");
-      empty.className = "ghost-group-empty";
-      empty.textContent = "ゴースト記録はありません";
-      items.appendChild(empty);
-    }
-    group.entries.forEach(entry => {
-      const row = document.createElement("div");
-      row.className = "ghost-entry";
-      const info = document.createElement("div");
-      info.className = "ghost-entry-info";
-      const name = document.createElement("div");
-      name.className = "ghost-entry-name";
-      name.textContent = entry.name || "GUEST";
-      const meta = document.createElement("div");
-      meta.className = "ghost-entry-meta";
-      meta.textContent = `スコア ${entry.score}問 / ミス ${entry.miss}回 / ${new Date(entry.ts).toLocaleString("ja-JP")}`;
-      info.append(name, meta);
-      const del = document.createElement("button");
-      del.className = "clear-btn";
-      del.textContent = "削除";
-      del.addEventListener("click", async () => {
-        if(!confirm(`${entry.name || "GUEST"} のゴースト記録を削除しますか？`)) return;
-        showOnly(loadingPanelEl);
-        try{
-          await callAdmin("deleteGhost", { id: entry.id, mode: entry.mode, level: entry.level });
-          await loadGhostDashboard();
-        }catch(e){
-          handleSessionExpired();
-        }
-      });
-      row.append(info, del);
-      items.appendChild(row);
-    });
-    section.appendChild(items);
-    ghostListEl.appendChild(section);
-  }
-}
-
-async function loadGhostDashboard(){
-  showOnly(loadingPanelEl);
-  try{
-    const data = await callAdmin("listGhosts", {});
-    renderGhosts(data.ghosts || []);
-    showOnly(ghostDashboardEl);
   }catch(e){
     handleSessionExpired();
   }
@@ -1651,10 +1523,16 @@ menuPlaylogBtnEl.addEventListener("click", loadPlayLogDashboard);
 document.getElementById("menu-contact-btn").addEventListener("click", loadContactDashboard);
 document.getElementById("contact-back-btn").addEventListener("click", () => showOnly(menuPanelEl));
 document.getElementById("contact-refresh-btn").addEventListener("click", loadContactDashboard);
-document.getElementById("menu-ghost-btn").addEventListener("click", loadGhostDashboard);
-document.getElementById("ghost-back-btn").addEventListener("click", () => showOnly(menuPanelEl));
-document.getElementById("ghost-refresh-btn").addEventListener("click", loadGhostDashboard);
-document.getElementById("ghost-search").addEventListener("input", () => renderGhosts());
+document.getElementById("ghost-delete-btn").addEventListener("click", async () => {
+  const name = (prompt("削除するゴーストの名前（同じ名前のゴーストはすべて削除されます）") || "").trim();
+  if(!name || !confirm(`「${name}」のゴーストをすべて削除しますか？`)) return;
+  try{
+    const data = await callAdmin("deleteGhost", { name });
+    alert(`${data.removed || 0}件削除しました`);
+  }catch(e){
+    handleSessionExpired();
+  }
+});
 
 logoutBtnEl.addEventListener("click", () => {
   adminToken = "";
