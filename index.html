@@ -26,7 +26,7 @@
 <link href="favicon/144.png" rel="icon" sizes="144x144" type="image/png">
 <link href="favicon/180.png" rel="apple-touch-icon" type="image/png">
 <link href="favicon/152.png" rel="apple-touch-icon-precomposed" type="image/png">
-<meta name="theme-color" content="#eef1f4">
+<meta name="theme-color" content="#4f46e5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -128,7 +128,22 @@
   }
 })();
 </script>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=9">
+<script>
+(function(){
+  var meta = document.querySelector('meta[name="theme-color"]');
+  function apply(){
+    var color = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    if(meta && color) meta.setAttribute("content", color);
+  }
+  apply();
+  new MutationObserver(apply).observe(document.documentElement, { attributes: true });
+  if(window.matchMedia){
+    var query = window.matchMedia("(prefers-color-scheme: dark)");
+    if(query.addEventListener) query.addEventListener("change", apply);
+  }
+})();
+</script>
 </head>
 <body>
 <noscript>
