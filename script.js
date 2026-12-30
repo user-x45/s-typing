@@ -1361,7 +1361,7 @@ editNameBtnEl.addEventListener("click", () => {
     try{
       const body = isLoggedIn
         ? { action: "setName", token: getSessionToken(), name }
-        : { action: "checkName", name };
+        : { action: "renameGuest", name, gid: getGhostGuestId() };
       const res = await fetch(`${RANKING_API_URL}/auth`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1381,6 +1381,7 @@ editNameBtnEl.addEventListener("click", () => {
     }
     updatePlayerNameLabel();
     updateSetupHighScore();
+    loadRanking(true);
     return { ok: true };
   }, prefill);
 });
