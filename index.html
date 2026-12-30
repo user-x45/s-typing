@@ -29,6 +29,10 @@
 <meta name="theme-color" content="#4f46e5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="fonts/fa-solid.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/fa-brands.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="typing-jp.js" as="script">
+<link rel="preload" href="script.min.js" as="script">
 <link rel="preload" as="image" href="logo.svg" fetchpriority="high">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Shippori+Mincho:wght@700&display=optional" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Shippori+Mincho:wght@700&display=optional"></noscript>
@@ -127,7 +131,7 @@
 })();
 </script>
 <script>document.documentElement.classList.add("booting");</script>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.min.css">
 <script>
 (function(){
   var meta = document.querySelector('meta[name="theme-color"]');
@@ -698,6 +702,6 @@
 
 <input type="text" id="realtime-capture" class="realtime-capture" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="タイピング入力" tabindex="-1">
 <script src="typing-jp.js"></script>
-<script src="script.js"></script>
+<script src="script.min.js"></script>
 </body>
 </html>

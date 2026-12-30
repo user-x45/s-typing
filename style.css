@@ -773,8 +773,8 @@ body .input-mode-tabs{display:flex;gap:4px;padding:4px;margin-bottom:14px;backgr
 body .input-mode-tabs .input-mode-btn{flex:1 1 auto;min-width:0;margin:0;padding:10px 8px;border:0;border-radius:999px;background:transparent;font-size:13px;white-space:nowrap;}
 body .input-mode-tabs .input-mode-btn.active{background:var(--accent);color:var(--accent-ink);}
 
-  @font-face{font-family:"fa-s";font-weight:900;font-display:block;src:url(fonts/fa-solid.woff2) format("woff2");}
-  @font-face{font-family:"fa-b";font-weight:400;font-display:block;src:url(fonts/fa-brands.woff2) format("woff2");}
+  @font-face{font-family:"fa-s";font-weight:900;font-display:swap;src:url(fonts/fa-solid.woff2) format("woff2");}
+  @font-face{font-family:"fa-b";font-weight:400;font-display:swap;src:url(fonts/fa-brands.woff2) format("woff2");}
   .fas,.fa-solid,.fa-brands{display:inline-block;min-width:1em;text-align:center;font-style:normal;font-variant:normal;line-height:1;text-rendering:auto;-webkit-font-smoothing:antialiased;}
   .fas,.fa-solid{font-family:"fa-s";font-weight:900;}
   .fa-brands{font-family:"fa-b";font-weight:400;}
