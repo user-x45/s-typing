@@ -2441,7 +2441,7 @@ window.addEventListener("load", async () => {
   if(!handledRedirect) handledRedirect = await processGithubAuthRedirect();
   if(!handledRedirect) await processXAuthRedirect();
   const sessionLoadPromise = currentPlayerName ? Promise.resolve() : verifySession();
-  Promise.all([initialRankingLoadPromise, sessionLoadPromise]).finally(hideAppLoadingOverlay);
+  sessionLoadPromise.finally(hideAppLoadingOverlay);
 });
 
 
@@ -2502,23 +2502,11 @@ async function ensureWordList(mode, level){
   return list;
 }
 
-const ALL_MODES = ["hiragana", "katakana", "sentence"];
-const ALL_LEVELS = ["beginner", "intermediate", "advanced"];
-
-async function preloadAllWordLists(){
-  showAppLoadingOverlay();
-  const tasks = [];
-  for(const mode of ALL_MODES){
-    for(const level of ALL_LEVELS){
-      tasks.push(ensureWordList(mode, level));
-    }
-  }
-  try{
-    await Promise.all(tasks);
-  }finally{
-    hideAppLoadingOverlay();
-  }
+function prefetchWordList(){
+  if(currentMode !== "longtext") ensureWordList(currentMode, currentLevel);
 }
+
+window.addEventListener("load", prefetchWordList);
 
 function getCurrentWordReading(){
   if(currentMode === "katakana") return katakanaToHiragana(currentWord);
@@ -2725,6 +2713,7 @@ function onModeOrLevelChanged(){
   updateLongtextSetupUI();
   if(inputUiReady) applyInputMode(preferredInputMode);
   if(currentMode === "longtext") prefetchLongtext(currentLevel);
+  else if(document.readyState === "complete") prefetchWordList();
 }
 
 function enterLongtextGame(){
@@ -3027,15 +3016,6 @@ function loadSounds(){
   });
 }
 
-window.addEventListener("load", () => {
-  const start = () => setTimeout(loadSounds, 1500);
-  if("requestIdleCallback" in window){
-    requestIdleCallback(start, { timeout: 4000 });
-  } else {
-    start();
-  }
-});
-
 ["pointerdown", "keydown", "touchstart"].forEach(type => {
   window.addEventListener(type, loadSounds, { once: true, passive: true });
 });
@@ -3209,8 +3189,8 @@ async function loadRanking(keepBox){
   if(keepBox === true){
     rankingListEl.innerHTML = `<li class="ranking-loading">読み込み中...</li>`;
   } else {
-    rankingBoxEl.classList.add("hidden");
-    rankingListEl.innerHTML = "";
+    rankingListEl.innerHTML = `<li class="ranking-loading">読み込み中...</li>`;
+    rankingBoxEl.classList.remove("hidden");
   }
   try{
     const res = await fetch(`${RANKING_API_URL}/ranking?mode=${mode}&level=${level}&period=${period}&force=normal`);
@@ -3335,7 +3315,6 @@ document.getElementById("ranking-tabs").addEventListener("click", (e) => {
   loadRanking(true);
 });
 
-const initialRankingLoadPromise = loadRanking();
 
 let ws = null;
 let ghostMatch = null;
@@ -3594,7 +3573,7 @@ document.getElementById("footer-year").textContent = new Date().getFullYear();
 })();
 
 applyStateFromHash();
-preloadAllWordLists();
+document.documentElement.classList.remove("booting");
 window.addEventListener("hashchange", () => {
   if(isInGameFlow()){
     quitToTop();
@@ -4741,6 +4720,7 @@ function showMatchIntro(){
   matchChatLastAt = 0;
   matchReadyPending = false;
   if(!ghostMatch) connectToMatch();
+  prefetchWordList();
   setTitleTag(document.getElementById("match-intro-me-title"), titleState.selected);
   setTitleTag(document.getElementById("match-intro-opp-title"), opponentTitle);
   let left = MATCH_INTRO_SECONDS;
@@ -4852,7 +4832,7 @@ async function beginOnlineMatch(){
   resetTimerFill();
   updateOpponentHud();
   if(currentMode === "sentence"){
-    await ensureSentenceReadings(currentLevel, onlineWordDeck);
+    await ensureWordList(currentMode, currentLevel);
   }
   currentWord = onlineWordDeck[0];
   if(romajiDisplayEl){

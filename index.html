@@ -29,11 +29,9 @@
 <meta name="theme-color" content="#4f46e5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preload" as="image" href="logo.svg" fetchpriority="high">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Shippori+Mincho:wght@500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Shippori+Mincho:wght@500;700&display=swap"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Shippori+Mincho:wght@700&display=optional" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Shippori+Mincho:wght@700&display=optional"></noscript>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -128,6 +126,7 @@
   }
 })();
 </script>
+<script>document.documentElement.classList.add("booting");</script>
 <link rel="stylesheet" href="style.css">
 <script>
 (function(){
@@ -161,7 +160,7 @@
 <div class="stage">
   <div class="menu-bar" id="site-header">
     <a href="/" class="menu-brand">
-      <img src="logo.svg" alt="シンプルタイピング" class="menu-logo" width="28" height="28" decoding="async" fetchpriority="high">
+      <img src="logo.svg" alt="" class="menu-logo" width="28" height="28" decoding="async" fetchpriority="high">
       <h1 class="menu-title">シンプルタイピング</h1>
     </a>
     <button class="menu-toggle-btn" id="menu-toggle-btn" aria-label="メニュー"><i class="fas fa-bars"></i> メニュー</button>
@@ -176,7 +175,7 @@
     </div>
   </div>
 
-  <div class="panel">
+  <main class="panel">
 
     <div class="setup" id="setup">
       <div class="home-grid">
@@ -334,7 +333,7 @@
         <details class="link-us">
           <summary>当サイトへのリンクについて</summary>
           <div class="link-us-body">
-            <img src="img/banner.png" alt="シンプルタイピング" width="233" height="75">
+            <img src="img/banner.png" alt="シンプルタイピング" width="233" height="75" loading="lazy">
             <p class="link-us-note">リンクフリーです。下のコードをコピーして貼ってください。</p>
             <div class="link-us-note">バナー</div>
             <textarea class="link-us-code" id="link-us-banner-code" readonly rows="4"></textarea>
@@ -538,7 +537,7 @@
       <button class="retry-btn" id="retry-btn">もう一度</button>
     </div>
 
-  </div>
+  </main>
 </div>
 
 <div class="custom-alert-overlay" id="custom-alert-overlay">
