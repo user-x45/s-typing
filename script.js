@@ -3326,6 +3326,10 @@ let myRole = null;
 let opponentName = "";
 let opponentAvatar = "";
 let opponentTitle = "";
+let roomPlayers = [];
+let matchSize = 2;
+let matchPick = { mode: "hiragana", level: "beginner" };
+let matchPickTimerId = null;
 let isOnlineMode = false;
 let onlineWordDeck = [];
 let onlineIndex = 0;
@@ -3557,9 +3561,9 @@ function syncUrlHashSilently(){
 document.getElementById("footer-year").textContent = new Date().getFullYear();
 
 (function initNewsBanner(){
-  const NEWS_KEY = "newsYearEnd2026Dismissed";
-  const NEWS_START_JST = "2026-12-28";
-  const NEWS_END_JST = "2026-12-31";
+  const NEWS_KEY = "newsNewYear2027Dismissed";
+  const NEWS_START_JST = "2027-01-01";
+  const NEWS_END_JST = "2027-01-07";
   const bannerEl = document.getElementById("news-banner");
   const jstToday = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
   let dismissed = false;
@@ -3588,7 +3592,8 @@ document.getElementById("cancel-background-search-btn").addEventListener("click"
 document.getElementById("friend-rematch-btn").addEventListener("click", () => {
   if(!friendCode || !friendRole) return;
   resultEl.classList.remove("visible");
-  friendWaitingEl.classList.add("visible");
+  (friendRole === "host" ? friendCreateEl : friendWaitingEl).classList.add("visible");
+  friendCodeLabelEl.textContent = friendCode;
   primeKeyboard();
   connectFriendRoom(friendCode, friendRole);
 });
@@ -3739,6 +3744,8 @@ function takeOverForMatch(msg){
   opponentName = msg.opponentName || "GUEST";
   opponentAvatar = msg.opponentAvatar || "";
   opponentTitle = msg.opponentTitle || "";
+  matchSize = 2;
+  roomPlayers = [{ role: myRole === "p1" ? "p2" : "p1", name: opponentName, avatar: opponentAvatar, title: opponentTitle, score: 0 }];
   showMatchIntro();
 }
 
@@ -3869,12 +3876,17 @@ function connectFriendRoom(code, role){
       friendMatched = true;
       matchId = msg.matchId;
       myRole = msg.role;
-      opponentName = msg.opponentName || "GUEST";
-      opponentAvatar = msg.opponentAvatar || "";
-      opponentTitle = msg.opponentTitle || "";
-      if(msg.mode) currentMode = msg.mode;
-      if(msg.level) currentLevel = msg.level;
+      matchSize = msg.size;
+      roomPlayers = msg.players.map(p => ({ ...p, score: 0 }));
+      opponentName = roomPlayers[0].name;
+      opponentAvatar = roomPlayers[0].avatar;
+      opponentTitle = roomPlayers[0].title;
       showMatchIntro();
+    } else if(msg.type === "roster"){
+      renderFriendRoster(msg.players);
+    } else if(msg.type === "full"){
+      cancelFriend();
+      showCustomAlert("この部屋は満員です（最大4人）");
     } else if(msg.type === "timeout"){
       cancelFriend();
       showCustomAlert("相手が見つかりませんでした");
@@ -3883,6 +3895,7 @@ function connectFriendRoom(code, role){
       showCustomAlert("相手が退出しました");
     }
   };
+  renderFriendRoster([]);
   friendWs.onerror = () => {
     const rematch = friendMatched;
     cancelFriend();
@@ -3893,6 +3906,18 @@ function connectFriendRoom(code, role){
     }
   };
 }
+
+function renderFriendRoster(players){
+  const html = players.length ? `<div>参加者 ${players.length} / 4人</div>` + players.map(p => `<div>${escapeHtml(p.name)}</div>`).join("") : "";
+  document.getElementById("friend-roster").innerHTML = html;
+  document.getElementById("friend-wait-roster").innerHTML = html;
+  document.getElementById("friend-start-btn").disabled = players.length < 2;
+}
+
+document.getElementById("friend-start-btn").addEventListener("click", () => {
+  primeKeyboard();
+  if(friendWs && friendWs.readyState === WebSocket.OPEN) friendWs.send(JSON.stringify({ type: "start" }));
+});
 
 function startFriendCreate(){
   if(currentMode === "longtext") return;
@@ -3937,7 +3962,7 @@ function renderFriendNearby(rooms){
     friendNearbyListEl.innerHTML = `<div class="ghost-empty">同じネットワークに部屋を作っている人はいません</div>`;
     return;
   }
-  friendNearbyListEl.innerHTML = rooms.map(r => `<button class="ghost-row" data-friend-code="${escapeHtml(r.code)}">${avatarHtml(r.avatar || "", 28)}<span class="ghost-row-main"><span class="ghost-row-name">${escapeHtml(r.name || "GUEST")}</span><span class="friend-nearby-meta">${escapeHtml(modeLabels[r.mode] || "")}・${escapeHtml(levelLabels[r.level] || "")}</span></span><span class="ghost-row-score">参加</span></button>`).join("");
+  friendNearbyListEl.innerHTML = rooms.map(r => `<button class="ghost-row" data-friend-code="${escapeHtml(r.code)}">${avatarHtml(r.avatar || "", 28)}<span class="ghost-row-main"><span class="ghost-row-name">${escapeHtml(r.name || "GUEST")}</span><span class="friend-nearby-meta">参加受付中</span></span><span class="ghost-row-score">参加</span></button>`).join("");
 }
 
 async function refreshFriendNearby(){
@@ -4566,6 +4591,7 @@ async function startGhostChallenge(kind, id){
 }
 
 function startGhostMatch(){
+  matchSize = 2;
   if(!ghostMatch) return;
   onlineWordDeck = ghostMatch.deck;
   startOnlineCountdown();
@@ -4698,7 +4724,102 @@ matchChatEl.addEventListener("click", (e) => {
   showMatchBubble("me", id);
 });
 
+const PICK_MODES = ["hiragana", "katakana", "sentence", "random"];
+const PICK_LEVELS = ["beginner", "intermediate", "advanced", "random"];
+const matchPickEl = document.getElementById("match-pick");
+const matchPickListEl = document.getElementById("match-pick-list");
+const matchPickFormEl = document.getElementById("match-pick-form");
+
+function pickLabel(pick){
+  const mode = modeLabels[pick.mode] || "ランダム";
+  const level = levelLabels[pick.level] || "ランダム";
+  return `${mode}・${level}`;
+}
+
+function renderPickOptions(){
+  const html = (kind, list, labels) => list.map(v => `<button type="button" data-${kind}="${v}" class="${matchPick[kind] === v ? "active" : ""}">${labels[v] || "ランダム"}</button>`).join("");
+  document.getElementById("match-pick-modes").innerHTML = html("mode", PICK_MODES, modeLabels);
+  document.getElementById("match-pick-levels").innerHTML = html("level", PICK_LEVELS, levelLabels);
+}
+
+function matchMembers(){
+  return [{ role: myRole, name: normalizePlayerName(getPlayerName()) || "GUEST" }].concat(roomPlayers).sort((a, b) => a.role.localeCompare(b.role));
+}
+
+function renderPickList(picks){
+  matchPickListEl.innerHTML = matchMembers().map(p => `<div class="match-pick-row" data-role="${p.role}"><span>${escapeHtml(p.name)}${p.role === myRole ? "（あなた）" : ""}</span><span class="match-pick-value">${picks && picks[p.role] ? pickLabel(picks[p.role]) : "選択中"}</span></div>`).join("");
+}
+
+function sendMatchPick(){
+  clearInterval(matchIntroTimerId);
+  matchPickFormEl.classList.add("hidden");
+  matchIntroTimerEl.textContent = "ほかの人の選択を待っています";
+  if(ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "pick", ...matchPick }));
+}
+
+matchPickFormEl.addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if(!btn) return;
+  if(btn.id === "match-pick-btn"){
+    primeKeyboard();
+    sendMatchPick();
+    return;
+  }
+  Object.assign(matchPick, btn.dataset);
+  renderPickOptions();
+});
+
+function startMatchSelect(seconds){
+  matchPick = { mode: PICK_MODES.includes(currentMode) ? currentMode : "hiragana", level: currentLevel };
+  renderPickOptions();
+  renderPickList(null);
+  matchPickEl.classList.remove("hidden");
+  matchPickFormEl.classList.remove("hidden");
+  let left = seconds;
+  const show = () => { matchIntroTimerEl.textContent = `モードと難易度を選んでください（残り${left}秒）`; };
+  show();
+  clearInterval(matchIntroTimerId);
+  matchIntroTimerId = setInterval(() => {
+    left--;
+    if(left > 0) show();
+    else sendMatchPick();
+  }, 1000);
+}
+
+function showMatchDraw(msg){
+  clearInterval(matchIntroTimerId);
+  matchPickFormEl.classList.add("hidden");
+  renderPickList(msg.picks);
+  currentMode = msg.mode;
+  currentLevel = msg.level;
+  syncModeLevelUI();
+  syncUrlHashSilently();
+  prefetchWordList();
+  matchIntroTimerEl.textContent = "抽選中…";
+  const rows = Array.from(matchPickListEl.children);
+  const target = Math.max(0, rows.findIndex(r => r.dataset.role === msg.chosen));
+  const total = rows.length * 5 + target;
+  let step = 0;
+  const spin = () => {
+    rows.forEach((r, i) => r.classList.toggle("lit", i === step % rows.length));
+    if(step < total){
+      step++;
+      matchIntroTimerId = setTimeout(spin, 70 + 260 * Math.pow(step / total, 3));
+      return;
+    }
+    rows[target].classList.add("won");
+    matchIntroTimerEl.textContent = `${pickLabel(msg)} に決定！`;
+    matchIntroTimerId = setTimeout(() => {
+      cancelMatchIntro();
+      sendMatchReady();
+    }, 1500);
+  };
+  spin();
+}
+
 function cancelMatchIntro(){
+  clearTimeout(matchIntroTimerId);
+  matchPickEl.classList.add("hidden");
   clearInterval(matchIntroTimerId);
   matchIntroTimerId = null;
   matchIntroEl.classList.remove("visible");
@@ -4719,14 +4840,20 @@ function showMatchIntro(){
   clearMatchBubbles();
   matchChatLastAt = 0;
   matchReadyPending = false;
+  document.querySelector(".match-intro-row").classList.toggle("hidden", !ghostMatch && matchSize > 2);
   if(!ghostMatch) connectToMatch();
   prefetchWordList();
   setTitleTag(document.getElementById("match-intro-me-title"), titleState.selected);
   setTitleTag(document.getElementById("match-intro-opp-title"), opponentTitle);
-  let left = MATCH_INTRO_SECONDS;
-  matchIntroTimerEl.textContent = `${left}秒後に開始`;
   matchIntroEl.classList.add("visible");
   clearInterval(matchIntroTimerId);
+  if(!ghostMatch){
+    matchPickEl.classList.add("hidden");
+    matchIntroTimerEl.textContent = "対戦の準備をしています…";
+    return;
+  }
+  let left = MATCH_INTRO_SECONDS;
+  matchIntroTimerEl.textContent = `${left}秒後に開始`;
   matchIntroTimerId = setInterval(() => {
     left--;
     if(left > 0){
@@ -4734,11 +4861,7 @@ function showMatchIntro(){
       return;
     }
     cancelMatchIntro();
-    if(ghostMatch){
-      startGhostMatch();
-    }else{
-      sendMatchReady();
-    }
+    startGhostMatch();
   }, 1000);
 }
 
@@ -4754,7 +4877,7 @@ function sendMatchReady(){
 
 function connectToMatch(){
   if(ws) ws.close();
-  const socket = new WebSocket(`${ONLINE_SERVER_URL}/match/${matchId}?role=${myRole}&mode=${currentMode}&level=${currentLevel}`);
+  const socket = new WebSocket(`${ONLINE_SERVER_URL}/match/${matchId}?role=${myRole}&size=${matchSize}`);
   ws = socket;
   socket.onopen = () => {
     if(ws === socket && matchReadyPending) sendMatchReady();
@@ -4764,11 +4887,30 @@ function connectToMatch(){
     let msg;
     try{ msg = JSON.parse(event.data); }catch(e){ return; }
     if(msg.type === "chat"){
-      if(matchIntroEl.classList.contains("visible") && Number.isInteger(msg.id)) showMatchBubble("opp", msg.id);
+      if(matchIntroEl.classList.contains("visible") && Number.isInteger(msg.id)){
+        if(matchSize > 2){
+          const value = matchPickListEl.querySelector(`[data-role="${msg.role}"] .match-pick-value`);
+          if(value) value.textContent = MATCH_CHAT_PRESETS[msg.id] || "";
+        }else{
+          showMatchBubble("opp", msg.id);
+        }
+      }
+    } else if(msg.type === "select"){
+      startMatchSelect(msg.seconds);
+    } else if(msg.type === "picked"){
+      showMatchDraw(msg);
+    } else if(msg.type === "playerLeft"){
+      const gone = roomPlayers.find(p => p.role === msg.role);
+      if(gone) gone.left = true;
+      const row = matchPickListEl.querySelector(`[data-role="${msg.role}"] .match-pick-value`);
+      if(row) row.textContent = "退出";
+      if(gameEl.classList.contains("visible")) updateOpponentHud();
     } else if(msg.type === "start"){
       onlineWordDeck = msg.wordDeck;
       startOnlineCountdown();
     } else if(msg.type === "opponentProgress"){
+      const player = roomPlayers.find(p => p.role === msg.role);
+      if(player) player.score = msg.score;
       opponentScore = msg.score;
       updateOpponentHud();
     } else if(msg.type === "end"){
@@ -4790,6 +4932,7 @@ function connectToMatch(){
 }
 
 function startOnlineCountdown(){
+  cancelMatchIntro();
   searchingEl.classList.remove("visible");
   countdownEl.classList.add("visible");
   let count = 3;
@@ -4816,6 +4959,7 @@ async function beginOnlineMatch(){
   onlineMiss = 0;
   onlineChars = 0;
   opponentScore = 0;
+  roomPlayers.forEach(p => { p.score = 0; });
   ghostMiss = 0;
   onlineTimeLeft = 100;
   gameEl.classList.add("visible");
@@ -4872,6 +5016,10 @@ function resetTimerFill(){
 }
 
 function updateOpponentHud(){
+  if(!ghostMatch && matchSize > 2){
+    opponentScoreLabelEl.innerHTML = roomPlayers.map(p => `${avatarHtml(p.avatar, 22)}<span class="hud-text">${escapeHtml(`${p.name} ${p.left ? "退出" : `${p.score} もん`}`)}</span>`).join("");
+    return;
+  }
   const displayName = opponentName || "GUEST";
   setHudLabel(opponentScoreLabelEl, opponentAvatar, `${displayName} ${opponentScore} もん`);
 }
@@ -4940,11 +5088,19 @@ function finishOnlineGame(msg){
   let resultLabel = "ひきわけ";
   if(msg.result === "win") resultLabel = msg.forfeit ? "不戦勝" : "しょうり";
   else if(msg.result === "lose") resultLabel = "はいせん";
+  const multi = !wasGhost && matchSize > 2 && msg.players;
+  if(multi) resultLabel = `${1 + msg.players.filter(p => !p.left && p.score > you.score).length}位`;
   resultScoreEl.textContent = resultLabel;
   const modeLabel = modeLabels[currentMode] || "ひらがな";
   const myDisplayName = normalizePlayerName(getPlayerName()) || "GUEST";
   const oppDisplayName = opponentName || "GUEST";
   resultSubEl.innerHTML = `${escapeHtml(`${modeLabel}・${levelLabels[currentLevel]}（${wasGhost ? "ゴースト" : "オンライン"}）/`)} ${avatarHtml(getPlayerAvatar(), 18, "inline")}${escapeHtml(`${myDisplayName} ${you.score}もん`)}・${avatarHtml(opponentAvatar, 18, "inline")}${escapeHtml(`${oppDisplayName} ${opponent.score}もん`)}`;
+  if(multi){
+    const names = new Map(matchMembers().map(p => [p.role, p.name]));
+    resultSubEl.textContent = `${modeLabel}・${levelLabels[currentLevel]} / ` + msg.players.slice().sort((a, b) => b.score - a.score).map(p => `${names.get(p.role) || "GUEST"} ${p.left ? "退出" : `${p.score}もん`}`).join("・");
+    const best = roomPlayers.find(p => p.role === msg.opponent.role);
+    if(best) opponentName = best.name;
+  }
   updateResultShareLinks(`シンプルタイピングの${wasGhost ? "ゴースト対戦" : "オンライン対戦"}で${resultLabel}でした！（${you.score}もん せいかい）`);
   statAccuracyEl.textContent = `${accuracy}%`;
   statSpeedEl.textContent = speed;
