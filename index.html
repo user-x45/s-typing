@@ -149,6 +149,18 @@
   }
 })();
 </script>
+<script>
+(function(){
+  var ua = navigator.userAgent;
+  var touch = navigator.maxTouchPoints > 0;
+  var phone = /iPhone|iPod|Android.+Mobile|Windows Phone/.test(ua) || (touch && Math.min(screen.width, screen.height) < 600);
+  var tablet = !phone && (/iPad|Android/.test(ua) || (touch && (/Macintosh/.test(ua) || window.matchMedia("(pointer: coarse)").matches)));
+  var unlocked = false;
+  try{ unlocked = sessionStorage.getItem("keyboardFound") === "1"; }catch(e){}
+  window.deviceLock = phone ? "phone" : tablet && !unlocked ? "tablet" : "";
+  if(window.deviceLock) document.documentElement.classList.add("locked");
+})();
+</script>
 </head>
 <body>
 <noscript>
@@ -716,5 +728,36 @@
 <input type="text" id="realtime-capture" class="realtime-capture" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="タイピング入力" tabindex="-1">
 <script src="typing-jp.js"></script>
 <script src="script.min.js"></script>
+<div id="device-gate">
+  <img src="logo.svg" alt="" width="56" height="56">
+  <h1>シンプルタイピング</h1>
+  <p class="gate-lead">パソコンとキーボードで遊ぶ、無料のタイピング練習ゲームです。</p>
+  <ul>
+    <li>ひらがな・カタカナ・文章・長文を、自分に合った難易度で練習できます。</li>
+    <li>オンライン対戦は2人、フレンド対戦は最大4人で競えます。</li>
+    <li>過去のプレイやAIと競うゴースト対戦や、ミスキー分析もあります。</li>
+  </ul>
+  <p class="gate-note" id="gate-note">スマートフォンではプレイとログインはできません。パソコンからアクセスしてください。ランキングはこのまま見られます。</p>
+  <div id="gate-ranking"></div>
+</div>
+<script>
+(function(){
+  if(!window.deviceLock) return;
+  var box = document.getElementById("gate-ranking");
+  var long = document.querySelector('.mode-btn[data-mode="longtext"]');
+  var first = document.querySelector('.mode-btn[data-mode="hiragana"]');
+  if(long && long.classList.contains("active")) first.click();
+  box.appendChild(first.parentNode);
+  document.querySelectorAll(".levels").forEach(function(row){ box.appendChild(row); });
+  box.appendChild(document.getElementById("ranking-box"));
+  if(window.deviceLock !== "tablet") return;
+  document.getElementById("gate-note").textContent = "タブレットはキーボードをつなぐとプレイできます。接続して、キーボードのいずれかの文字キーを押してください。";
+  document.addEventListener("keydown", function(e){
+    if(!e.isTrusted || !/^(Key|Digit)|^Space$/.test(e.code)) return;
+    try{ sessionStorage.setItem("keyboardFound", "1"); }catch(err){ return; }
+    location.reload();
+  });
+})();
+</script>
 </body>
 </html>
