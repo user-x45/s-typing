@@ -750,6 +750,7 @@
   box.appendChild(first.parentNode);
   document.querySelectorAll(".levels").forEach(function(row){ box.appendChild(row); });
   box.appendChild(document.getElementById("ranking-box"));
+  [".share-footer", ".link-exchange", ".link-us", ".site-footer"].forEach(function(s){ var el = document.querySelector(s); if(el) box.appendChild(el); });
   if(window.deviceLock !== "tablet") return;
   document.getElementById("gate-note").textContent = "タブレットはキーボードをつなぐとプレイできます。接続して、キーボードのいずれかの文字キーを押してください。";
   document.addEventListener("keydown", function(e){
