@@ -832,3 +832,7 @@ html.locked #device-gate{display:block;max-width:560px;margin:0 auto;padding:24p
 #device-gate .gate-lead{font-weight:700;}
 #device-gate .gate-note{padding:12px;border:2px solid var(--accent);border-radius:12px;font-size:13px;font-weight:700;text-align:left;}
 #device-gate .mode-btn[data-mode="longtext"]{display:none;}
+html.locked body>#custom-alert-overlay.visible{display:flex !important;}
+#gate-ranking{text-align:left;}
+#gate-ranking .site-footer,#gate-ranking .share-footer{text-align:center;}
+.ranking-item .name{text-align:left;}
